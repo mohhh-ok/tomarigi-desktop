@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "Sessions a les quals s'ha preguntat si es poden tancar"
+  },
+  "reportAnswerChecking": {
+    "message": "Comprova si es pot tancar"
+  },
+  "reportAnswerClosable": {
+    "message": "Es pot tancar"
+  },
+  "reportAnswerNotYet": {
+    "message": "Encara no es pot tancar. Queda: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "Encara no ha respost si es pot tancar"
+  },
+  "reportAnswerGo": {
+    "message": "Mostra el terminal"
+  },
+  "reportAnswerClose": {
+    "message": "Tanca la sessió"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "No s'ha pogut tancar. Tanqueu-la al seu terminal"
+  },
+  "reportAnswerTakeAway": {
+    "message": "Treu aquest avís (la sessió continua)"
+  },
+  "reportEmptyHeading": {
+    "message": "No ha arribat cap informe"
+  },
+  "reportEmptyHow": {
+    "message": "Demaneu-ho així a Claude Code o Codex i arribarà un informe."
+  },
+  "reportEmptyRequest": {
+    "message": "Investiga com està organitzat aquest projecte i envia'm un informe"
+  },
+  "reportEmptyNotComing": {
+    "message": "Si no arriba, comproveu a $SETTINGS$ que tot estigui a punt.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "«$SECTION$», a la configuració,",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

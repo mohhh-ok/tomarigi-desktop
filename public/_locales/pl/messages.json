@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "Sesje zapytane, czy można je zamknąć"
+  },
+  "reportAnswerChecking": {
+    "message": "Sprawdza, czy można ją zamknąć"
+  },
+  "reportAnswerClosable": {
+    "message": "Można ją zamknąć"
+  },
+  "reportAnswerNotYet": {
+    "message": "Nie można jej jeszcze zamknąć. Zostało: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "Brak jeszcze odpowiedzi, czy można ją zamknąć"
+  },
+  "reportAnswerGo": {
+    "message": "Pokaż terminal"
+  },
+  "reportAnswerClose": {
+    "message": "Zamknij sesję"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "Nie udało się zamknąć. Zamknij ją w jej terminalu"
+  },
+  "reportAnswerTakeAway": {
+    "message": "Usuń to powiadomienie (sesja działa dalej)"
+  },
+  "reportEmptyHeading": {
+    "message": "Brak raportów"
+  },
+  "reportEmptyHow": {
+    "message": "Poproś tak Claude Code lub Codex, a przyjdzie raport."
+  },
+  "reportEmptyRequest": {
+    "message": "Zbadaj, jak zorganizowany jest ten projekt, i przyślij mi raport"
+  },
+  "reportEmptyNotComing": {
+    "message": "Jeśli nie przyjdzie, sprawdź w $SETTINGS$, czy wszystko jest gotowe.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "ustawieniach „$SECTION$”",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

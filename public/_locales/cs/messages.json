@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "Relace dotázané, zda je lze zavřít"
+  },
+  "reportAnswerChecking": {
+    "message": "Ověřuje, zda ji lze zavřít"
+  },
+  "reportAnswerClosable": {
+    "message": "Lze ji zavřít"
+  },
+  "reportAnswerNotYet": {
+    "message": "Zatím ji nelze zavřít. Zbývá: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "Zatím bez odpovědi, zda ji lze zavřít"
+  },
+  "reportAnswerGo": {
+    "message": "Zobrazit terminál"
+  },
+  "reportAnswerClose": {
+    "message": "Zavřít relaci"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "Nepodařilo se zavřít. Zavřete ji v jejím terminálu"
+  },
+  "reportAnswerTakeAway": {
+    "message": "Odebrat toto oznámení (relace běží dál)"
+  },
+  "reportEmptyHeading": {
+    "message": "Žádné zprávy nepřišly"
+  },
+  "reportEmptyHow": {
+    "message": "Požádejte takto Claude Code nebo Codex a zpráva přijde."
+  },
+  "reportEmptyRequest": {
+    "message": "Prozkoumej, jak je tento projekt uspořádaný, a pošli mi zprávu"
+  },
+  "reportEmptyNotComing": {
+    "message": "Pokud nepřijde, podívejte se v $SETTINGS$, zda je vše připraveno.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "nastavení „$SECTION$“",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

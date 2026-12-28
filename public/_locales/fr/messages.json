@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "Sessions interrogées sur leur fermeture"
+  },
+  "reportAnswerChecking": {
+    "message": "Vérifie si elle peut être fermée"
+  },
+  "reportAnswerClosable": {
+    "message": "Elle peut être fermée"
+  },
+  "reportAnswerNotYet": {
+    "message": "Elle ne peut pas encore être fermée. Reste : $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "Pas encore de réponse sur sa fermeture"
+  },
+  "reportAnswerGo": {
+    "message": "Afficher le terminal"
+  },
+  "reportAnswerClose": {
+    "message": "Fermer la session"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "Fermeture impossible. Fermez-la dans son terminal"
+  },
+  "reportAnswerTakeAway": {
+    "message": "Retirer cet avis (la session continue)"
+  },
+  "reportEmptyHeading": {
+    "message": "Aucun rapport reçu"
+  },
+  "reportEmptyHow": {
+    "message": "Demandez ceci à Claude Code ou Codex et un rapport arrivera."
+  },
+  "reportEmptyRequest": {
+    "message": "Étudie l'organisation de ce projet et envoie-moi un rapport"
+  },
+  "reportEmptyNotComing": {
+    "message": "Si rien n'arrive, vérifiez dans $SETTINGS$ que tout est prêt.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "« $SECTION$ » des paramètres",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

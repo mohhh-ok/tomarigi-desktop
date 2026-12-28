@@ -2,6 +2,7 @@
 // the sessions on screen, newest from the first, for the screenshots of the concierge's lines and the report window
 import type { CloseRequest, CloseRequestState } from "@/lib/close-requests";
 import { uiLanguage } from "@/lib/i18n";
+import type { AnswerLine } from "@/lib/report-answers";
 import type { ReportEntry } from "@/lib/reports";
 import type { Attachment } from "@/lib/report-attachments";
 import type { ShownMedia } from "@/lib/report-markdown";
@@ -94,6 +95,29 @@ export function mockCloseRequests(sessions: ReportSession[]): CloseRequest[] {
       state,
       ...(reason && { reason }),
       ...(state !== "checking" && { answeredAt: now - i * 30_000 + 10_000 }),
+    };
+  });
+}
+
+/** The report window's mock (`mockAnswers=closable,not-yet,…`): one line of each state, as the app gives them; `failed` is
+ * one whose close did nothing, and `alone` one the page hasn't told of */
+export function mockAnswers(kinds: string[]): AnswerLine[] {
+  const now = Date.now();
+  const requests = mockCloseRequests([]);
+  const names = ["docs", "blog", "api-server", "notes", "a-session-with-a-rather-long-name"];
+  return kinds.map((kind, i) => {
+    const own = kind === "failed" || kind === "alone";
+    const state = own ? "closable" : (kind as CloseRequestState);
+    const reason = requests.find((r) => r.state === state)?.reason;
+    return {
+      key: `claude-mock-${i + 1}`,
+      state,
+      name: names[i % names.length],
+      ...(reason && { reason }),
+      changedAt: now - (i * 6 + 6) * 60_000,
+      canGo: kind !== "alone",
+      canClose: state === "closable" && kind !== "alone",
+      ...(kind === "failed" && { failed: "close" as const }),
     };
   });
 }

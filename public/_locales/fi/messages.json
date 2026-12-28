@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "Istunnot, joilta kysyttiin, voiko ne sulkea"
+  },
+  "reportAnswerChecking": {
+    "message": "Tarkistaa, voiko sen sulkea"
+  },
+  "reportAnswerClosable": {
+    "message": "Sen voi sulkea"
+  },
+  "reportAnswerNotYet": {
+    "message": "Sitä ei voi vielä sulkea. Jäljellä: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "Ei vielä vastausta, voiko sen sulkea"
+  },
+  "reportAnswerGo": {
+    "message": "Näytä pääte"
+  },
+  "reportAnswerClose": {
+    "message": "Sulje istunto"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "Sulkeminen epäonnistui. Sulje se päätteessään"
+  },
+  "reportAnswerTakeAway": {
+    "message": "Poista tämä ilmoitus (istunto jatkuu)"
+  },
+  "reportEmptyHeading": {
+    "message": "Raportteja ei ole tullut"
+  },
+  "reportEmptyHow": {
+    "message": "Pyydä Claude Codelta tai Codexilta näin, niin raportti tulee."
+  },
+  "reportEmptyRequest": {
+    "message": "Selvitä, miten tämä projekti on rakennettu, ja lähetä minulle raportti"
+  },
+  "reportEmptyNotComing": {
+    "message": "Jos raporttia ei tule, katso $SETTINGS$, onko kaikki valmista.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "asetusten kohdasta ”$SECTION$”",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

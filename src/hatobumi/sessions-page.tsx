@@ -11,6 +11,7 @@ import { focusSession, focusTargetOf } from "@/lib/terminal-focus";
 import { listenHere } from "@/lib/window-events";
 import { useCloseRequests } from "@/perch/use-close-requests";
 import { useReadoutSettings } from "@/perch/use-readout-settings";
+import { useTellAnswers } from "@/perch/use-report-answers";
 import { useReportHost } from "@/perch/use-report-host";
 import { useReports } from "@/perch/use-reports";
 import { useRoots, type RootsSource } from "@/perch/use-roots";
@@ -86,6 +87,6 @@ export function SessionsPage() {
   const canFocus = useCallback((id: string) => focusTargetOf(id, roots) !== null, [roots]);
   const host = useReportHost({ views, roots, voiceEnabledRef, poll: views, sessionsRead, goToSession, canFocus });
   useReports(true, undefined, host);
-  useCloseRequests(undefined, host);
+  useTellAnswers(useCloseRequests(undefined, host), host);
   return null;
 }

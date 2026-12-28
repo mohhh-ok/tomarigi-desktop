@@ -1,0 +1,99 @@
+/* The report window with no report in it (docs/design/reports-app.md "The report window in Hatobumi") */
+.report-empty {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow-y: auto;
+  padding: 24px;
+  cursor: default;
+}
+
+.report-empty-body {
+  width: min(440px, 100%);
+  margin: auto;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #e9e6de;
+}
+
+.report-empty h1 {
+  margin: 0 0 10px;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.report-empty p {
+  margin: 0;
+}
+
+.report-empty-request {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #26241e;
+}
+
+/* The last line isn't left with a word or two of the request */
+.report-empty-words {
+  flex: 1;
+  min-width: 0;
+  user-select: text;
+  cursor: text;
+  text-wrap: balance;
+}
+
+.report-empty-request > button {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 5px;
+  padding: 5px 10px;
+  border: 1px solid #4a463a;
+  border-radius: 6px;
+  background: transparent;
+  color: #e9e6de;
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.report-empty-request > button:hover {
+  background: #39331f;
+}
+
+.report-empty-failed:not(:empty) {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #e8c27e;
+}
+
+.report-empty .report-empty-note {
+  margin-top: 14px;
+  font-size: 13px;
+  color: #a39d8f;
+}
+
+.report-empty-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #cfcabe;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.report-empty-link:hover {
+  background: none;
+  color: #e9e6de;
+}
+
+.report-empty button:focus-visible {
+  outline: 2px solid #e8c27e;
+  outline-offset: 2px;
+}

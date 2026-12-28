@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "סשנים שנשאלו אם אפשר לסגור אותם"
+  },
+  "reportAnswerChecking": {
+    "message": "בודק אם אפשר לסגור"
+  },
+  "reportAnswerClosable": {
+    "message": "אפשר לסגור"
+  },
+  "reportAnswerNotYet": {
+    "message": "עדיין אי אפשר לסגור. נשאר: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "עדיין אין תשובה אם אפשר לסגור"
+  },
+  "reportAnswerGo": {
+    "message": "הצגת המסוף"
+  },
+  "reportAnswerClose": {
+    "message": "סגירת הסשן"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "הסגירה נכשלה. סגרו אותו במסוף שלו"
+  },
+  "reportAnswerTakeAway": {
+    "message": "הסרת ההודעה הזו (הסשן ממשיך לפעול)"
+  },
+  "reportEmptyHeading": {
+    "message": "לא הגיעו דוחות"
+  },
+  "reportEmptyHow": {
+    "message": "בקשו כך מ־Claude Code או מ־Codex, ויגיע דוח."
+  },
+  "reportEmptyRequest": {
+    "message": "בדוק איך הפרויקט הזה בנוי ושלח לי דוח"
+  },
+  "reportEmptyNotComing": {
+    "message": "אם לא מגיע דוח, בדקו ב$SETTINGS$ שהכול מוכן.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "הגדרות, תחת ”$SECTION$”",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

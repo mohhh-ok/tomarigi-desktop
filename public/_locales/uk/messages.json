@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "Сесії, які запитали, чи можна їх закрити"
+  },
+  "reportAnswerChecking": {
+    "message": "Перевіряє, чи можна закрити"
+  },
+  "reportAnswerClosable": {
+    "message": "Можна закрити"
+  },
+  "reportAnswerNotYet": {
+    "message": "Поки не можна закрити. Залишилося: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "Поки немає відповіді, чи можна закрити"
+  },
+  "reportAnswerGo": {
+    "message": "Показати термінал"
+  },
+  "reportAnswerClose": {
+    "message": "Закрити сесію"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "Не вдалося закрити. Закрийте її в терміналі"
+  },
+  "reportAnswerTakeAway": {
+    "message": "Прибрати це сповіщення (сесія працюватиме далі)"
+  },
+  "reportEmptyHeading": {
+    "message": "Звітів поки немає"
+  },
+  "reportEmptyHow": {
+    "message": "Попросіть так Claude Code або Codex, і надійде звіт."
+  },
+  "reportEmptyRequest": {
+    "message": "Досліди, як влаштований цей проєкт, і надішли мені звіт"
+  },
+  "reportEmptyNotComing": {
+    "message": "Якщо звіт не надходить, перевірте в $SETTINGS$, чи все готово.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "налаштуваннях, розділ «$SECTION$»",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

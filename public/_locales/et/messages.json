@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "Seansid, millelt küsiti, kas need saab sulgeda"
+  },
+  "reportAnswerChecking": {
+    "message": "Kontrollib, kas selle saab sulgeda"
+  },
+  "reportAnswerClosable": {
+    "message": "Selle saab sulgeda"
+  },
+  "reportAnswerNotYet": {
+    "message": "Seda ei saa veel sulgeda. Jäänud: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "Pole veel vastust, kas selle saab sulgeda"
+  },
+  "reportAnswerGo": {
+    "message": "Näita terminali"
+  },
+  "reportAnswerClose": {
+    "message": "Sulge seanss"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "Sulgemine ebaõnnestus. Sulge see oma terminalis"
+  },
+  "reportAnswerTakeAway": {
+    "message": "Eemalda see teade (seanss töötab edasi)"
+  },
+  "reportEmptyHeading": {
+    "message": "Ühtegi aruannet pole tulnud"
+  },
+  "reportEmptyHow": {
+    "message": "Palu Claude Code'ilt või Codexilt nii, ja aruanne tuleb."
+  },
+  "reportEmptyRequest": {
+    "message": "Uuri, kuidas see projekt on üles ehitatud, ja saada mulle aruanne"
+  },
+  "reportEmptyNotComing": {
+    "message": "Kui aruannet ei tule, vaata $SETTINGS$, kas kõik on valmis.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "seadete jaotisest „$SECTION$”",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

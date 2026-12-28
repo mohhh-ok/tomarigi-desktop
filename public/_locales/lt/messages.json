@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "Sesijos, kurių paklausta, ar galima uždaryti"
+  },
+  "reportAnswerChecking": {
+    "message": "Tikrina, ar galima uždaryti"
+  },
+  "reportAnswerClosable": {
+    "message": "Galima uždaryti"
+  },
+  "reportAnswerNotYet": {
+    "message": "Dar negalima uždaryti. Liko: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "Dar nėra atsakymo, ar galima uždaryti"
+  },
+  "reportAnswerGo": {
+    "message": "Rodyti terminalą"
+  },
+  "reportAnswerClose": {
+    "message": "Uždaryti sesiją"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "Nepavyko uždaryti. Uždarykite ją jos terminale"
+  },
+  "reportAnswerTakeAway": {
+    "message": "Pašalinti šį pranešimą (sesija veikia toliau)"
+  },
+  "reportEmptyHeading": {
+    "message": "Ataskaitų negauta"
+  },
+  "reportEmptyHow": {
+    "message": "Paprašykite taip „Claude Code“ arba „Codex“, ir ataskaita ateis."
+  },
+  "reportEmptyRequest": {
+    "message": "Ištirk, kaip sudarytas šis projektas, ir atsiųsk man ataskaitą"
+  },
+  "reportEmptyNotComing": {
+    "message": "Jei neateina, $SETTINGS$ pažiūrėkite, ar viskas paruošta.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "nustatymų skiltyje „$SECTION$“",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

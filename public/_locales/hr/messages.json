@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "Sesije koje su upitane mogu li se zatvoriti"
+  },
+  "reportAnswerChecking": {
+    "message": "Provjerava može li se zatvoriti"
+  },
+  "reportAnswerClosable": {
+    "message": "Može se zatvoriti"
+  },
+  "reportAnswerNotYet": {
+    "message": "Još se ne može zatvoriti. Preostaje: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "Još nema odgovora može li se zatvoriti"
+  },
+  "reportAnswerGo": {
+    "message": "Prikaži terminal"
+  },
+  "reportAnswerClose": {
+    "message": "Zatvori sesiju"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "Zatvaranje nije uspjelo. Zatvorite je u njezinu terminalu"
+  },
+  "reportAnswerTakeAway": {
+    "message": "Ukloni ovu obavijest (sesija nastavlja raditi)"
+  },
+  "reportEmptyHeading": {
+    "message": "Nema pristiglih izvješća"
+  },
+  "reportEmptyHow": {
+    "message": "Zamolite ovako Claude Code ili Codex i stići će izvješće."
+  },
+  "reportEmptyRequest": {
+    "message": "Istraži kako je ovaj projekt organiziran i pošalji mi izvješće"
+  },
+  "reportEmptyNotComing": {
+    "message": "Ako ne stigne, u $SETTINGS$ pogledajte je li sve spremno.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "postavkama pod „$SECTION$”",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

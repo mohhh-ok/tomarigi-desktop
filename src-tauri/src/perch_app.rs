@@ -21,6 +21,7 @@ pub(crate) fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Erro
     report_host::set(report_host::ReportHost {
         sessions_page: "main",
         in_background: || current_mode() == WindowMode::Floating,
+        keeps_window: || false,
     });
     // Decide the BYOK key store from the identifier (docs/design/byok-api-keys.md "BYOK API keys")
     init_key_store(&app.config().identifier);

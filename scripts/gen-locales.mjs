@@ -46,6 +46,7 @@ import reportRead from "./locales/report-read.mjs";
 import reportClosable from "./locales/report-closable.mjs";
 import reportsPaste from "./locales/reports-paste.mjs";
 import reportSecrets from "./locales/report-secrets.mjs";
+import reportAnswers from "./locales/report-answers.mjs";
 import hatobumi from "./locales-hatobumi.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -57,7 +58,7 @@ const HATOBUMI_OUT_DIR = path.join(__dirname, "..", "public-hatobumi", "_locales
 export const EN_IMPORT_FILE = path.join(__dirname, "..", "src", "lib", "en-messages.json");
 
 // Merge the groups into one table. The same key appearing in two groups is an accident, so fail.
-const GROUPS = { bird, event, perch, time, setup, root, sound, byok, voice, meta, iconset, desktop, window, ask, concierge, update, localAi, readoutVoice, settingsFile, requests, reports, closeRequests, reportAttachments, reportsSettings, conciergeImage, reportLightbox, reportSearch, reportButtons, dotStatus, reportClose, reportRead, reportClosable, reportsPaste, reportSecrets };
+const GROUPS = { bird, event, perch, time, setup, root, sound, byok, voice, meta, iconset, desktop, window, ask, concierge, update, localAi, readoutVoice, settingsFile, requests, reports, closeRequests, reportAttachments, reportsSettings, conciergeImage, reportLightbox, reportSearch, reportButtons, dotStatus, reportClose, reportRead, reportClosable, reportsPaste, reportSecrets, reportAnswers };
 
 const MERGED = {};
 for (const [groupName, table] of Object.entries(GROUPS)) {
@@ -473,6 +474,20 @@ export const KEYS = [
   ...Object.keys(reportClosable),
   ...Object.keys(reportsPaste),
   ...Object.keys(reportSecrets),
+  "reportAnswersHeading",
+  "reportAnswerChecking",
+  "reportAnswerClosable",
+  "reportAnswerNotYet",
+  "reportAnswerNone",
+  "reportAnswerGo",
+  "reportAnswerClose",
+  "reportAnswerCloseFailed",
+  "reportAnswerTakeAway",
+  "reportEmptyHeading",
+  "reportEmptyHow",
+  "reportEmptyRequest",
+  "reportEmptyNotComing",
+  "reportEmptySettings",
 ];
 
 // Consistency check between KEYS and the group files (error immediately if a key is missing on either side).
@@ -559,6 +574,9 @@ export const PLACEHOLDERS = {
   reportSecretNoCommonForm: { chars: "$1" },
   reportSecretCopySaved: { label: "$1", file: "$2", key: "$3" },
   reportSecretCopyMissing: { label: "$1", file: "$2", key: "$3" },
+  reportAnswerNotYet: { reason: "$1" },
+  reportEmptyNotComing: { settings: "$1" },
+  reportEmptySettings: { section: "$1" },
 };
 
 // default_locale. English is the fallback for users of unsupported languages.

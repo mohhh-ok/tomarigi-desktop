@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "Seje, ki so bile vprašane, ali se lahko zaprejo"
+  },
+  "reportAnswerChecking": {
+    "message": "Preverja, ali jo je mogoče zapreti"
+  },
+  "reportAnswerClosable": {
+    "message": "Mogoče jo je zapreti"
+  },
+  "reportAnswerNotYet": {
+    "message": "Še ni je mogoče zapreti. Ostaja: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "Še ni odgovora, ali jo je mogoče zapreti"
+  },
+  "reportAnswerGo": {
+    "message": "Pokaži terminal"
+  },
+  "reportAnswerClose": {
+    "message": "Zapri sejo"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "Zapiranje ni uspelo. Zaprite jo v njenem terminalu"
+  },
+  "reportAnswerTakeAway": {
+    "message": "Odstrani to obvestilo (seja teče naprej)"
+  },
+  "reportEmptyHeading": {
+    "message": "Ni prispelih poročil"
+  },
+  "reportEmptyHow": {
+    "message": "Prosite tako Claude Code ali Codex in poročilo bo prispelo."
+  },
+  "reportEmptyRequest": {
+    "message": "Razišči, kako je urejen ta projekt, in mi pošlji poročilo"
+  },
+  "reportEmptyNotComing": {
+    "message": "Če ne prispe, v $SETTINGS$ poglejte, ali je vse pripravljeno.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "nastavitvah pod »$SECTION$«",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

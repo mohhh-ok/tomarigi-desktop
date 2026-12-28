@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "Sessies waaraan is gevraagd of ze dicht kunnen"
+  },
+  "reportAnswerChecking": {
+    "message": "Controleert of ze kan worden gesloten"
+  },
+  "reportAnswerClosable": {
+    "message": "Ze kan worden gesloten"
+  },
+  "reportAnswerNotYet": {
+    "message": "Ze kan nog niet worden gesloten. Nog over: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "Nog geen antwoord of ze kan worden gesloten"
+  },
+  "reportAnswerGo": {
+    "message": "Terminal tonen"
+  },
+  "reportAnswerClose": {
+    "message": "Sessie sluiten"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "Sluiten mislukt. Sluit haar in haar terminal"
+  },
+  "reportAnswerTakeAway": {
+    "message": "Deze melding weghalen (de sessie loopt door)"
+  },
+  "reportEmptyHeading": {
+    "message": "Geen rapporten ontvangen"
+  },
+  "reportEmptyHow": {
+    "message": "Vraag het Claude Code of Codex zo, dan komt er een rapport."
+  },
+  "reportEmptyRequest": {
+    "message": "Zoek uit hoe dit project is opgebouwd en stuur me een rapport"
+  },
+  "reportEmptyNotComing": {
+    "message": "Komt er niets, kijk dan bij $SETTINGS$ of alles klaar is.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "„$SECTION$” in de instellingen",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

@@ -1,5 +1,6 @@
 // Hatobumi, the app with the reports alone, at launch (docs/design/reports-app.md "Detailed design of the reports app").
 // It has no window of its own but the reports' and the settings': its page is never shown
+pub(crate) mod answers;
 mod arrivals;
 mod menu;
 pub(crate) mod sessions_page;
@@ -14,16 +15,20 @@ pub(crate) fn opened_again(app: &AppHandle) {
     open(app);
 }
 
-/// The newest waiting report, or the window as it is when only withdrawn ones are left in it
+/// The newest waiting report; else the window as it is, or with nothing waiting
 fn open(app: &AppHandle) {
     match reports::waiting().first() {
         Some(newest) => reports::open_waiting(app, &newest.id, false),
-        None => reports::focus_window(app),
+        None => reports::open_any(app, false),
     }
 }
 
 pub(crate) fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
-    report_host::set(report_host::ReportHost { sessions_page: sessions_page::LABEL, in_background: || true });
+    report_host::set(report_host::ReportHost {
+        sessions_page: sessions_page::LABEL,
+        in_background: || true,
+        keeps_window: answers::any,
+    });
     #[cfg(target_os = "macos")]
     {
         app.set_activation_policy(tauri::ActivationPolicy::Accessory);

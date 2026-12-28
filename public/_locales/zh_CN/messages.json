@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "已询问能否关闭的会话"
+  },
+  "reportAnswerChecking": {
+    "message": "正在确认能否关闭"
+  },
+  "reportAnswerClosable": {
+    "message": "可以关闭了"
+  },
+  "reportAnswerNotYet": {
+    "message": "还不能关闭。还剩：$REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "还没有答复能否关闭"
+  },
+  "reportAnswerGo": {
+    "message": "显示终端"
+  },
+  "reportAnswerClose": {
+    "message": "关闭会话"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "无法关闭，请在终端中关闭"
+  },
+  "reportAnswerTakeAway": {
+    "message": "移除此通知（会话会继续运行）"
+  },
+  "reportEmptyHeading": {
+    "message": "还没有收到报告"
+  },
+  "reportEmptyHow": {
+    "message": "像这样请求 Claude Code 或 Codex，报告就会送达。"
+  },
+  "reportEmptyRequest": {
+    "message": "调查这个项目的结构，并把结果发成报告"
+  },
+  "reportEmptyNotComing": {
+    "message": "如果没有收到，请在$SETTINGS$中查看是否已准备好。",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "设置的“$SECTION$”",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

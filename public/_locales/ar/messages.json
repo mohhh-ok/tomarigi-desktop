@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "جلسات سُئلت عن إمكانية إغلاقها"
+  },
+  "reportAnswerChecking": {
+    "message": "تتحقق مما إذا كان يمكن إغلاقها"
+  },
+  "reportAnswerClosable": {
+    "message": "يمكن إغلاقها"
+  },
+  "reportAnswerNotYet": {
+    "message": "لا يمكن إغلاقها بعد. المتبقي: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "لا جواب بعد عمّا إذا كان يمكن إغلاقها"
+  },
+  "reportAnswerGo": {
+    "message": "إظهار الطرفية"
+  },
+  "reportAnswerClose": {
+    "message": "إغلاق الجلسة"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "تعذّر إغلاقها. أغلقها من طرفيتها"
+  },
+  "reportAnswerTakeAway": {
+    "message": "إزالة هذا الإشعار (تستمر الجلسة في العمل)"
+  },
+  "reportEmptyHeading": {
+    "message": "لا توجد تقارير"
+  },
+  "reportEmptyHow": {
+    "message": "اطلب من Claude Code أو Codex هكذا وسيصلك تقرير."
+  },
+  "reportEmptyRequest": {
+    "message": "ادرس كيف نُظّم هذا المشروع وأرسل لي تقريرًا"
+  },
+  "reportEmptyNotComing": {
+    "message": "إن لم يصل، فتحقق في $SETTINGS$ من أن كل شيء جاهز.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "«$SECTION$» في الإعدادات",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

@@ -24,14 +24,19 @@ import {
 } from "@/lib/report-list";
 import { OpenReports } from "@/lib/open-reports";
 import { listenHere } from "@/lib/window-events";
+import { answered as isAnswered, answerMark, type AnswerLine } from "@/lib/report-answers";
+import { APP_NAME, THIS_APP } from "@/lib/this-app";
 import { afterAnswer, afterTimeLimit, GO_ANSWER_MS, type GoLevel, type GoState } from "@/lib/report-go";
 import type { ReportReach } from "@/lib/reports";
 import { PermissionBand, ReportSessionLine } from "./report-session-line";
 import { MOCK_ROWS, mockGalleryRows } from "./mock-reports";
 import { mockLoaded, mockWithdrawn, ReportApp, type Ended, type Mock } from "./report-app";
+import { ReportAnswers } from "./report-answers";
+import { ReportEmpty } from "./report-empty";
 import { ReportList } from "./report-list";
 import { ReportCloseAll } from "./report-close-all";
 import { useAppList } from "./use-app-list";
+import { useReportAnswers } from "./use-report-answers";
 import { useNoHistory, useReportKeysOver } from "./use-report-keys";
 import "./styles/report-list.css";
 
@@ -58,6 +63,15 @@ export interface MockGo {
 }
 // The mock's report that comes while the window's close dialog is open (`mockArrive=1`)
 const MOCK_ARRIVE_MS = 2_000;
+
+// Without the concierge the window has what the concierge shows: the answers to close requests, how to ask for a report
+// when none is there, and the way to the settings (docs/design/reports-app.md "The report window in Hatobumi")
+const ON_ITS_OWN = THIS_APP === "hatobumi";
+// `shown` with no report in the window
+const NO_REPORT = "";
+// The app closes the window when its last report ends, unless an answer is in it. Until then the ended report stays, so
+// the page for no report doesn't flash
+const EMPTY_AFTER_MS = 300;
 
 const inTauri = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -126,17 +140,21 @@ export function ReportWindow({
   mock,
   mockList,
   mockGo,
+  mockEmpty,
+  mockAnswers,
 }: {
   id: string;
   mock?: Mock;
   mockList?: MockList;
   mockGo?: MockGo;
+  mockEmpty?: boolean;
+  mockAnswers?: AnswerLine[];
 }) {
   const [mockRowsNow, setMockRows] = useState<MockRow[]>(() =>
     mock && mockList ? mockRows(mockList.kinds, mockList.firstTitle, mockGo?.reach) : [],
   );
   const [shown, setShown] = useState(
-    () => mockRowsNow[Math.min(mockRowsNow.length - 1, Math.max(0, (mockList?.shown ?? 1) - 1))]?.entry.id ?? id,
+    () => mockRowsNow[Math.min(mockRowsNow.length - 1, Math.max(0, (mockList?.shown ?? 1) - 1))]?.entry.id ?? (mockEmpty ? NO_REPORT : id),
   );
   const [listOpen, setListOpen] = useState(!!mockList?.open);
   const wide = useWideWithList();
@@ -160,7 +178,8 @@ export function ReportWindow({
     [mockRowsNow, seen, held],
   );
   const sorted = sortRows(mock ? mockRowsSeen : realRows);
-  const withList = showsList(sorted);
+  const withList = ON_ITS_OWN || showsList(sorted);
+  const empty = ON_ITS_OWN && shown === NO_REPORT;
   const row = sorted.find((r) => r.entry.id === shown);
   const mockRow = row as MockRow | undefined;
 
@@ -182,17 +201,32 @@ export function ReportWindow({
     }
   }, [entries, realRows, shown, mock]);
 
+  const newest = sorted[0]?.entry.id;
+  useEffect(() => {
+    if (empty && newest !== undefined) setShown(newest);
+  }, [empty, newest]);
+  const hadReports = useRef(false);
+  if (entries.length > 0) hadReports.current = true;
+  const allEnded = ON_ITS_OWN && !mock && !empty && entries.length === 0 && hadReports.current;
+  useEffect(() => {
+    if (!allEnded) return;
+    const timer = setTimeout(() => setShown(NO_REPORT), EMPTY_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [allEnded]);
+
   // The window's title follows the row shown
   useEffect(() => {
     const title = row
       ? `${row.name} — ${row.entry.title}`
-      : mock
+      : empty
+        ? APP_NAME
+        : mock
         ? `${MOCK_ROWS[0].name} — ${mockLoaded(mock).entry.title}`
         : undefined;
     if (!title) return;
     document.title = title;
     if (inTauri()) void getCurrentWindow().setTitle(title).catch(() => {});
-  }, [mock, row]);
+  }, [mock, row, empty]);
 
   const show = useCallback((next: string) => {
     setShown(next);
@@ -393,6 +427,37 @@ export function ReportWindow({
     },
   );
 
+  // The answers to close requests, under the rows
+  const { answers, press: pressAnswer } = useReportAnswers(ON_ITS_OWN, mock && (mockAnswers ?? []));
+  const [answersSeen, setAnswersSeen] = useState<ReadonlySet<string>>(() => new Set());
+  const onAnswersShown = useCallback(
+    (lines: AnswerLine[]) => {
+      setAnswersSeen(new Set(lines.map(answerMark)));
+      if (!mock) void invoke("reports_answers_seen", { answers: lines.map((l) => [l.key, l.changedAt]) }).catch(() => {});
+    },
+    [mock],
+  );
+  const answersUnseen = answers.some((l) => isAnswered(l) && !answersSeen.has(answerMark(l)));
+  // With no report in a narrow window nothing else would show the answer it opened for
+  useEffect(() => {
+    if (empty && !wide && answersUnseen) setListOpen(true);
+  }, [empty, wide, answersUnseen]);
+  const openAppSettings = useCallback(
+    (reports: boolean) => {
+      if (mock) return console.info(`[mock] settings${reports ? " reports" : ""}`);
+      void invoke("reports_open_settings", { reports }).catch(() => {});
+    },
+    [mock],
+  );
+  // The report's page has these keys while there is one
+  useReportKeysOver(
+    empty && !overlay,
+    (action) => action === "close" || action === "closeAll",
+    () => {
+      if (inTauri()) void getCurrentWindow().close().catch(() => {});
+    },
+  );
+
   // 「このセッションを開く」 (R22): the main window goes and answers with `report-went`. The state names its report, so
   // another row shown doesn't show it (the line compares the id)
   const [go, setGo] = useState<GoState>(null);
@@ -464,7 +529,9 @@ export function ReportWindow({
         inBar={inBar}
       />
     );
-  const report = (
+  const report = empty ? (
+    <ReportEmpty onOpenReportsSettings={() => openAppSettings(true)} />
+  ) : (
     <ReportApp
       key={shown}
       id={shown}
@@ -502,6 +569,11 @@ export function ReportWindow({
       focusShown={panel}
       onClose={panel ? closeList : undefined}
       held={dialogOpen}
+      foot={
+        ON_ITS_OWN && (
+          <ReportAnswers answers={answers} onPress={pressAnswer} onShown={onAnswersShown} onOpenSettings={() => openAppSettings(false)} />
+        )
+      }
     />
   );
   return (
@@ -514,7 +586,7 @@ export function ReportWindow({
             <button
               type="button"
               ref={openRef}
-              className="report-list-open"
+              className={`report-list-open${answersUnseen ? " unseen" : ""}`}
               aria-expanded={listOpen}
               onClick={() => setListOpen(true)}
             >

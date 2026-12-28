@@ -233,7 +233,7 @@ Each is a commit that works by itself, with the typecheck and the tests of what 
 
 ## Detailed design of the reports app
 
-Step 2 of "Order of the work". Claude's own decisions; may be changed. Built so far: 1 to 6 of "Order of step 2", without the settings screen's words, which come with it in 8, and the dev run doesn't register the skill until 9 makes its text. "Tomarigi" below is today's app, "Hatobumi" the reports app.
+Step 2 of "Order of the work". Claude's own decisions; may be changed. Built so far: 1 to 7 of "Order of step 2", without the settings screen's words, which come with it in 8, and the dev run doesn't register the skill until 9 makes its text. "Tomarigi" below is today's app, "Hatobumi" the reports app.
 
 ### Found before designing it
 
@@ -285,8 +285,8 @@ Configuration: `tauri.hatobumi.conf.json` is merged over `tauri.conf.json` (JSON
 
 ### The files
 
-- `src/hatobumi/`: `boot.tsx`, `sessions-page.tsx` (never shown), `settings-app.tsx`, `reports-section.tsx` (the first launch's section). `src/perch/main.tsx` starts this boot or Tomarigi's. The report window is the same component in both
-- `src-tauri/src/hatobumi/`: `mod.rs` (the setup), `menu.rs` (icon and menu), `arrivals.rs` (noticing), `login.rs` (starting at login). What `lib.rs` does for Tomarigi's window at setup moves to `perch_app.rs`, unchanged; `run()` picks one of the two by `this_app`
+- `src/hatobumi/`: `boot.tsx`, `sessions-page.tsx` (never shown), `settings-app.tsx`, `reports-section.tsx` (the first launch's section). `src/perch/main.tsx` starts this boot or Tomarigi's. The report window is the same component in both; what only Hatobumi's has is in `perch/report-empty.tsx`, `perch/report-answers.tsx`, `perch/use-report-answers.ts` and `lib/report-answers.ts`
+- `src-tauri/src/hatobumi/`: `mod.rs` (the setup), `menu.rs` (icon and menu), `arrivals.rs` (noticing), `answers.rs` (the answers to close requests), `login.rs` (starting at login). What `lib.rs` does for Tomarigi's window at setup moves to `perch_app.rs`, unchanged; `run()` picks one of the two by `this_app`
 - The commands stay one list in one binary. What a page of Hatobumi may call is the capability `hatobumi`: files, sessions, focus, reports, close requests, settings, updates, and the system's and the local server's voice. Not the AI keys, the AI calls, the icon sets or the floating window's
 - `tests/hatobumi-border.test.ts`: from Hatobumi's boot no bird, garden, bubble, tab, concierge, summary, AI key or judge file is reached. Parted for it: `voice.ts` (the voice itself is `lib/readout.ts`, a report's and an answer's words `lib/report-readout.ts`; the sessions' and the concierge's stay), `chirp.ts` (the AudioContext is `lib/audio-context.ts`), `settings-store.ts` (the chirps', the concierge's and the tab's are `lib/perch-store.ts`), `judge.ts` (two types, `lib/http-reply.ts`), `source.ts` (`use-roots.ts` needs two fields of it) and `settings-file.ts` (below). The scan (`sessions.ts`) is reached, as the sessions' names come from it (A4)
 
@@ -321,7 +321,7 @@ Rust does it, in `arrivals.rs`; the page only makes it better.
 
 - When a report joins the list or an answer lands on a request, the icon is marked at once
 - With "open the window when a report comes" on, the page is given `AUTO_OPEN_WAIT_FOR_SESSIONS_MS` (5 s) to ask for the window with the session's name, by the rules it has today (`autoOpenChoices`). If the report is then still waiting, not withdrawn and never opened, Rust opens the window itself, with the folder's name in the title until the page names it. A page that asks later finds the window open, which does nothing, as today
-- An answer opens the window by the same switch and the same way. "No answer" is found by the page from the session's state, so without the page it isn't noticed; the request then stays shown as being checked
+- An answer opens the window by the same switch and the same way: once the page has told of it with what can be pressed, or after the same 5 s without. One older than a minute (`NOTICE_FRESH_MS`), left from an earlier run, only marks the icon. "No answer" is found by the page from the session's state, so without the page it isn't noticed; the request then stays shown as being checked
 - The window opens as Tomarigi's does by itself: it takes neither the front nor the keys. If it is already open, only its list changes
 - The mark stays while a waiting report has never been shown in the window (one only added to the list of an open window hasn't), or an answer hasn't been on screen in the window. It is counted from the list each time, not kept
 - The page reads aloud when that is on, as in Tomarigi
@@ -330,16 +330,18 @@ Rust does it, in `arrivals.rs`; the page only makes it better.
 
 - Opening the app (its icon in Finder or the start menu, a second launch, "Open Hatobumi" in the menu) opens the window with the newest waiting report, or with nothing waiting. On macOS this is `RunEvent::Reopen`, since opening a running app there starts no second one; elsewhere the single-instance callback (A7)
 - With nothing waiting it shows `empty.png`: how to ask, the request to try with Copy, and the link to the settings' "Reports"
-- Under the list are the sessions asked whether they can be closed, each with its answer, "Show the terminal", "Close the session", and × , whose name and tooltip say that it takes the notice away and leaves the session running. In a narrow window they are in the list's drawer
-- These rows' states are worked out by the page that isn't shown, which has the transcripts. It hands Rust the lines (`reports_answers_set`), the window reads them (`reports_answers`, `reports-answers-changed`), and a press goes back as an event (`reports_answer_press`: go, close or take away, for one line on the list), as `report-go` does today. So the window can't name a pane or a file, and closing still passes `close_requests_pane`'s checks
+- Under the list are the sessions asked whether they can be closed, each with its answer, "Show the terminal", "Close the session", and × , whose name and tooltip say that it takes the notice away and leaves the session running. In a narrow window they are in the list's drawer: it opens by itself when no report is there and an answer hasn't been on screen, and with a report shown the button that opens it has a dot instead. An answer counts as shown once the list with it is
+- These rows' states are worked out by the page that isn't shown, which has the transcripts. It hands Rust the lines at each scan (`reports_answers_set`), the window reads them (`reports_answers`, `reports-answers-changed`), and a press on one line of the list (`reports_answer_press`) goes back as an event (`report-answer-press`: go or close), as `report-go` does today; what didn't work comes back on the line. Taking the notice away needs nothing of the session, so Rust does it. A request that changed and that the page hasn't told of is listed from its file, without the two buttons, so an answer shows also while the page is stopped. So the window can't name a pane or a file, and closing still passes `close_requests_pane`'s checks
 - At the bottom left "Settings" always shows, also with reports waiting (`reports_open_settings`)
-- When the last report ends, the window closes as in Tomarigi, unless an answer is still shown in it
+- When the last report ends, the window closes as in Tomarigi, unless an answer is still shown in it: then it shows what it shows with nothing waiting, and the next report that comes
+- With nothing waiting ⌘W and ⇧⌘W close the window, which has no report to close
 - In Tomarigi's window none of this shows: the concierge has it
 
 ### The icon and the menu
 
 - The menu, made again when the list changes: a line with the count (or that no report waits), the waiting reports newest first, at most 10 and then "N more…", which opens the window; Open Hatobumi, Settings…, the update item, Quit Hatobumi. A click on the icon opens the menu, on every platform
-- Two things differ from `menu.png`, for the system's menus have no such parts: a report is one line, "title — session · 0:37", the title cut at 40 characters, in place of the session and time at the right edge (both the user's decision, 2026-12-29); and the mark on the icon is a dot in the icon's own colour, since macOS colours a menu bar icon itself, black or white as the bar needs. An orange dot would take a picture in fixed colours, wrong on one of the two bars. Windows and Linux show the app's icon with an orange dot
+- Two things differ from `menu.png`, for the system's menus have no such parts: a report is one line, "title — session · 0:37" ("12/28 23:05" for another day's, as in the window's list), with "• " before it until the window has shown it, by the same rule as the icon's mark, the title cut at 40 characters, in place of the session and time at the right edge (both the user's decision, 2026-12-29); and the mark on the icon is a dot in the icon's own colour, since macOS colours a menu bar icon itself, black or white as the bar needs. An orange dot would take a picture in fixed colours, wrong on one of the two bars. Windows and Linux show the app's icon with an orange dot
+- Under the reports, the answers the window hasn't shown yet, "• docs — It can be closed", which open the window: without them the icon's mark would be for nothing the menu has. Once shown they leave the menu, as the window has them
 - The icon's tooltip has the count
 - Where no icon shows, nothing depends on it: opening the app reaches the reports, the settings and Quit (A7), and windows open by themselves unless turned off. On Linux the app asks the desktop whether anything shows such icons (`org.kde.StatusNotifierWatcher`, `IsStatusNotifierHostRegistered`); when not, the note under the switch says that with it off nothing tells of a report. macOS doesn't tell an app that its icon is hidden for lack of room, so there the note says what to do: open Hatobumi again
 - The app has no Dock icon, as Tomarigi with the floating window

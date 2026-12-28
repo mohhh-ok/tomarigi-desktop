@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "Сесии, запитани дали може да бъдат затворени"
+  },
+  "reportAnswerChecking": {
+    "message": "Проверява дали може да бъде затворена"
+  },
+  "reportAnswerClosable": {
+    "message": "Може да бъде затворена"
+  },
+  "reportAnswerNotYet": {
+    "message": "Още не може да бъде затворена. Остава: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "Още няма отговор дали може да бъде затворена"
+  },
+  "reportAnswerGo": {
+    "message": "Показване на терминала"
+  },
+  "reportAnswerClose": {
+    "message": "Затваряне на сесията"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "Не се затвори. Затворете я в терминала ѝ"
+  },
+  "reportAnswerTakeAway": {
+    "message": "Премахване на известието (сесията продължава да работи)"
+  },
+  "reportEmptyHeading": {
+    "message": "Няма получени доклади"
+  },
+  "reportEmptyHow": {
+    "message": "Помолете така Claude Code или Codex и ще пристигне доклад."
+  },
+  "reportEmptyRequest": {
+    "message": "Проучи как е организиран този проект и ми изпрати доклад"
+  },
+  "reportEmptyNotComing": {
+    "message": "Ако не пристигне, вижте в $SETTINGS$ дали всичко е готово.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "настройките, раздел „$SECTION$“,",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

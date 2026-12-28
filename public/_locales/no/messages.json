@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "Økter som er spurt om de kan lukkes"
+  },
+  "reportAnswerChecking": {
+    "message": "Sjekker om den kan lukkes"
+  },
+  "reportAnswerClosable": {
+    "message": "Den kan lukkes"
+  },
+  "reportAnswerNotYet": {
+    "message": "Den kan ikke lukkes ennå. Gjenstår: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "Ingen svar ennå om den kan lukkes"
+  },
+  "reportAnswerGo": {
+    "message": "Vis terminalen"
+  },
+  "reportAnswerClose": {
+    "message": "Lukk økten"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "Kunne ikke lukke. Lukk den i terminalen dens"
+  },
+  "reportAnswerTakeAway": {
+    "message": "Fjern dette varselet (økten fortsetter)"
+  },
+  "reportEmptyHeading": {
+    "message": "Ingen rapporter har kommet"
+  },
+  "reportEmptyHow": {
+    "message": "Be Claude Code eller Codex slik, så kommer det en rapport."
+  },
+  "reportEmptyRequest": {
+    "message": "Undersøk hvordan dette prosjektet er bygd opp, og send meg en rapport"
+  },
+  "reportEmptyNotComing": {
+    "message": "Hvis det ikke kommer noen, se under $SETTINGS$ at alt er klart.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "«$SECTION$» i innstillingene",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

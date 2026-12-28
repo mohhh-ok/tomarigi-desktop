@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "Sesiones a las que se preguntó si se pueden cerrar"
+  },
+  "reportAnswerChecking": {
+    "message": "Revisando si se puede cerrar"
+  },
+  "reportAnswerClosable": {
+    "message": "Se puede cerrar"
+  },
+  "reportAnswerNotYet": {
+    "message": "Todavía no se puede cerrar. Queda: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "Todavía no respondió si se puede cerrar"
+  },
+  "reportAnswerGo": {
+    "message": "Mostrar la terminal"
+  },
+  "reportAnswerClose": {
+    "message": "Cerrar la sesión"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "No se pudo cerrar. Ciérrala en su terminal"
+  },
+  "reportAnswerTakeAway": {
+    "message": "Quitar este aviso (la sesión sigue en marcha)"
+  },
+  "reportEmptyHeading": {
+    "message": "No hay informes"
+  },
+  "reportEmptyHow": {
+    "message": "Pídeselo así a Claude Code o Codex y llegará un informe."
+  },
+  "reportEmptyRequest": {
+    "message": "Investiga cómo está organizado este proyecto y envíame un informe"
+  },
+  "reportEmptyNotComing": {
+    "message": "Si no llega, revisa en $SETTINGS$ que todo esté listo.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "«$SECTION$», en la configuración,",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

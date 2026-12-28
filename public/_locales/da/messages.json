@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "Sessioner spurgt, om de kan lukkes"
+  },
+  "reportAnswerChecking": {
+    "message": "Tjekker, om den kan lukkes"
+  },
+  "reportAnswerClosable": {
+    "message": "Den kan lukkes"
+  },
+  "reportAnswerNotYet": {
+    "message": "Den kan ikke lukkes endnu. Tilbage: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "Intet svar endnu om den kan lukkes"
+  },
+  "reportAnswerGo": {
+    "message": "Vis terminalen"
+  },
+  "reportAnswerClose": {
+    "message": "Luk sessionen"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "Kunne ikke lukke. Luk den i dens terminal"
+  },
+  "reportAnswerTakeAway": {
+    "message": "Fjern denne besked (sessionen fortsætter)"
+  },
+  "reportEmptyHeading": {
+    "message": "Der er ikke kommet rapporter"
+  },
+  "reportEmptyHow": {
+    "message": "Bed Claude Code eller Codex sådan, så kommer der en rapport."
+  },
+  "reportEmptyRequest": {
+    "message": "Undersøg, hvordan dette projekt er bygget op, og send mig en rapport"
+  },
+  "reportEmptyNotComing": {
+    "message": "Kommer der ingen, så se under $SETTINGS$, om alt er klar.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "»$SECTION$« i indstillingerne",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

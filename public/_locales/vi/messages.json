@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "Phiên đã được hỏi có thể đóng không"
+  },
+  "reportAnswerChecking": {
+    "message": "Đang kiểm tra xem có thể đóng không"
+  },
+  "reportAnswerClosable": {
+    "message": "Có thể đóng"
+  },
+  "reportAnswerNotYet": {
+    "message": "Chưa thể đóng. Còn lại: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "Chưa có câu trả lời có thể đóng hay không"
+  },
+  "reportAnswerGo": {
+    "message": "Hiện terminal"
+  },
+  "reportAnswerClose": {
+    "message": "Đóng phiên"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "Không đóng được. Hãy đóng trong terminal của phiên"
+  },
+  "reportAnswerTakeAway": {
+    "message": "Bỏ thông báo này (phiên vẫn chạy tiếp)"
+  },
+  "reportEmptyHeading": {
+    "message": "Chưa có báo cáo nào"
+  },
+  "reportEmptyHow": {
+    "message": "Hãy nhờ Claude Code hoặc Codex như sau, báo cáo sẽ đến."
+  },
+  "reportEmptyRequest": {
+    "message": "Tìm hiểu cách tổ chức của dự án này và gửi báo cáo cho tôi"
+  },
+  "reportEmptyNotComing": {
+    "message": "Nếu không đến, hãy xem trong $SETTINGS$ đã sẵn sàng chưa.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "“$SECTION$” ở phần cài đặt",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

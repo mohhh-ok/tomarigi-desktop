@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "सत्र जिनसे पूछा गया कि क्या बंद किया जा सकता है"
+  },
+  "reportAnswerChecking": {
+    "message": "जाँच रहा है कि क्या बंद किया जा सकता है"
+  },
+  "reportAnswerClosable": {
+    "message": "बंद किया जा सकता है"
+  },
+  "reportAnswerNotYet": {
+    "message": "अभी बंद नहीं किया जा सकता। बाकी: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "अभी जवाब नहीं आया कि क्या बंद किया जा सकता है"
+  },
+  "reportAnswerGo": {
+    "message": "टर्मिनल दिखाएँ"
+  },
+  "reportAnswerClose": {
+    "message": "सत्र बंद करें"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "बंद नहीं हुआ। इसे इसके टर्मिनल में बंद करें"
+  },
+  "reportAnswerTakeAway": {
+    "message": "यह सूचना हटाएँ (सत्र चलता रहेगा)"
+  },
+  "reportEmptyHeading": {
+    "message": "कोई रिपोर्ट नहीं आई है"
+  },
+  "reportEmptyHow": {
+    "message": "Claude Code या Codex से ऐसे कहें, तो रिपोर्ट आएगी।"
+  },
+  "reportEmptyRequest": {
+    "message": "इस प्रोजेक्ट की बनावट देखो और मुझे रिपोर्ट भेजो"
+  },
+  "reportEmptyNotComing": {
+    "message": "न आए तो $SETTINGS$ में देखें कि सब तैयार है या नहीं।",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "सेटिंग्स के “$SECTION$”",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

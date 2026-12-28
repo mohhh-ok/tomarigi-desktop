@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "Mga session na tinanong kung puwedeng isara"
+  },
+  "reportAnswerChecking": {
+    "message": "Tinitingnan kung puwede nang isara"
+  },
+  "reportAnswerClosable": {
+    "message": "Puwede nang isara"
+  },
+  "reportAnswerNotYet": {
+    "message": "Hindi pa puwedeng isara. Natitira: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "Wala pang sagot kung puwede nang isara"
+  },
+  "reportAnswerGo": {
+    "message": "Ipakita ang terminal"
+  },
+  "reportAnswerClose": {
+    "message": "Isara ang session"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "Hindi naisara. Isara ito sa terminal nito"
+  },
+  "reportAnswerTakeAway": {
+    "message": "Alisin ang abisong ito (tuloy ang session)"
+  },
+  "reportEmptyHeading": {
+    "message": "Walang dumating na ulat"
+  },
+  "reportEmptyHow": {
+    "message": "Hilingin ito nang ganito kay Claude Code o Codex, at may darating na ulat."
+  },
+  "reportEmptyRequest": {
+    "message": "Suriin kung paano nakaayos ang proyektong ito at padalhan mo ako ng ulat"
+  },
+  "reportEmptyNotComing": {
+    "message": "Kung walang dumating, tingnan sa $SETTINGS$ kung handa na.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "“$SECTION$” ng mga setting",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

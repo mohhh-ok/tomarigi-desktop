@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "Συνεδρίες που ρωτήθηκαν αν μπορούν να κλείσουν"
+  },
+  "reportAnswerChecking": {
+    "message": "Ελέγχει αν μπορεί να κλείσει"
+  },
+  "reportAnswerClosable": {
+    "message": "Μπορεί να κλείσει"
+  },
+  "reportAnswerNotYet": {
+    "message": "Δεν μπορεί να κλείσει ακόμη. Απομένουν: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "Καμία απάντηση ακόμη για το αν μπορεί να κλείσει"
+  },
+  "reportAnswerGo": {
+    "message": "Εμφάνιση τερματικού"
+  },
+  "reportAnswerClose": {
+    "message": "Κλείσιμο συνεδρίας"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "Δεν έκλεισε. Κλείστε τη στο τερματικό της"
+  },
+  "reportAnswerTakeAway": {
+    "message": "Αφαίρεση αυτής της ειδοποίησης (η συνεδρία συνεχίζει)"
+  },
+  "reportEmptyHeading": {
+    "message": "Δεν έχουν έρθει αναφορές"
+  },
+  "reportEmptyHow": {
+    "message": "Ζητήστε το έτσι από το Claude Code ή το Codex και θα έρθει μια αναφορά."
+  },
+  "reportEmptyRequest": {
+    "message": "Εξέτασε πώς είναι οργανωμένο αυτό το έργο και στείλε μου μια αναφορά"
+  },
+  "reportEmptyNotComing": {
+    "message": "Αν δεν έρθει, δείτε $SETTINGS$ αν όλα είναι έτοιμα.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "στις ρυθμίσεις, στο «$SECTION$»,",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

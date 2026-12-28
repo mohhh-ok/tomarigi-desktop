@@ -73,6 +73,11 @@ pub const APP_COMMANDS: &[&str] = &[
     "settings_accept",
     "settings_file_paths",
     "sessions_polled",
+    "reports_answers_set",
+    "reports_answers",
+    "reports_answers_seen",
+    "reports_answer_press",
+    "reports_open_settings",
     "reports_list",
     "close_requests_list",
     "close_requests_pane",
@@ -163,6 +168,7 @@ pub const HATOBUMI_COMMANDS: &[&str] = &[
     "settings_accept",
     "settings_file_paths",
     "sessions_polled",
+    "reports_answers_set",
     "reports_list",
     "close_requests_list",
     "close_requests_pane",
@@ -215,4 +221,8 @@ pub const REPORT_WINDOW_COMMANDS: &[&str] = &[
     // 「このセッションを開く」 (R22): asks the main window, which has the birds, to go; and 「システム設定を開く」 by its line
     "reports_go_to_session",
     "reports_open_automation_settings",
+    "reports_answers",
+    "reports_answers_seen",
+    "reports_answer_press",
+    "reports_open_settings",
 ];

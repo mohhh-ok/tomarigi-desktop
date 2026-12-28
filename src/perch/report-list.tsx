@@ -1,6 +1,6 @@
 // The list of reports at the report window's left, or over it in a narrow window (docs/design/reports.md "One window
 // for every report (R21)")
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { MdClose, MdOutlineEditNote, MdOutlineHourglassDisabled } from "react-icons/md";
 import { t, uiLanguage } from "@/lib/i18n";
 import { isUnsent, rowTime, rowTimeFull, shortTitle, type ReportRow } from "@/lib/report-list";
@@ -15,9 +15,12 @@ export function ReportList({
   focusShown,
   onClose,
   held,
+  foot,
 }: {
   // A dialog is open in the window: the rows and their close buttons can't be pressed or reached meanwhile (R24)
   held?: boolean;
+  // Under the rows: the answers and "Settings" (report-answers.tsx)
+  foot?: ReactNode;
   rows: ReportRow[];
   shown: string;
   onShow: (id: string) => void;
@@ -62,7 +65,7 @@ export function ReportList({
     next.focus();
   };
   return (
-    <nav className={`report-list${keyed ? " keyed" : ""}`} inert={held || undefined} aria-label={t("reportListHeading", String(rows.length))}>
+    <nav className={`report-list${keyed ? " keyed" : ""}${foot ? " with-foot" : ""}`} inert={held || undefined} aria-label={t("reportListHeading", String(rows.length))}>
       <div className="report-list-head">
         <h2 className="report-list-heading">{t("reportListHeading", String(rows.length))}</h2>
         {onClose && (
@@ -120,6 +123,7 @@ export function ReportList({
           );
         })}
       </ol>
+      {foot}
     </nav>
   );
 }

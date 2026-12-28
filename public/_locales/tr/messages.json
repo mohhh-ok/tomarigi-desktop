@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "Kapatılıp kapatılamayacağı sorulan oturumlar"
+  },
+  "reportAnswerChecking": {
+    "message": "Kapatılabilir mi diye kontrol ediyor"
+  },
+  "reportAnswerClosable": {
+    "message": "Kapatılabilir"
+  },
+  "reportAnswerNotYet": {
+    "message": "Henüz kapatılamaz. Kalan: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "Kapatılıp kapatılamayacağına henüz yanıt yok"
+  },
+  "reportAnswerGo": {
+    "message": "Terminali göster"
+  },
+  "reportAnswerClose": {
+    "message": "Oturumu kapat"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "Kapatılamadı. Terminalinde kapatın"
+  },
+  "reportAnswerTakeAway": {
+    "message": "Bu bildirimi kaldır (oturum çalışmaya devam eder)"
+  },
+  "reportEmptyHeading": {
+    "message": "Gelen rapor yok"
+  },
+  "reportEmptyHow": {
+    "message": "Claude Code veya Codex’ten böyle isteyin, rapor gelir."
+  },
+  "reportEmptyRequest": {
+    "message": "Bu projenin nasıl düzenlendiğini incele ve bana rapor gönder"
+  },
+  "reportEmptyNotComing": {
+    "message": "Gelmezse $SETTINGS$ hazır olup olmadığına bakın.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "ayarlardaki “$SECTION$” bölümünden",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

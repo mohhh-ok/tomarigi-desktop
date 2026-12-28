@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "Sesi yang ditanya sama ada boleh ditutup"
+  },
+  "reportAnswerChecking": {
+    "message": "Sedang menyemak sama ada boleh ditutup"
+  },
+  "reportAnswerClosable": {
+    "message": "Boleh ditutup"
+  },
+  "reportAnswerNotYet": {
+    "message": "Belum boleh ditutup. Yang tinggal: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "Belum ada jawapan sama ada boleh ditutup"
+  },
+  "reportAnswerGo": {
+    "message": "Tunjukkan terminal"
+  },
+  "reportAnswerClose": {
+    "message": "Tutup sesi"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "Gagal ditutup. Tutup di terminalnya"
+  },
+  "reportAnswerTakeAway": {
+    "message": "Buang pemberitahuan ini (sesi terus berjalan)"
+  },
+  "reportEmptyHeading": {
+    "message": "Tiada laporan"
+  },
+  "reportEmptyHow": {
+    "message": "Minta begini kepada Claude Code atau Codex, dan laporan akan tiba."
+  },
+  "reportEmptyRequest": {
+    "message": "Kaji susunan projek ini dan hantar laporan kepada saya"
+  },
+  "reportEmptyNotComing": {
+    "message": "Jika tidak tiba, semak di $SETTINGS$ sama ada sudah sedia.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "“$SECTION$” dalam tetapan",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

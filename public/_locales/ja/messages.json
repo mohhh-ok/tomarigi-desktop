@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "閉じてよいか聞いたセッション"
+  },
+  "reportAnswerChecking": {
+    "message": "閉じてよいか確かめています"
+  },
+  "reportAnswerClosable": {
+    "message": "閉じて大丈夫です"
+  },
+  "reportAnswerNotYet": {
+    "message": "まだ閉じられません。残っているのは、$REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "閉じてよいかの返事がまだありません"
+  },
+  "reportAnswerGo": {
+    "message": "ターミナルを表示"
+  },
+  "reportAnswerClose": {
+    "message": "セッションを閉じる"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "閉じられませんでした。ターミナルで閉じてください"
+  },
+  "reportAnswerTakeAway": {
+    "message": "この知らせを消す（セッションは動き続けます）"
+  },
+  "reportEmptyHeading": {
+    "message": "届いている報告はありません"
+  },
+  "reportEmptyHow": {
+    "message": "Claude Code か Codex にこう頼むと、報告が届きます。"
+  },
+  "reportEmptyRequest": {
+    "message": "このプロジェクトの構成を調べて、結果を報告して"
+  },
+  "reportEmptyNotComing": {
+    "message": "届かないときは、$SETTINGS$で準備ができているか見てください。",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "設定の「$SECTION$」",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

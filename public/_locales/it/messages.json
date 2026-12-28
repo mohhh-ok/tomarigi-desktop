@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "Sessioni a cui è stato chiesto se si possono chiudere"
+  },
+  "reportAnswerChecking": {
+    "message": "Sta verificando se può essere chiusa"
+  },
+  "reportAnswerClosable": {
+    "message": "Può essere chiusa"
+  },
+  "reportAnswerNotYet": {
+    "message": "Non può ancora essere chiusa. Resta: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "Nessuna risposta ancora sulla chiusura"
+  },
+  "reportAnswerGo": {
+    "message": "Mostra il terminale"
+  },
+  "reportAnswerClose": {
+    "message": "Chiudi la sessione"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "Impossibile chiuderla. Chiudila nel suo terminale"
+  },
+  "reportAnswerTakeAway": {
+    "message": "Rimuovi questo avviso (la sessione continua)"
+  },
+  "reportEmptyHeading": {
+    "message": "Nessun report arrivato"
+  },
+  "reportEmptyHow": {
+    "message": "Chiedilo così a Claude Code o Codex e arriverà un report."
+  },
+  "reportEmptyRequest": {
+    "message": "Esamina com'è organizzato questo progetto e mandami un report"
+  },
+  "reportEmptyNotComing": {
+    "message": "Se non arriva, controlla in $SETTINGS$ che sia tutto pronto.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "«$SECTION$» nelle impostazioni",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

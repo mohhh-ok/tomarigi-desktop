@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "เซสชันที่ถามว่าปิดได้หรือไม่"
+  },
+  "reportAnswerChecking": {
+    "message": "กำลังตรวจว่าปิดได้หรือไม่"
+  },
+  "reportAnswerClosable": {
+    "message": "ปิดได้แล้ว"
+  },
+  "reportAnswerNotYet": {
+    "message": "ยังปิดไม่ได้ ยังเหลือ: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "ยังไม่มีคำตอบว่าปิดได้หรือไม่"
+  },
+  "reportAnswerGo": {
+    "message": "แสดงเทอร์มินัล"
+  },
+  "reportAnswerClose": {
+    "message": "ปิดเซสชัน"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "ปิดไม่ได้ โปรดปิดในเทอร์มินัลของเซสชัน"
+  },
+  "reportAnswerTakeAway": {
+    "message": "นำการแจ้งนี้ออก (เซสชันยังทำงานต่อ)"
+  },
+  "reportEmptyHeading": {
+    "message": "ยังไม่มีรายงาน"
+  },
+  "reportEmptyHow": {
+    "message": "ขอ Claude Code หรือ Codex แบบนี้ แล้วรายงานจะมาถึง"
+  },
+  "reportEmptyRequest": {
+    "message": "ช่วยสำรวจโครงสร้างของโปรเจกต์นี้แล้วส่งรายงานให้ฉัน"
+  },
+  "reportEmptyNotComing": {
+    "message": "ถ้าไม่มา ให้ดูที่$SETTINGS$ว่าพร้อมแล้วหรือไม่",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "การตั้งค่า “$SECTION$”",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

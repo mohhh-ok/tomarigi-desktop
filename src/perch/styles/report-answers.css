@@ -1,0 +1,124 @@
+/* Under the reports in the list of the app without the concierge (docs/design/reports-app.md "The report window in
+   Hatobumi"). The reports and the answers scroll each on their own, so neither hides the other, and "Settings" stays */
+.report-list.with-foot {
+  overflow: hidden;
+}
+
+.report-list.with-foot > .report-list-rows {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Room for one report and one answer at the least window's height */
+.report-list.with-foot > .report-list-rows:not(:empty) {
+  min-height: 72px;
+}
+
+.report-answers {
+  flex: 0 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 90px;
+  margin: 16px 0 12px;
+}
+
+.report-list-rows:not(:empty) + .report-answers {
+  max-height: 55%;
+}
+
+.report-answers > .report-list-heading {
+  flex: none;
+  margin: 0 6px 8px;
+}
+
+.report-answers > ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.report-answer {
+  position: relative;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #1e1d19;
+}
+
+.report-answer p {
+  margin: 0;
+}
+
+.report-answer .report-answer-text {
+  margin-top: 3px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #cfcabe;
+  overflow-wrap: anywhere;
+}
+
+.report-answer-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.report-answer-buttons > button,
+.report-list-settings {
+  padding: 4px 10px;
+  border: 1px solid #4a463a;
+  border-radius: 6px;
+  background: transparent;
+  color: #e9e6de;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.report-answer-buttons > button:hover,
+.report-list-settings:hover {
+  background: #2e2b23;
+}
+
+.report-answer button:focus-visible,
+.report-list-settings:focus-visible {
+  outline: 2px solid #e8c27e;
+  outline-offset: 1px;
+}
+
+/* Kept in the page while empty so a screen reader hears what is put in it */
+.report-answer .report-answer-failed:not(:empty) {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #e8c27e;
+}
+
+.report-list-settings {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  align-self: flex-start;
+  gap: 5px;
+  margin: auto 0 0 4px;
+}
+
+.report-list-settings svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* In the narrow bar: an answer in the list hasn't been on screen */
+.report-list-open.unseen::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f26a1b;
+}

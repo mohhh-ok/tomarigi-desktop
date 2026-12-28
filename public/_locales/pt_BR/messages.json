@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "Sessões consultadas sobre fechar"
+  },
+  "reportAnswerChecking": {
+    "message": "Verificando se pode ser fechada"
+  },
+  "reportAnswerClosable": {
+    "message": "Pode ser fechada"
+  },
+  "reportAnswerNotYet": {
+    "message": "Ainda não pode ser fechada. Falta: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "Ainda não respondeu se pode ser fechada"
+  },
+  "reportAnswerGo": {
+    "message": "Mostrar o terminal"
+  },
+  "reportAnswerClose": {
+    "message": "Fechar a sessão"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "Não foi possível fechar. Feche no terminal dela"
+  },
+  "reportAnswerTakeAway": {
+    "message": "Remover este aviso (a sessão continua em execução)"
+  },
+  "reportEmptyHeading": {
+    "message": "Nenhum relatório chegou"
+  },
+  "reportEmptyHow": {
+    "message": "Peça assim ao Claude Code ou ao Codex e um relatório chega."
+  },
+  "reportEmptyRequest": {
+    "message": "Investigue como este projeto está organizado e me envie um relatório"
+  },
+  "reportEmptyNotComing": {
+    "message": "Se não chegar, veja em $SETTINGS$ se está tudo pronto.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "“$SECTION$”, nas configurações,",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

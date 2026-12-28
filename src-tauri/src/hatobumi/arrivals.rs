@@ -1,11 +1,12 @@
-// Noticing a report (docs/design/reports-app.md "Noticing a report or an answer (A3, A5)"): the menu bar icon at once, and the
+// Noticing a report or an answer (docs/design/reports-app.md "Noticing a report or an answer (A3, A5)"): the menu bar icon at once, and the
 // window by itself when the page that isn't shown hasn't asked for it in time
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::time::{Duration, Instant};
 use tauri::AppHandle;
 
-use super::menu;
+use super::{answers, menu};
 use crate::{append_log, reports, settings_file};
+use report_core::now_ms;
 
 const LOOK_EVERY: Duration = Duration::from_secs(1);
 /// AUTO_OPEN_WAIT_FOR_SESSIONS_MS in src/lib/reports.ts: the page waits as long for the session's name
@@ -34,6 +35,30 @@ impl Arrivals {
     }
 }
 
+/// NOTICE_FRESH_MS in src/lib/report-host.ts: an answer from before that is one left from an earlier run
+const ANSWER_FRESH_MS: u64 = 60_000;
+
+/// The answers whose window was opened, or wasn't as the setting was off
+#[derive(Default)]
+struct Answered(HashSet<(String, u64)>);
+
+impl Answered {
+    /// Whether one of these, none of them seen yet, opens the window now: once the page has told of it, so that it can be
+    /// pressed at once, or when it hasn't in time
+    fn due(&mut self, unseen: &[answers::Line], on: bool, now: u64) -> bool {
+        self.0.retain(|(key, at)| unseen.iter().any(|l| (&l.key, l.changed_at) == (key, *at)));
+        let mut due = false;
+        for l in unseen {
+            let since = now.saturating_sub(l.changed_at);
+            let told = l.can_go || l.can_close || since >= answers::PAGE_FIRST_MS;
+            if (!on || told) && self.0.insert((l.key.clone(), l.changed_at)) {
+                due |= on && since < ANSWER_FRESH_MS;
+            }
+        }
+        due
+    }
+}
+
 /// On from the start, as REPORTS_OPEN_BY_DEFAULT in src/lib/this-app.ts
 fn opens_by_itself() -> bool {
     settings_file::settings_get("openReportsOnArrival".into()).and_then(|v| v.as_bool()).unwrap_or(true)
@@ -42,14 +67,22 @@ fn opens_by_itself() -> bool {
 pub(super) fn start(app: &AppHandle) {
     let app = app.clone();
     std::thread::spawn(move || {
-        let mut arrivals = Arrivals::default();
+        let (mut arrivals, mut answered) = (Arrivals::default(), Answered::default());
         loop {
+            let on = opens_by_itself();
             let waiting = reports::waiting();
-            for id in arrivals.due(waiting.iter().map(|r| (r.id.as_str(), r.opened)), opens_by_itself(), Instant::now()) {
+            for id in arrivals.due(waiting.iter().map(|r| (r.id.as_str(), r.opened)), on, Instant::now()) {
                 append_log(&format!("[reports] {id} opens without the page, which hasn't asked for it"));
                 reports::open_waiting(&app, &id, true);
             }
-            menu::show(&app, &waiting);
+            let lines = answers::list();
+            answers::send(&app, &lines);
+            let unseen = answers::unseen(&lines);
+            if answered.due(&unseen, on, now_ms()) {
+                append_log("[close-requests] an answer opens the window");
+                reports::open_any(&app, true);
+            }
+            menu::show(&app, &waiting, &unseen);
             std::thread::sleep(LOOK_EVERY);
         }
     });
@@ -73,6 +106,22 @@ mod tests {
         a.due(list(false), true, s(0));
         a.due(list(true), true, s(2));
         assert!(a.due(list(true), true, s(9)).is_empty(), "the page opened it");
+    }
+
+    #[test]
+    fn an_answer_opens_the_window_once_when_the_page_has_told_of_it_or_in_time() {
+        let line = |can_go: bool| answers::Line {
+            key: "codex-a".into(), state: "closable".into(), name: "docs".into(), reason: None, changed_at: 1_000, can_go, can_close: false, failed: None,
+        };
+        let mut a = Answered::default();
+        assert!(!a.due(&[line(false)], true, 1_500), "the page may still tell of it");
+        assert!(a.due(&[line(true)], true, 2_000));
+        assert!(!a.due(&[line(true)], true, 9_000), "once");
+        assert!(Answered::default().due(&[line(false)], true, 6_000), "without the page");
+        assert!(!Answered::default().due(&[line(true)], true, 61_000), "left from an earlier run");
+        let mut off = Answered::default();
+        assert!(!off.due(&[line(true)], false, 2_000));
+        assert!(!off.due(&[line(true)], true, 3_000), "it came with the setting off");
     }
 
     #[test]

@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "Munkamenetek, amelyektől megkérdezték, bezárhatók-e"
+  },
+  "reportAnswerChecking": {
+    "message": "Ellenőrzi, bezárható-e"
+  },
+  "reportAnswerClosable": {
+    "message": "Bezárható"
+  },
+  "reportAnswerNotYet": {
+    "message": "Még nem zárható be. Hátravan: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "Még nincs válasz, hogy bezárható-e"
+  },
+  "reportAnswerGo": {
+    "message": "Terminál megjelenítése"
+  },
+  "reportAnswerClose": {
+    "message": "Munkamenet bezárása"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "Nem sikerült bezárni. Zárja be a termináljában"
+  },
+  "reportAnswerTakeAway": {
+    "message": "Értesítés eltávolítása (a munkamenet tovább fut)"
+  },
+  "reportEmptyHeading": {
+    "message": "Nem érkezett jelentés"
+  },
+  "reportEmptyHow": {
+    "message": "Kérje így a Claude Code-tól vagy a Codextől, és jelentés érkezik."
+  },
+  "reportEmptyRequest": {
+    "message": "Nézd meg, hogyan épül fel ez a projekt, és küldj róla jelentést"
+  },
+  "reportEmptyNotComing": {
+    "message": "Ha nem érkezik, nézze meg $SETTINGS$, hogy minden készen áll-e.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "a beállítások „$SECTION$” részében",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "닫아도 되는지 물어본 세션"
+  },
+  "reportAnswerChecking": {
+    "message": "닫아도 되는지 확인하고 있어요"
+  },
+  "reportAnswerClosable": {
+    "message": "닫아도 괜찮아요"
+  },
+  "reportAnswerNotYet": {
+    "message": "아직 닫을 수 없어요. 남은 것: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "닫아도 되는지 아직 답이 없어요"
+  },
+  "reportAnswerGo": {
+    "message": "터미널 보기"
+  },
+  "reportAnswerClose": {
+    "message": "세션 닫기"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "닫지 못했습니다. 터미널에서 닫아 주세요"
+  },
+  "reportAnswerTakeAway": {
+    "message": "이 알림 지우기(세션은 계속 실행됩니다)"
+  },
+  "reportEmptyHeading": {
+    "message": "도착한 보고서가 없습니다"
+  },
+  "reportEmptyHow": {
+    "message": "Claude Code나 Codex에 이렇게 부탁하면 보고서가 도착합니다."
+  },
+  "reportEmptyRequest": {
+    "message": "이 프로젝트의 구성을 조사해서 결과를 보고해 줘"
+  },
+  "reportEmptyNotComing": {
+    "message": "도착하지 않으면 $SETTINGS$에서 준비되어 있는지 확인하세요.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "설정의 '$SECTION$'",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

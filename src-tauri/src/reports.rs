@@ -566,23 +566,40 @@ fn waiting_of(known: &Known) -> Waiting {
     }
 }
 
-/// Opens a waiting report's window as the page does (`reports_open`, `reportWindowTitle`)
+/// Opens a waiting report's window as the page does (`reports_open`)
 pub(crate) fn open_waiting(app: &AppHandle, id: &str, auto: bool) {
     if let Some(r) = waiting().into_iter().find(|r| r.id == id) {
-        reports_open(app.clone(), r.id, format!("{} — {}", r.name, r.title), Some(auto));
+        reports_open(app.clone(), r.id.clone(), window_title(&r), Some(auto));
     }
 }
 
-/// Brings the report window forward as it is, if there is one
-pub(crate) fn focus_window(app: &AppHandle) {
+/// The report window as it is, or opened with the newest report on the list, or with none. `auto` as in `reports_open`
+pub(crate) fn open_any(app: &AppHandle, auto: bool) {
     let handle = app.clone();
     app.run_on_main_thread(move || {
-        let label = STATE.lock().unwrap().as_ref().and_then(|s| s.windows.label().map(str::to_string));
-        if let Some(w) = label.and_then(|l| handle.get_webview_window(&l)) {
-            bring_forward(&w);
+        let (label, newest) = {
+            let guard = STATE.lock().unwrap();
+            let Some(state) = guard.as_ref() else { return };
+            let newest = state.reports.values().max_by_key(|k| k.entry.sent_at).map(waiting_of);
+            (state.windows.label().map(str::to_string), newest)
+        };
+        match (label, newest) {
+            (Some(_), _) if auto => {}
+            (Some(label), _) => {
+                if let Some(w) = handle.get_webview_window(&label) {
+                    bring_forward(&w);
+                }
+            }
+            (None, Some(r)) => open_window(&handle, &r.id, &window_title(&r), auto),
+            (None, None) => open_window(&handle, NO_REPORT, crate::this_app::get().app.name, auto),
         }
     })
     .ok();
+}
+
+/// As the page names it (`reportWindowTitle`)
+fn window_title(r: &Waiting) -> String {
+    format!("{} — {}", r.name, r.title)
 }
 
 fn bring_forward(w: &tauri::WebviewWindow) {
@@ -1244,13 +1261,17 @@ fn outlived_its_session(id: &str) -> bool {
     guard.as_ref().and_then(|s| s.reports.get(id)).is_some_and(|k| k.entry.session_closed && k.waited_for())
 }
 
-/// Closes the report window once no report is left on its list (R21: the window holds every report). Looked at and
+/// Closes the report window once no report is left on its list (R21: the window holds every report), unless the app
+/// shows something else in it. Looked at and
 /// closed in one turn of the main thread, where windows open too: a window opened between the map's close and the hiding
 /// would find no kept panel, and the two panels would then take each other's place as the kept one
 fn close_window_if_empty(app: &AppHandle, why: &str) {
     let handle = app.clone();
     let why = why.to_string();
     app.run_on_main_thread(move || {
+        if (report_host::get().keeps_window)() {
+            return;
+        }
         let closing = STATE.lock().unwrap().as_mut().filter(|s| s.reports.is_empty()).and_then(|s| s.windows.close());
         if let Some(closing) = closing {
             close_now(&handle, closing, &why);
@@ -1768,6 +1789,9 @@ fn show_on_space_in_view(win: &tauri::WebviewWindow) {
     show_without_keys(win);
 }
 
+/// In place of a report's id: the window with none in it
+const NO_REPORT: &str = "";
+
 fn report_page(id: &str) -> String {
     format!("index.html?view=report&id={id}")
 }
@@ -1810,6 +1834,9 @@ fn show_without_keys(win: &tauri::WebviewWindow) {
 }
 
 fn mark_opened(id: &str) {
+    if id == NO_REPORT {
+        return;
+    }
     write_private(&reports_dir().join(id).join(OPENED_FILE), "").ok();
     if let Some(state) = STATE.lock().unwrap().as_mut() {
         if let Some(known) = state.reports.get_mut(id) {
@@ -1823,6 +1850,7 @@ fn mark_opened(id: &str) {
 /// in them (R6). So it is built hidden and shown by `window_front::focus`, which activates the app and makes the
 /// window key once the app is active, and closing gives the front back (docs/design/settings-window.md "Settings window").
 /// Opened by itself (R17) it does none of that until the user clicks into it
+/// `id` is `NO_REPORT` only when no window is open
 fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
     // One window holds every report (R21): with it open, a click shows the report there; one that came is on its list
     if let Some(label) = window_of(id) {
@@ -1855,7 +1883,7 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
         let mut guard = STATE.lock().unwrap();
         guard
             .as_mut()
-            .filter(|s| s.reports.contains_key(id) && !s.windows.is_open())
+            .filter(|s| (id == NO_REPORT || s.reports.contains_key(id)) && !s.windows.is_open())
             .map(|s| s.windows.open(auto))
     };
     let Some(opening) = taken else {
@@ -1955,7 +1983,8 @@ fn close_requested(w: &tauri::WebviewWindow) {
     let closing = {
         let mut guard = STATE.lock().unwrap();
         let Some(state) = guard.as_mut() else { return };
-        if state.windows.page_answers_close(label) {
+        // With no report there is nothing for the page to ask about
+        if state.windows.page_answers_close(label) && !state.reports.is_empty() {
             None
         } else if state.windows.label() == Some(label) {
             state.windows.close()
@@ -1967,7 +1996,7 @@ fn close_requested(w: &tauri::WebviewWindow) {
         None => {
             w.emit_to(label, "report-close-requested", ()).ok();
         }
-        Some(closing) => close_now(w.app_handle(), closing, "closed by the user before its page listened"),
+        Some(closing) => close_now(w.app_handle(), closing, "closed by the user, with no report or before its page listened"),
     }
 }
 

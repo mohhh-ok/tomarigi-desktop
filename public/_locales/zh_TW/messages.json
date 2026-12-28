@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "已詢問能否關閉的工作階段"
+  },
+  "reportAnswerChecking": {
+    "message": "正在確認能否關閉"
+  },
+  "reportAnswerClosable": {
+    "message": "可以關閉了"
+  },
+  "reportAnswerNotYet": {
+    "message": "還不能關閉。還剩：$REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "還沒有答覆能否關閉"
+  },
+  "reportAnswerGo": {
+    "message": "顯示終端機"
+  },
+  "reportAnswerClose": {
+    "message": "關閉工作階段"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "無法關閉，請在終端機中關閉"
+  },
+  "reportAnswerTakeAway": {
+    "message": "移除此通知（工作階段會繼續執行）"
+  },
+  "reportEmptyHeading": {
+    "message": "還沒有收到報告"
+  },
+  "reportEmptyHow": {
+    "message": "像這樣請求 Claude Code 或 Codex，報告就會送達。"
+  },
+  "reportEmptyRequest": {
+    "message": "調查這個專案的結構，並把結果寫成報告給我"
+  },
+  "reportEmptyNotComing": {
+    "message": "如果沒有收到，請在$SETTINGS$中查看是否已準備好。",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "設定的「$SECTION$」",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

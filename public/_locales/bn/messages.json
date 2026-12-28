@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "যেসব সেশনকে বন্ধ করা যায় কি না জিজ্ঞাসা করা হয়েছে"
+  },
+  "reportAnswerChecking": {
+    "message": "বন্ধ করা যায় কি না দেখছে"
+  },
+  "reportAnswerClosable": {
+    "message": "বন্ধ করা যায়"
+  },
+  "reportAnswerNotYet": {
+    "message": "এখনও বন্ধ করা যাবে না। বাকি: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "বন্ধ করা যায় কি না, এখনও উত্তর আসেনি"
+  },
+  "reportAnswerGo": {
+    "message": "টার্মিনাল দেখান"
+  },
+  "reportAnswerClose": {
+    "message": "সেশন বন্ধ করুন"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "বন্ধ করা যায়নি। এর টার্মিনালে বন্ধ করুন"
+  },
+  "reportAnswerTakeAway": {
+    "message": "এই বিজ্ঞপ্তি সরান (সেশন চলতে থাকবে)"
+  },
+  "reportEmptyHeading": {
+    "message": "কোনো রিপোর্ট আসেনি"
+  },
+  "reportEmptyHow": {
+    "message": "Claude Code বা Codex-কে এভাবে বললে রিপোর্ট আসবে।"
+  },
+  "reportEmptyRequest": {
+    "message": "এই প্রজেক্ট কীভাবে সাজানো তা দেখে আমাকে রিপোর্ট পাঠাও"
+  },
+  "reportEmptyNotComing": {
+    "message": "না এলে $SETTINGS$ অংশে দেখুন সব প্রস্তুত কি না।",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "সেটিংসের “$SECTION$”",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

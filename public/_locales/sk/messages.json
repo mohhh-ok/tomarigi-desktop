@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "Relácie opýtané, či ich možno zatvoriť"
+  },
+  "reportAnswerChecking": {
+    "message": "Overuje, či ju možno zatvoriť"
+  },
+  "reportAnswerClosable": {
+    "message": "Možno ju zatvoriť"
+  },
+  "reportAnswerNotYet": {
+    "message": "Zatiaľ ju nemožno zatvoriť. Zostáva: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "Zatiaľ bez odpovede, či ju možno zatvoriť"
+  },
+  "reportAnswerGo": {
+    "message": "Zobraziť terminál"
+  },
+  "reportAnswerClose": {
+    "message": "Zatvoriť reláciu"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "Nepodarilo sa zatvoriť. Zatvorte ju v jej termináli"
+  },
+  "reportAnswerTakeAway": {
+    "message": "Odstrániť toto oznámenie (relácia beží ďalej)"
+  },
+  "reportEmptyHeading": {
+    "message": "Neprišli žiadne správy"
+  },
+  "reportEmptyHow": {
+    "message": "Požiadajte takto Claude Code alebo Codex a správa príde."
+  },
+  "reportEmptyRequest": {
+    "message": "Preskúmaj, ako je tento projekt usporiadaný, a pošli mi správu"
+  },
+  "reportEmptyNotComing": {
+    "message": "Ak nepríde, pozrite sa v $SETTINGS$, či je všetko pripravené.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "nastaveniach „$SECTION$“",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

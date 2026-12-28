@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "Sitzungen mit Anfrage zum Schließen"
+  },
+  "reportAnswerChecking": {
+    "message": "Prüft, ob sie geschlossen werden kann"
+  },
+  "reportAnswerClosable": {
+    "message": "Sie kann geschlossen werden"
+  },
+  "reportAnswerNotYet": {
+    "message": "Sie kann noch nicht geschlossen werden. Noch offen: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "Noch keine Antwort, ob sie geschlossen werden kann"
+  },
+  "reportAnswerGo": {
+    "message": "Terminal anzeigen"
+  },
+  "reportAnswerClose": {
+    "message": "Sitzung schließen"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "Schließen fehlgeschlagen. Schließe sie in ihrem Terminal"
+  },
+  "reportAnswerTakeAway": {
+    "message": "Diesen Hinweis entfernen (die Sitzung läuft weiter)"
+  },
+  "reportEmptyHeading": {
+    "message": "Keine Berichte vorhanden"
+  },
+  "reportEmptyHow": {
+    "message": "Bitte Claude Code oder Codex so darum, dann kommt ein Bericht."
+  },
+  "reportEmptyRequest": {
+    "message": "Untersuche, wie dieses Projekt aufgebaut ist, und schick mir einen Bericht"
+  },
+  "reportEmptyNotComing": {
+    "message": "Wenn keiner kommt, sieh in $SETTINGS$ nach, ob alles bereit ist.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "den Einstellungen unter „$SECTION$“",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

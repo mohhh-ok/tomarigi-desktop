@@ -72,7 +72,11 @@ fn on_voice_item(app: &AppHandle) {
 }
 
 /// The "Check for updates" / "Update to v<version>" item. Its label follows the update status (show_update_status)
-struct UpdateMenu(MenuItem<tauri::Wry>);
+struct UpdateMenu {
+    item: MenuItem<tauri::Wry>,
+    /// After "Check for Updates" in this app's menu
+    ending: &'static str,
+}
 
 /// The system locale: `defaults read -g AppleLocale` on macOS, the OS locale elsewhere (sys-locale)
 fn system_locale() -> String {
@@ -122,7 +126,7 @@ pub(crate) fn is_japanese() -> bool {
 }
 
 /// The update item's label and whether it can be clicked. Japanese / English like the other items
-fn update_label(status: &UpdateStatus) -> (String, bool) {
+fn update_label(status: &UpdateStatus, ending: &str) -> (String, bool) {
     let ja = is_japanese();
     match status {
         UpdateStatus::Available { version } | UpdateStatus::InstallFailed { version } => {
@@ -133,24 +137,24 @@ fn update_label(status: &UpdateStatus) -> (String, bool) {
             ((if ja { "アップデート中…" } else { "Updating…" }).into(), false)
         }
         UpdateStatus::Idle | UpdateStatus::UpToDate | UpdateStatus::CheckFailed => {
-            ((if ja { "アップデートを確認" } else { "Check for Updates" }).into(), true)
+            (format!("{}{ending}", if ja { "アップデートを確認" } else { "Check for Updates" }), true)
         }
     }
 }
 
 /// The update item of either app's menu, whose label follows the status from here on
-pub(crate) fn update_item(app: &tauri::App) -> tauri::Result<MenuItem<tauri::Wry>> {
-    let (text, _) = update_label(&UpdateStatus::Idle);
+pub(crate) fn update_item(app: &tauri::App, ending: &'static str) -> tauri::Result<MenuItem<tauri::Wry>> {
+    let (text, _) = update_label(&UpdateStatus::Idle, ending);
     let item = MenuItem::with_id(app, "update", text, true, None::<&str>)?;
-    app.manage(UpdateMenu(item.clone()));
+    app.manage(UpdateMenu { item: item.clone(), ending });
     Ok(item)
 }
 
 pub(crate) fn show_update_status(app: &AppHandle, status: &UpdateStatus) {
     let Some(menu) = app.try_state::<UpdateMenu>() else { return };
-    let (label, enabled) = update_label(status);
-    menu.0.set_text(label).ok();
-    menu.0.set_enabled(enabled).ok();
+    let (label, enabled) = update_label(status, menu.ending);
+    menu.item.set_text(label).ok();
+    menu.item.set_enabled(enabled).ok();
 }
 
 /// The update item: checks, or installs the found version. Either way the settings window opens on its Updates section,
@@ -172,7 +176,7 @@ pub(crate) fn setup_tray(app: &tauri::App, mode: WindowMode) -> tauri::Result<()
     let normal = CheckMenuItem::with_id(app, "mode-normal", labels.normal, true, mode == WindowMode::Normal, None::<&str>)?;
     // Unchecked and disabled until the settings report the saved value and whether the system can speak
     let voice = CheckMenuItem::with_id(app, "voice", voice_label(is_japanese()), false, false, None::<&str>)?;
-    let update = update_item(app)?;
+    let update = update_item(app, "")?;
     let quit = MenuItem::with_id(app, "quit", labels.quit, true, None::<&str>)?;
     let menu = Menu::with_items(
         app,

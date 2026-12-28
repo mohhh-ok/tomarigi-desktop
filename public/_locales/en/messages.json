@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "Sessions asked if they can close"
+  },
+  "reportAnswerChecking": {
+    "message": "Checking if it can be closed"
+  },
+  "reportAnswerClosable": {
+    "message": "It can be closed"
+  },
+  "reportAnswerNotYet": {
+    "message": "It can't be closed yet. Still left: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "No answer yet on whether it can be closed"
+  },
+  "reportAnswerGo": {
+    "message": "Show the terminal"
+  },
+  "reportAnswerClose": {
+    "message": "Close the session"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "Couldn't close it. Close it in its terminal"
+  },
+  "reportAnswerTakeAway": {
+    "message": "Take this notice away (the session keeps running)"
+  },
+  "reportEmptyHeading": {
+    "message": "No reports yet"
+  },
+  "reportEmptyHow": {
+    "message": "Ask Claude Code or Codex like this, and a report comes."
+  },
+  "reportEmptyRequest": {
+    "message": "Look into how this project is organized and send me a report"
+  },
+  "reportEmptyNotComing": {
+    "message": "If none comes, check in $SETTINGS$ that it is ready.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "“$SECTION$” in the settings",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

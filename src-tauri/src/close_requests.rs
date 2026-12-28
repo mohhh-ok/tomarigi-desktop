@@ -322,6 +322,15 @@ pub(crate) fn close_requests_remove(app: AppHandle, agent: String, session_id: S
     }
 }
 
+/// The user took the notice away: the request of `<agent>-<session>` goes, and its session runs on
+pub(crate) fn take_away(app: &AppHandle, key: &str) -> bool {
+    let gone = key.split_once('-').is_some_and(|(agent, session)| locked(|d| remove_in(d, agent, session)));
+    if gone {
+        changed(app);
+    }
+    gone
+}
+
 #[tauri::command]
 pub(crate) fn close_requests_prune(app: AppHandle, live: Vec<(String, String)>) {
     if locked(|d| prune_in(d, &live)) {

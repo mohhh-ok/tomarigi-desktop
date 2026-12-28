@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "Сессии, у которых спросили, можно ли их закрыть"
+  },
+  "reportAnswerChecking": {
+    "message": "Проверяет, можно ли закрыть"
+  },
+  "reportAnswerClosable": {
+    "message": "Можно закрыть"
+  },
+  "reportAnswerNotYet": {
+    "message": "Пока нельзя закрыть. Осталось: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "Пока нет ответа, можно ли закрыть"
+  },
+  "reportAnswerGo": {
+    "message": "Показать терминал"
+  },
+  "reportAnswerClose": {
+    "message": "Закрыть сессию"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "Не удалось закрыть. Закройте её в терминале"
+  },
+  "reportAnswerTakeAway": {
+    "message": "Убрать это уведомление (сессия продолжит работать)"
+  },
+  "reportEmptyHeading": {
+    "message": "Отчётов пока нет"
+  },
+  "reportEmptyHow": {
+    "message": "Попросите так Claude Code или Codex, и придёт отчёт."
+  },
+  "reportEmptyRequest": {
+    "message": "Изучи, как устроен этот проект, и пришли мне отчёт"
+  },
+  "reportEmptyNotComing": {
+    "message": "Если отчёт не приходит, проверьте в $SETTINGS$, всё ли готово.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "настройках, раздел «$SECTION$»",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

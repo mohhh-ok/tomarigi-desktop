@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "Sesiuni întrebate dacă pot fi închise"
+  },
+  "reportAnswerChecking": {
+    "message": "Verifică dacă poate fi închisă"
+  },
+  "reportAnswerClosable": {
+    "message": "Poate fi închisă"
+  },
+  "reportAnswerNotYet": {
+    "message": "Nu poate fi închisă încă. Rămâne: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "Niciun răspuns încă dacă poate fi închisă"
+  },
+  "reportAnswerGo": {
+    "message": "Arată terminalul"
+  },
+  "reportAnswerClose": {
+    "message": "Închide sesiunea"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "Nu s-a putut închide. Închideți-o în terminalul ei"
+  },
+  "reportAnswerTakeAway": {
+    "message": "Elimină această notificare (sesiunea continuă)"
+  },
+  "reportEmptyHeading": {
+    "message": "Nu a sosit niciun raport"
+  },
+  "reportEmptyHow": {
+    "message": "Cereți-i așa lui Claude Code sau Codex și va sosi un raport."
+  },
+  "reportEmptyRequest": {
+    "message": "Cercetează cum este organizat acest proiect și trimite-mi un raport"
+  },
+  "reportEmptyNotComing": {
+    "message": "Dacă nu sosește, verificați în $SETTINGS$ că totul este pregătit.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "„$SECTION$” din setări",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

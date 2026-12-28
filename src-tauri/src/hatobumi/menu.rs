@@ -6,6 +6,7 @@ use tauri::menu::{IsMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::TrayIconBuilder;
 use tauri::{AppHandle, Manager, Wry};
 
+use super::answers::Line;
 use crate::reports::Waiting;
 use crate::updater::{check_now, install_now, update_status, UpdateStatus};
 use crate::{append_log, reports, tray};
@@ -16,13 +17,15 @@ const REPORT: &str = "report:";
 const MOST: usize = 10;
 const TITLE_MOST: usize = 40;
 
-/// What the menu and the icon show of the waiting reports
+/// What the menu and the icon show of the waiting reports and of the answers not seen yet
 #[derive(Debug, Default, PartialEq, Clone)]
 struct Shown {
     heading: String,
     /// The reports' ids and lines, newest first
     lines: Vec<(String, String)>,
     more: Option<String>,
+    /// Only until the window has shown them: the dot would otherwise be for nothing in the menu
+    answers: Vec<String>,
     /// One of them hasn't been shown in the window yet
     marked: bool,
 }
@@ -51,7 +54,19 @@ fn time_of<Z: TimeZone>(sent: &DateTime<Z>, now: &DateTime<Z>) -> String {
     format!("{}/{} {clock}", sent.month(), sent.day())
 }
 
-fn shown_of<Z: TimeZone>(waiting: &[Waiting], now: &DateTime<Z>, ja: bool) -> Shown {
+fn answer_line(l: &Line, ja: bool) -> String {
+    let what = match (l.state.as_str(), ja) {
+        ("closable", true) => "閉じて大丈夫です",
+        ("closable", false) => "It can be closed",
+        ("not-yet", true) => "まだ閉じられません",
+        ("not-yet", false) => "It can't be closed yet",
+        (_, true) => "閉じてよいかの返事がまだありません",
+        (_, false) => "No answer yet on whether it can be closed",
+    };
+    format!("• {} — {what}", cut(&l.name)).replace('&', "&&")
+}
+
+fn shown_of<Z: TimeZone>(waiting: &[Waiting], answers: &[Line], now: &DateTime<Z>, ja: bool) -> Shown {
     let heading = match (waiting.len(), ja) {
         (0, true) => "待っている報告はありません".into(),
         (0, false) => "No reports waiting".into(),
@@ -62,15 +77,18 @@ fn shown_of<Z: TimeZone>(waiting: &[Waiting], now: &DateTime<Z>, ja: bool) -> Sh
     let line = |r: &Waiting| {
         let sent = now.timezone().timestamp_millis_opt(r.sent_at as i64).single();
         let time = sent.map(|s| format!(" · {}", time_of(&s, now))).unwrap_or_default();
+        // Which report the icon's dot is for: the line stays after it is read, until it is answered
+        let dot = if r.read { "" } else { "• " };
         // A single & marks the next letter as the item's key, and isn't shown
-        (r.id.clone(), format!("{} — {}{time}", cut(&r.title), cut(&r.name)).replace('&', "&&"))
+        (r.id.clone(), format!("{dot}{} — {}{time}", cut(&r.title), cut(&r.name)).replace('&', "&&"))
     };
     let left = waiting.len().saturating_sub(MOST);
     Shown {
         heading,
         lines: waiting.iter().take(MOST).map(line).collect(),
         more: (left > 0).then(|| if ja { format!("ほか {left} 件…") } else { format!("{left} more…") }),
-        marked: waiting.iter().any(|r| !r.read),
+        answers: answers.iter().take(MOST).map(|l| answer_line(l, ja)).collect(),
+        marked: !answers.is_empty() || waiting.iter().any(|r| !r.read),
     }
 }
 
@@ -117,12 +135,12 @@ pub(super) fn setup(app: &tauri::App) -> tauri::Result<()> {
         app,
         &[
             &item("open", if ja { "Hatobumi を開く" } else { "Open Hatobumi" })?,
-            &tray::update_item(app)?,
+            &tray::update_item(app, "…")?,
             &PredefinedMenuItem::separator(app)?,
             &item("quit", if ja { "Hatobumi を終了" } else { "Quit Hatobumi" })?,
         ],
     )?;
-    let shown = shown_of(&[], &Local::now(), ja);
+    let shown = shown_of(&[], &[], &Local::now(), ja);
     let top = put_top(app.handle(), &menu, &shown)?;
     TrayIconBuilder::with_id(TRAY)
         .icon(icon(false)?)
@@ -132,6 +150,7 @@ pub(super) fn setup(app: &tauri::App) -> tauri::Result<()> {
         .show_menu_on_left_click(true)
         .on_menu_event(|app, event| match event.id().as_ref() {
             "open" | "more" => super::open(app),
+            "answer" => reports::open_any(app, false),
             "update" => on_update_item(app),
             "quit" => app.exit(0),
             id => {
@@ -155,6 +174,9 @@ fn put_top(app: &AppHandle, menu: &Menu<Wry>, shown: &Shown) -> tauri::Result<us
     if let Some(more) = &shown.more {
         items.push(Box::new(MenuItem::with_id(app, "more", more, true, None::<&str>)?));
     }
+    for line in &shown.answers {
+        items.push(Box::new(MenuItem::with_id(app, "answer", line, true, None::<&str>)?));
+    }
     items.push(Box::new(PredefinedMenuItem::separator(app)?));
     menu.insert_items(&items.iter().map(|i| i.as_ref()).collect::<Vec<_>>(), 0)?;
     Ok(items.len())
@@ -175,10 +197,10 @@ fn log_place(app: &AppHandle) {
 }
 
 /// Called every second: touches the menu only when what it shows has changed, so one that is open stays as it is
-pub(super) fn show(app: &AppHandle, waiting: &[Waiting]) {
+pub(super) fn show(app: &AppHandle, waiting: &[Waiting], answers: &[Line]) {
     #[cfg(debug_assertions)]
     log_place(app);
-    let next = shown_of(waiting, &Local::now(), tray::is_japanese());
+    let next = shown_of(waiting, answers, &Local::now(), tray::is_japanese());
     if app.state::<ReportsMenu>().shown.lock().unwrap().0 == next {
         return;
     }
@@ -195,7 +217,7 @@ fn put(app: &AppHandle, next: Shown) -> tauri::Result<()> {
     let state = app.state::<ReportsMenu>();
     let mut now = state.shown.lock().unwrap();
     let (before, top) = &mut *now;
-    if (&before.heading, &before.lines, &before.more) != (&next.heading, &next.lines, &next.more) {
+    if (&before.heading, &before.lines, &before.more, &before.answers) != (&next.heading, &next.lines, &next.more, &next.answers) {
         while *top > 0 {
             state.menu.remove_at(0)?;
             *top -= 1;
@@ -237,7 +259,7 @@ mod tests {
     fn a_report_is_one_line_with_its_session_and_time() {
         let now = at(29, 0, 41);
         let list = [report("a", "Tags & pages\n made", true, &at(29, 0, 37)), report("b", &"あ".repeat(41), true, &at(28, 23, 5))];
-        let shown = shown_of(&list, &now, true);
+        let shown = shown_of(&list, &[], &now, true);
         assert_eq!(shown.heading, "報告 2 件");
         assert_eq!(shown.lines[0], ("a".into(), "Tags && pages made — blog · 0:37".into()));
         assert_eq!(shown.lines[1].1, format!("{}… — blog · 12/28 23:05", "あ".repeat(39)));
@@ -248,11 +270,21 @@ mod tests {
     fn past_ten_the_rest_is_a_count_and_one_never_shown_marks_the_icon() {
         let now = at(29, 1, 0);
         let list: Vec<_> = (0..12).map(|i| report(&i.to_string(), "t", i != 11, &now)).collect();
-        let shown = shown_of(&list, &now, false);
+        let shown = shown_of(&list, &[], &now, false);
         assert_eq!((shown.heading.as_str(), shown.lines.len(), shown.more.as_deref()), ("12 reports", 10, Some("2 more…")));
         assert!(shown.marked, "also by one below the ten shown");
-        assert_eq!(shown_of(&list[..1], &now, false).heading, "1 report");
-        assert_eq!(shown_of(&[], &now, false), Shown { heading: "No reports waiting".into(), ..Shown::default() });
+        let mixed = shown_of(&list[10..], &[], &now, false);
+        assert_eq!([&mixed.lines[0].1, &mixed.lines[1].1], ["t — blog · 1:00", "• t — blog · 1:00"]);
+        assert_eq!(shown_of(&list[..1], &[], &now, false).heading, "1 report");
+        assert_eq!(shown_of(&[], &[], &now, false), Shown { heading: "No reports waiting".into(), ..Shown::default() });
+    }
+
+    #[test]
+    fn an_answer_not_seen_yet_marks_the_icon_and_has_a_line() {
+        let answer = Line { key: "codex-a".into(), state: "closable".into(), name: "a & b".into(), reason: None, changed_at: 1, can_go: true, can_close: true, failed: None };
+        let shown = shown_of(&[], &[answer], &at(29, 1, 0), true);
+        assert!(shown.marked);
+        assert_eq!((shown.heading.as_str(), shown.answers), ("待っている報告はありません", vec!["• a && b — 閉じて大丈夫です".to_string()]));
     }
 
     #[test]

@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "Sesijas, kurām jautāts, vai tās var aizvērt"
+  },
+  "reportAnswerChecking": {
+    "message": "Pārbauda, vai to var aizvērt"
+  },
+  "reportAnswerClosable": {
+    "message": "To var aizvērt"
+  },
+  "reportAnswerNotYet": {
+    "message": "To vēl nevar aizvērt. Atlicis: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "Vēl nav atbildes, vai to var aizvērt"
+  },
+  "reportAnswerGo": {
+    "message": "Rādīt termināli"
+  },
+  "reportAnswerClose": {
+    "message": "Aizvērt sesiju"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "Neizdevās aizvērt. Aizveriet to tās terminālī"
+  },
+  "reportAnswerTakeAway": {
+    "message": "Noņemt šo paziņojumu (sesija turpina darboties)"
+  },
+  "reportEmptyHeading": {
+    "message": "Nav saņemtu ziņojumu"
+  },
+  "reportEmptyHow": {
+    "message": "Palūdziet šādi Claude Code vai Codex, un ziņojums pienāks."
+  },
+  "reportEmptyRequest": {
+    "message": "Izpēti, kā šis projekts ir uzbūvēts, un atsūti man ziņojumu"
+  },
+  "reportEmptyNotComing": {
+    "message": "Ja tas nepienāk, $SETTINGS$ apskatiet, vai viss ir gatavs.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "iestatījumu sadaļā “$SECTION$”",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "نشست‌هایی که پرسیده شد آیا می‌شود بست"
+  },
+  "reportAnswerChecking": {
+    "message": "دارد بررسی می‌کند که آیا می‌شود بست"
+  },
+  "reportAnswerClosable": {
+    "message": "می‌شود بست"
+  },
+  "reportAnswerNotYet": {
+    "message": "هنوز نمی‌شود بست. باقی‌مانده: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "هنوز پاسخی نیامده که آیا می‌شود بست"
+  },
+  "reportAnswerGo": {
+    "message": "نمایش پایانه"
+  },
+  "reportAnswerClose": {
+    "message": "بستن نشست"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "بسته نشد. آن را در پایانه‌اش ببندید"
+  },
+  "reportAnswerTakeAway": {
+    "message": "برداشتن این اعلان (نشست به کار ادامه می‌دهد)"
+  },
+  "reportEmptyHeading": {
+    "message": "گزارشی نرسیده است"
+  },
+  "reportEmptyHow": {
+    "message": "از Claude Code یا Codex این‌طور بخواهید تا گزارش برسد."
+  },
+  "reportEmptyRequest": {
+    "message": "ساختار این پروژه را بررسی کن و نتیجه را برایم گزارش کن"
+  },
+  "reportEmptyNotComing": {
+    "message": "اگر نرسید، در $SETTINGS$ ببینید آماده است یا نه.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "«$SECTION$» در تنظیمات",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }

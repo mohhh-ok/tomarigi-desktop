@@ -7,6 +7,8 @@ pub(crate) struct ReportHost {
     pub sessions_page: &'static str,
     /// Whether the app has no Dock icon now. The app in front is then remembered when a window opens, and given back
     pub in_background: fn() -> bool,
+    /// Whether something besides reports is shown in the report window, which then stays when its last report ends
+    pub keeps_window: fn() -> bool,
 }
 
 static HOST: OnceLock<ReportHost> = OnceLock::new();

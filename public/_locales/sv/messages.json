@@ -2028,5 +2028,62 @@
         "content": "$3"
       }
     }
+  },
+  "reportAnswersHeading": {
+    "message": "Sessioner som tillfrågats om de kan stängas"
+  },
+  "reportAnswerChecking": {
+    "message": "Kontrollerar om den kan stängas"
+  },
+  "reportAnswerClosable": {
+    "message": "Den kan stängas"
+  },
+  "reportAnswerNotYet": {
+    "message": "Den kan inte stängas än. Kvar: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAnswerNone": {
+    "message": "Inget svar än om den kan stängas"
+  },
+  "reportAnswerGo": {
+    "message": "Visa terminalen"
+  },
+  "reportAnswerClose": {
+    "message": "Stäng sessionen"
+  },
+  "reportAnswerCloseFailed": {
+    "message": "Kunde inte stänga. Stäng den i dess terminal"
+  },
+  "reportAnswerTakeAway": {
+    "message": "Ta bort det här meddelandet (sessionen fortsätter)"
+  },
+  "reportEmptyHeading": {
+    "message": "Inga rapporter har kommit"
+  },
+  "reportEmptyHow": {
+    "message": "Be Claude Code eller Codex så här, så kommer en rapport."
+  },
+  "reportEmptyRequest": {
+    "message": "Undersök hur det här projektet är uppbyggt och skicka en rapport till mig"
+  },
+  "reportEmptyNotComing": {
+    "message": "Om ingen kommer, se under $SETTINGS$ att allt är klart.",
+    "placeholders": {
+      "settings": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportEmptySettings": {
+    "message": "”$SECTION$” i inställningarna",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   }
 }
