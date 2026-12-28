@@ -1347,10 +1347,13 @@
     "message": "Rapoartele ajung la o altă versiune de Tomarigi instalată pe acest computer. Apăsați „Înlocuiește” ca să vină în această aplicație."
   },
   "reportsSkillOtherApp": {
-    "message": "Rapoartele ajung la aplicația $APP$ instalată pe acest computer. Apăsați „Înlocuiește” ca să vină în această aplicație.",
+    "message": "Rapoartele ajung acum în $APP$. Apăsați „$BUTTON$” și vor ajunge în Tomarigi începând cu următorul raport. Puteți reveni oricând din setările $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },
@@ -1368,6 +1371,9 @@
   },
   "reportsSkillReplace": {
     "message": "Înlocuiește"
+  },
+  "reportsSkillReceive": {
+    "message": "Primește în Tomarigi"
   },
   "reportsSkillUnregister": {
     "message": "Dezactivează"

@@ -658,6 +658,15 @@ mod tests {
             assert_eq!(skill_state_for(&at(name), &own_t, tomarigi), for_tomarigi, "{name}");
             assert_eq!(skill_state_for(&at(name), &own_h, hatobumi), for_hatobumi, "{name}");
         }
+
+        // Taken from the other app by the button, and taken back: neither app's own folder changes
+        let (t_skill, h_skill) = (dir.join("T.app/skills/tomarigi-report"), dir.join("H.app/skills/tomarigi-report"));
+        let (t_link, h_link) = (Own::Link(t_skill.clone()), Own::Link(h_skill.clone()));
+        register_at(&at("hatobumi"), &t_link, &t_skill).unwrap();
+        assert_eq!(skill_state_for(&at("hatobumi"), &h_link, hatobumi), other(tomarigi));
+        register_at(&at("hatobumi"), &h_link, &h_skill).unwrap();
+        assert_eq!(skill_state_for(&at("hatobumi"), &t_link, tomarigi), other(hatobumi));
+        assert!(t_skill.join("SKILL.md").is_file() && h_skill.join("SKILL.md").is_file());
     }
 
     #[cfg(unix)]

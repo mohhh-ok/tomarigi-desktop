@@ -1347,10 +1347,13 @@
     "message": "Báo cáo đang được gửi đến một phiên bản Tomarigi khác cài trên máy tính này. Nhấn “Thay thế” để báo cáo đến ứng dụng này."
   },
   "reportsSkillOtherApp": {
-    "message": "Báo cáo đang được gửi đến $APP$ cài trên máy tính này. Nhấn “Thay thế” để báo cáo đến ứng dụng này.",
+    "message": "Báo cáo hiện đang được gửi đến $APP$. Nhấn “$BUTTON$” để báo cáo đến Tomarigi, bắt đầu từ báo cáo tiếp theo. Bạn có thể đổi lại bất cứ lúc nào trong cài đặt của $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },
@@ -1368,6 +1371,9 @@
   },
   "reportsSkillReplace": {
     "message": "Thay thế"
+  },
+  "reportsSkillReceive": {
+    "message": "Nhận trong Tomarigi"
   },
   "reportsSkillUnregister": {
     "message": "Tắt"

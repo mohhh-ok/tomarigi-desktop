@@ -1347,10 +1347,13 @@
     "message": "A jelentések a Tomarigi egy másik, ezen a számítógépen telepített verziójához mennek. Nyomja meg a „Csere” gombot, hogy ebbe az alkalmazásba jöjjenek."
   },
   "reportsSkillOtherApp": {
-    "message": "A jelentések az ezen a számítógépen telepített $APP$ alkalmazásba mennek. Nyomja meg a „Csere” gombot, hogy ebbe az alkalmazásba jöjjenek.",
+    "message": "A jelentések most ide érkeznek: $APP$. Nyomja meg a „$BUTTON$” gombot, és a következő jelentéstől a Tomarigibe érkeznek. A(z) $APP$ beállításaiban bármikor visszaválthat.",
     "placeholders": {
       "app": {
         "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },
@@ -1368,6 +1371,9 @@
   },
   "reportsSkillReplace": {
     "message": "Csere"
+  },
+  "reportsSkillReceive": {
+    "message": "Fogadás a Tomarigiben"
   },
   "reportsSkillUnregister": {
     "message": "Kikapcsolás"

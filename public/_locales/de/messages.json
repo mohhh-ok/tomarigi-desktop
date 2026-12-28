@@ -1347,10 +1347,13 @@
     "message": "Berichte gehen an eine andere auf diesem Computer installierte Version von Tomarigi. Drücken Sie „Ersetzen“, damit sie in diese App kommen."
   },
   "reportsSkillOtherApp": {
-    "message": "Berichte gehen an die auf diesem Computer installierte App $APP$. Drücken Sie „Ersetzen“, damit sie in diese App kommen.",
+    "message": "Berichte gehen derzeit an $APP$. Drücken Sie „$BUTTON$“, dann kommen sie ab dem nächsten Bericht in Tomarigi an. In den Einstellungen von $APP$ können Sie das jederzeit rückgängig machen.",
     "placeholders": {
       "app": {
         "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },
@@ -1368,6 +1371,9 @@
   },
   "reportsSkillReplace": {
     "message": "Ersetzen"
+  },
+  "reportsSkillReceive": {
+    "message": "In Tomarigi empfangen"
   },
   "reportsSkillUnregister": {
     "message": "Deaktivieren"

@@ -1347,10 +1347,13 @@
     "message": "Laporan sedang pergi ke versi lain Tomarigi yang dipasang pada komputer ini. Tekan “Gantikan” supaya laporan datang ke apl ini."
   },
   "reportsSkillOtherApp": {
-    "message": "Laporan sedang pergi ke $APP$ yang dipasang pada komputer ini. Tekan “Gantikan” supaya laporan datang ke apl ini.",
+    "message": "Laporan kini pergi ke $APP$. Tekan “$BUTTON$” supaya laporan datang ke Tomarigi mulai laporan seterusnya. Anda boleh menukarnya semula pada bila-bila masa dalam tetapan $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },
@@ -1368,6 +1371,9 @@
   },
   "reportsSkillReplace": {
     "message": "Gantikan"
+  },
+  "reportsSkillReceive": {
+    "message": "Terima di Tomarigi"
   },
   "reportsSkillUnregister": {
     "message": "Nyahaktifkan"

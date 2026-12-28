@@ -1347,10 +1347,13 @@
     "message": "گزارش‌ها به نسخهٔ دیگری از Tomarigi که روی این رایانه نصب است می‌روند. «جایگزینی» را بزنید تا به این برنامه برسند."
   },
   "reportsSkillOtherApp": {
-    "message": "گزارش‌ها به برنامهٔ $APP$ که روی این رایانه نصب است می‌روند. «جایگزینی» را بزنید تا به این برنامه برسند.",
+    "message": "گزارش‌ها اکنون به $APP$ می‌روند. «$BUTTON$» را بزنید تا از گزارش بعدی به Tomarigi برسند. هر وقت بخواهید می‌توانید از تنظیمات $APP$ آن را برگردانید.",
     "placeholders": {
       "app": {
         "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },
@@ -1368,6 +1371,9 @@
   },
   "reportsSkillReplace": {
     "message": "جایگزینی"
+  },
+  "reportsSkillReceive": {
+    "message": "دریافت در Tomarigi"
   },
   "reportsSkillUnregister": {
     "message": "غیرفعال‌سازی"

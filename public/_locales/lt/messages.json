@@ -1347,10 +1347,13 @@
     "message": "Ataskaitos keliauja į kitą šiame kompiuteryje įdiegtą Tomarigi versiją. Paspauskite „Pakeisti“, kad jos ateitų į šią programą."
   },
   "reportsSkillOtherApp": {
-    "message": "Ataskaitos keliauja į šiame kompiuteryje įdiegtą programą $APP$. Paspauskite „Pakeisti“, kad jos ateitų į šią programą.",
+    "message": "Ataskaitos dabar keliauja į programą $APP$. Paspauskite „$BUTTON$“ ir nuo kitos ataskaitos jos ateis į Tomarigi. Programos $APP$ nustatymuose tai galite bet kada pakeisti atgal.",
     "placeholders": {
       "app": {
         "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },
@@ -1368,6 +1371,9 @@
   },
   "reportsSkillReplace": {
     "message": "Pakeisti"
+  },
+  "reportsSkillReceive": {
+    "message": "Gauti programoje Tomarigi"
   },
   "reportsSkillUnregister": {
     "message": "Išjungti"

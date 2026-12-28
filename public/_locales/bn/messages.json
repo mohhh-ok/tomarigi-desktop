@@ -1347,10 +1347,13 @@
     "message": "রিপোর্টগুলো এই কম্পিউটারে ইনস্টল করা Tomarigi-র অন্য একটি সংস্করণে যাচ্ছে। এই অ্যাপে পেতে “বদলান” চাপুন।"
   },
   "reportsSkillOtherApp": {
-    "message": "রিপোর্টগুলো এই কম্পিউটারে ইনস্টল করা $APP$ অ্যাপে যাচ্ছে। এই অ্যাপে পেতে “বদলান” চাপুন।",
+    "message": "রিপোর্টগুলো এখন $APP$ অ্যাপে যাচ্ছে। “$BUTTON$” চাপলে পরের রিপোর্ট থেকে সেগুলো Tomarigi-তে আসবে। $APP$ অ্যাপের সেটিংস থেকে যেকোনো সময় আগের মতো করা যাবে।",
     "placeholders": {
       "app": {
         "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },
@@ -1368,6 +1371,9 @@
   },
   "reportsSkillReplace": {
     "message": "বদলান"
+  },
+  "reportsSkillReceive": {
+    "message": "Tomarigi-তে নিন"
   },
   "reportsSkillUnregister": {
     "message": "বন্ধ করুন"

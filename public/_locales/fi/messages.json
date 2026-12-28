@@ -1347,10 +1347,13 @@
     "message": "Raportit menevät toiseen tälle tietokoneelle asennettuun Tomarigin versioon. Paina ”Korvaa”, niin ne tulevat tähän sovellukseen."
   },
   "reportsSkillOtherApp": {
-    "message": "Raportit menevät tälle tietokoneelle asennettuun $APP$-sovellukseen. Paina ”Korvaa”, niin ne tulevat tähän sovellukseen.",
+    "message": "Raportit menevät nyt $APP$-sovellukseen. Paina ”$BUTTON$”, niin ne tulevat Tomarigiin seuraavasta raportista alkaen. Voit vaihtaa takaisin milloin tahansa $APP$-sovelluksen asetuksissa.",
     "placeholders": {
       "app": {
         "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },
@@ -1368,6 +1371,9 @@
   },
   "reportsSkillReplace": {
     "message": "Korvaa"
+  },
+  "reportsSkillReceive": {
+    "message": "Vastaanota Tomarigissa"
   },
   "reportsSkillUnregister": {
     "message": "Poista käytöstä"

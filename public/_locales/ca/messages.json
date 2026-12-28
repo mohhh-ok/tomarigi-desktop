@@ -1347,10 +1347,13 @@
     "message": "Els informes van a una altra versió de Tomarigi instal·lada en aquest ordinador. Prem «Reemplaça» perquè arribin a aquesta app."
   },
   "reportsSkillOtherApp": {
-    "message": "Els informes van a $APP$, instal·lada en aquest ordinador. Prem «Reemplaça» perquè arribin a aquesta app.",
+    "message": "Ara els informes van a $APP$. Prem «$BUTTON$» i arribaran a Tomarigi a partir del pròxim. Pots tornar-ho a canviar quan vulguis a la configuració de $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },
@@ -1368,6 +1371,9 @@
   },
   "reportsSkillReplace": {
     "message": "Reemplaça"
+  },
+  "reportsSkillReceive": {
+    "message": "Rep a Tomarigi"
   },
   "reportsSkillUnregister": {
     "message": "Desactiva"

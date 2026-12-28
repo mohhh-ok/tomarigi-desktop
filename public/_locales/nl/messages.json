@@ -1347,10 +1347,13 @@
     "message": "Rapporten gaan naar een andere versie van Tomarigi die op deze computer staat. Druk op ‘Vervangen’ om ze in deze app te krijgen."
   },
   "reportsSkillOtherApp": {
-    "message": "Rapporten gaan naar $APP$, dat op deze computer staat. Druk op ‘Vervangen’ om ze in deze app te krijgen.",
+    "message": "Rapporten gaan nu naar $APP$. Druk op ‘$BUTTON$’ en ze komen vanaf het volgende rapport in Tomarigi. Je kunt dit altijd terugzetten in de instellingen van $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },
@@ -1368,6 +1371,9 @@
   },
   "reportsSkillReplace": {
     "message": "Vervangen"
+  },
+  "reportsSkillReceive": {
+    "message": "Ontvangen in Tomarigi"
   },
   "reportsSkillUnregister": {
     "message": "Uitschakelen"

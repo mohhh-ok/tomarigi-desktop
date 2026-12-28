@@ -1347,10 +1347,13 @@
     "message": "报告正送到这台电脑上安装的另一个版本的 Tomarigi。按“替换”后，报告就会送到这个应用。"
   },
   "reportsSkillOtherApp": {
-    "message": "报告正送到这台电脑上安装的 $APP$。按“替换”后，报告就会送到这个应用。",
+    "message": "报告现在送到 $APP$。按“$BUTTON$”后，从下一份报告起会送到 Tomarigi。随时可以在 $APP$ 的设置中改回来。",
     "placeholders": {
       "app": {
         "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },
@@ -1368,6 +1371,9 @@
   },
   "reportsSkillReplace": {
     "message": "替换"
+  },
+  "reportsSkillReceive": {
+    "message": "由 Tomarigi 接收"
   },
   "reportsSkillUnregister": {
     "message": "停用"

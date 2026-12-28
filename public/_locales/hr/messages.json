@@ -1347,10 +1347,13 @@
     "message": "Izvješća idu u drugu verziju Tomarigija instaliranu na ovom računalu. Pritisnite „Zamijeni” da stižu u ovu aplikaciju."
   },
   "reportsSkillOtherApp": {
-    "message": "Izvješća idu u aplikaciju $APP$ instaliranu na ovom računalu. Pritisnite „Zamijeni” da stižu u ovu aplikaciju.",
+    "message": "Izvješća sada idu u aplikaciju $APP$. Pritisnite „$BUTTON$” i od sljedećeg izvješća stizat će u Tomarigi. U postavkama aplikacije $APP$ to možete vratiti u bilo kojem trenutku.",
     "placeholders": {
       "app": {
         "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },
@@ -1368,6 +1371,9 @@
   },
   "reportsSkillReplace": {
     "message": "Zamijeni"
+  },
+  "reportsSkillReceive": {
+    "message": "Primaj u Tomarigi"
   },
   "reportsSkillUnregister": {
     "message": "Isključi"

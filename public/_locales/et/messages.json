@@ -1347,10 +1347,13 @@
     "message": "Aruanded lähevad selles arvutis olevasse teise Tomarigi versiooni. Vajuta „Asenda”, et need jõuaksid sellesse rakendusse."
   },
   "reportsSkillOtherApp": {
-    "message": "Aruanded lähevad selles arvutis olevasse rakendusse $APP$. Vajuta „Asenda”, et need jõuaksid sellesse rakendusse.",
+    "message": "Aruanded lähevad praegu rakendusse $APP$. Vajuta „$BUTTON$” ja alates järgmisest aruandest jõuavad need Tomarigisse. Rakenduse $APP$ seadetes saad selle igal ajal tagasi muuta.",
     "placeholders": {
       "app": {
         "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },
@@ -1368,6 +1371,9 @@
   },
   "reportsSkillReplace": {
     "message": "Asenda"
+  },
+  "reportsSkillReceive": {
+    "message": "Võta vastu Tomarigis"
   },
   "reportsSkillUnregister": {
     "message": "Lülita välja"

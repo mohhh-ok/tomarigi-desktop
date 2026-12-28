@@ -1347,10 +1347,13 @@
     "message": "रिपोर्टें इस कंप्यूटर पर इंस्टॉल Tomarigi के दूसरे संस्करण में जा रही हैं। उन्हें इस ऐप में पाने के लिए “बदलें” दबाएँ।"
   },
   "reportsSkillOtherApp": {
-    "message": "रिपोर्टें इस कंप्यूटर पर इंस्टॉल $APP$ में जा रही हैं। उन्हें इस ऐप में पाने के लिए “बदलें” दबाएँ।",
+    "message": "रिपोर्टें अभी $APP$ में जा रही हैं। “$BUTTON$” दबाने पर अगली रिपोर्ट से वे Tomarigi में आएँगी। इसे $APP$ की सेटिंग से कभी भी वापस बदला जा सकता है।",
     "placeholders": {
       "app": {
         "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },
@@ -1368,6 +1371,9 @@
   },
   "reportsSkillReplace": {
     "message": "बदलें"
+  },
+  "reportsSkillReceive": {
+    "message": "Tomarigi में पाएँ"
   },
   "reportsSkillUnregister": {
     "message": "बंद करें"

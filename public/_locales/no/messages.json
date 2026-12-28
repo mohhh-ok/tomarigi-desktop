@@ -1347,10 +1347,13 @@
     "message": "Rapportene går til en annen versjon av Tomarigi som er installert på denne datamaskinen. Trykk på «Erstatt» for å få dem til denne appen."
   },
   "reportsSkillOtherApp": {
-    "message": "Rapportene går til $APP$, som er installert på denne datamaskinen. Trykk på «Erstatt» for å få dem til denne appen.",
+    "message": "Rapportene går nå til $APP$. Trykk på «$BUTTON$», så kommer de til Tomarigi fra og med neste rapport. Du kan når som helst bytte tilbake i innstillingene for $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },
@@ -1368,6 +1371,9 @@
   },
   "reportsSkillReplace": {
     "message": "Erstatt"
+  },
+  "reportsSkillReceive": {
+    "message": "Motta i Tomarigi"
   },
   "reportsSkillUnregister": {
     "message": "Slå av"

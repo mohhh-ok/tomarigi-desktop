@@ -1347,10 +1347,13 @@
     "message": "Raporlar bu bilgisayarda kurulu başka bir Tomarigi sürümüne gidiyor. Bu uygulamaya gelmeleri için “Değiştir”e basın."
   },
   "reportsSkillOtherApp": {
-    "message": "Raporlar bu bilgisayarda kurulu $APP$ uygulamasına gidiyor. Bu uygulamaya gelmeleri için “Değiştir”e basın.",
+    "message": "Raporlar şu anda $APP$ uygulamasına gidiyor. “$BUTTON$” düğmesine basarsanız bir sonraki rapordan itibaren Tomarigi'ye gelir. $APP$ ayarlarından istediğiniz zaman geri alabilirsiniz.",
     "placeholders": {
       "app": {
         "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },
@@ -1368,6 +1371,9 @@
   },
   "reportsSkillReplace": {
     "message": "Değiştir"
+  },
+  "reportsSkillReceive": {
+    "message": "Tomarigi'de al"
   },
   "reportsSkillUnregister": {
     "message": "Devre dışı bırak"

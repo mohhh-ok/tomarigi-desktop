@@ -1347,10 +1347,13 @@
     "message": "Poročila gredo v drugo različico Tomarigija, nameščeno v tem računalniku. Pritisnite »Zamenjaj«, da bodo prihajala v to aplikacijo."
   },
   "reportsSkillOtherApp": {
-    "message": "Poročila gredo v aplikacijo $APP$, nameščeno v tem računalniku. Pritisnite »Zamenjaj«, da bodo prihajala v to aplikacijo.",
+    "message": "Poročila zdaj gredo v aplikacijo $APP$. Pritisnite »$BUTTON$« in od naslednjega poročila bodo prihajala v Tomarigi. V nastavitvah aplikacije $APP$ lahko to kadar koli vrnete.",
     "placeholders": {
       "app": {
         "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },
@@ -1368,6 +1371,9 @@
   },
   "reportsSkillReplace": {
     "message": "Zamenjaj"
+  },
+  "reportsSkillReceive": {
+    "message": "Prejemaj v Tomarigi"
   },
   "reportsSkillUnregister": {
     "message": "Izklopi"

@@ -924,6 +924,15 @@ button.settings-file-copy-main:hover {
   width: 100%;
 }
 
+/* Its button names an app and is long: under the line where the line would get narrow */
+.report-skill-row.receive {
+  flex-wrap: wrap;
+}
+
+.report-skill-row.receive .root-label {
+  flex-basis: 260px;
+}
+
 button.report-skill-button {
   flex-shrink: 0;
   display: inline-flex;

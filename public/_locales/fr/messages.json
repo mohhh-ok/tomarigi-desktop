@@ -1347,10 +1347,13 @@
     "message": "Les rapports arrivent dans une autre version de Tomarigi installée sur cet ordinateur. Appuyez sur « Remplacer » pour qu'ils arrivent dans cette app."
   },
   "reportsSkillOtherApp": {
-    "message": "Les rapports arrivent dans $APP$, installée sur cet ordinateur. Appuyez sur « Remplacer » pour qu'ils arrivent dans cette app.",
+    "message": "Les rapports arrivent actuellement dans $APP$. Appuyez sur « $BUTTON$ » pour qu'ils arrivent dans Tomarigi dès le prochain. Vous pouvez revenir en arrière à tout moment dans les réglages de $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },
@@ -1368,6 +1371,9 @@
   },
   "reportsSkillReplace": {
     "message": "Remplacer"
+  },
+  "reportsSkillReceive": {
+    "message": "Recevoir dans Tomarigi"
   },
   "reportsSkillUnregister": {
     "message": "Désactiver"

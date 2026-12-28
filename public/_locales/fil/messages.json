@@ -1347,10 +1347,13 @@
     "message": "Napupunta ang mga ulat sa ibang bersyon ng Tomarigi na naka-install sa computer na ito. Pindutin ang “Palitan” para dumating ang mga ito sa app na ito."
   },
   "reportsSkillOtherApp": {
-    "message": "Napupunta ang mga ulat sa $APP$ na naka-install sa computer na ito. Pindutin ang “Palitan” para dumating ang mga ito sa app na ito.",
+    "message": "Sa $APP$ napupunta ngayon ang mga ulat. Pindutin ang “$BUTTON$” at sa Tomarigi na darating ang mga ito simula sa susunod. Maibabalik mo ito anumang oras sa mga setting ng $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },
@@ -1368,6 +1371,9 @@
   },
   "reportsSkillReplace": {
     "message": "Palitan"
+  },
+  "reportsSkillReceive": {
+    "message": "Tanggapin sa Tomarigi"
   },
   "reportsSkillUnregister": {
     "message": "I-off"

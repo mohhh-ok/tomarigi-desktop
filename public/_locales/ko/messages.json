@@ -1347,10 +1347,13 @@
     "message": "이 컴퓨터에 설치된 다른 버전의 Tomarigi로 보고서가 가고 있어요. ‘바꾸기’를 누르면 이 앱으로 오게 돼요."
   },
   "reportsSkillOtherApp": {
-    "message": "이 컴퓨터에 설치된 $APP$ 앱으로 보고서가 가고 있어요. ‘바꾸기’를 누르면 이 앱으로 오게 돼요.",
+    "message": "지금 보고서는 $APP$ 앱으로 가고 있어요. ‘$BUTTON$’를 누르면 다음 보고서부터 Tomarigi로 와요. $APP$ 앱의 설정에서 언제든지 되돌릴 수 있어요.",
     "placeholders": {
       "app": {
         "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },
@@ -1368,6 +1371,9 @@
   },
   "reportsSkillReplace": {
     "message": "바꾸기"
+  },
+  "reportsSkillReceive": {
+    "message": "Tomarigi에서 받기"
   },
   "reportsSkillUnregister": {
     "message": "그만 쓰기"

@@ -57,6 +57,6 @@ describe("pasteLines", () => {
   });
 
   test("the note names the button the row shows, and is left out where the row has none", () => {
-    expect(STATES.map((s) => firstRowOf(s).button)).toEqual([null, "reportsSkillRegister", "reportsSkillReplace", "reportsSkillReplace", "reportsSkillRegister", null, null, "reportsSkillReplace"]);
+    expect(STATES.map((s) => firstRowOf(s).button)).toEqual([null, "reportsSkillRegister", "reportsSkillReplace", "reportsSkillReplace", "reportsSkillRegister", null, null, "reportsSkillReceive"]);
   });
 });

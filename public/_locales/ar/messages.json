@@ -1347,10 +1347,13 @@
     "message": "تذهب التقارير إلى إصدار آخر من Tomarigi مثبّت على هذا الكمبيوتر. اضغط «استبدال» لتصل إلى هذا التطبيق."
   },
   "reportsSkillOtherApp": {
-    "message": "تذهب التقارير إلى تطبيق $APP$ المثبّت على هذا الكمبيوتر. اضغط «استبدال» لتصل إلى هذا التطبيق.",
+    "message": "تصل التقارير الآن إلى $APP$. اضغط «$BUTTON$» لتصل إلى Tomarigi بدءًا من التقرير التالي. يمكنك التراجع في أي وقت من إعدادات $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },
@@ -1368,6 +1371,9 @@
   },
   "reportsSkillReplace": {
     "message": "استبدال"
+  },
+  "reportsSkillReceive": {
+    "message": "الاستلام في Tomarigi"
   },
   "reportsSkillUnregister": {
     "message": "إيقاف"

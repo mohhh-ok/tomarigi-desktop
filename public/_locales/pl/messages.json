@@ -1347,10 +1347,13 @@
     "message": "Raporty trafiają do innej wersji Tomarigi zainstalowanej na tym komputerze. Naciśnij „Zastąp”, aby przychodziły do tej aplikacji."
   },
   "reportsSkillOtherApp": {
-    "message": "Raporty trafiają do aplikacji $APP$ zainstalowanej na tym komputerze. Naciśnij „Zastąp”, aby przychodziły do tej aplikacji.",
+    "message": "Raporty trafiają teraz do aplikacji $APP$. Naciśnij „$BUTTON$”, a od następnego raportu będą przychodzić do Tomarigi. W ustawieniach aplikacji $APP$ możesz to w każdej chwili cofnąć.",
     "placeholders": {
       "app": {
         "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },
@@ -1368,6 +1371,9 @@
   },
   "reportsSkillReplace": {
     "message": "Zastąp"
+  },
+  "reportsSkillReceive": {
+    "message": "Odbieraj w Tomarigi"
   },
   "reportsSkillUnregister": {
     "message": "Wyłącz"

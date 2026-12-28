@@ -1347,10 +1347,13 @@
     "message": "Zprávy chodí do jiné verze Tomarigi nainstalované na tomto počítači. Stiskněte „Nahradit“, aby chodily do této aplikace."
   },
   "reportsSkillOtherApp": {
-    "message": "Zprávy chodí do aplikace $APP$ nainstalované na tomto počítači. Stiskněte „Nahradit“, aby chodily do této aplikace.",
+    "message": "Zprávy teď chodí do aplikace $APP$. Stiskněte „$BUTTON$“ a od příští zprávy budou chodit do Tomarigi. V nastavení aplikace $APP$ to můžete kdykoli vrátit.",
     "placeholders": {
       "app": {
         "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },
@@ -1368,6 +1371,9 @@
   },
   "reportsSkillReplace": {
     "message": "Nahradit"
+  },
+  "reportsSkillReceive": {
+    "message": "Přijímat v Tomarigi"
   },
   "reportsSkillUnregister": {
     "message": "Vypnout"

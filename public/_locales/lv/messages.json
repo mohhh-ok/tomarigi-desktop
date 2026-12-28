@@ -1347,10 +1347,13 @@
     "message": "Ziņojumi nonāk citā šajā datorā instalētā Tomarigi versijā. Nospiediet “Aizstāt”, lai tie nonāktu šajā lietotnē."
   },
   "reportsSkillOtherApp": {
-    "message": "Ziņojumi nonāk šajā datorā instalētajā lietotnē $APP$. Nospiediet “Aizstāt”, lai tie nonāktu šajā lietotnē.",
+    "message": "Ziņojumi tagad nonāk lietotnē $APP$. Nospiediet “$BUTTON$”, un, sākot ar nākamo ziņojumu, tie nonāks lietotnē Tomarigi. Lietotnes $APP$ iestatījumos to jebkurā laikā var mainīt atpakaļ.",
     "placeholders": {
       "app": {
         "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },
@@ -1368,6 +1371,9 @@
   },
   "reportsSkillReplace": {
     "message": "Aizstāt"
+  },
+  "reportsSkillReceive": {
+    "message": "Saņemt lietotnē Tomarigi"
   },
   "reportsSkillUnregister": {
     "message": "Izslēgt"

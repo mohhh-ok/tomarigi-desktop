@@ -1347,10 +1347,13 @@
     "message": "הדוחות מגיעים לגרסה אחרת של Tomarigi שמותקנת במחשב הזה. לחץ על „החלפה” כדי שיגיעו לאפליקציה הזו."
   },
   "reportsSkillOtherApp": {
-    "message": "הדוחות מגיעים לאפליקציה $APP$ שמותקנת במחשב הזה. לחץ על „החלפה” כדי שיגיעו לאפליקציה הזו.",
+    "message": "הדוחות מגיעים כעת אל $APP$. לחץ על „$BUTTON$” והם יגיעו אל Tomarigi החל מהדוח הבא. אפשר להחזיר בכל עת בהגדרות של $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },
@@ -1368,6 +1371,9 @@
   },
   "reportsSkillReplace": {
     "message": "החלפה"
+  },
+  "reportsSkillReceive": {
+    "message": "קבלה ב-Tomarigi"
   },
   "reportsSkillUnregister": {
     "message": "השבתה"

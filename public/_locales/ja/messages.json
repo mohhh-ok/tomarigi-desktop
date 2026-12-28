@@ -1347,10 +1347,13 @@
     "message": "このコンピュータに入っている別の版の Tomarigi に、報告が届いています。「置き換える」を押すと、このアプリに届くようになります。"
   },
   "reportsSkillOtherApp": {
-    "message": "このコンピュータに入っている $APP$ に、報告が届いています。「置き換える」を押すと、このアプリに届くようになります。",
+    "message": "今、報告は $APP$ に届いています。「$BUTTON$」を押すと、次の報告から Tomarigi に届きます。$APP$ の設定から、いつでも戻せます。",
     "placeholders": {
       "app": {
         "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },
@@ -1368,6 +1371,9 @@
   },
   "reportsSkillReplace": {
     "message": "置き換える"
+  },
+  "reportsSkillReceive": {
+    "message": "Tomarigi で受け取る"
   },
   "reportsSkillUnregister": {
     "message": "使うのをやめる"

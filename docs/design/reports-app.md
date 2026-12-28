@@ -398,13 +398,14 @@ The mark, `tomarigi-app.json`:
 | --- | --- | --- | --- |
 | nothing | `missing` | not added | Turn on |
 | this build's | `ours` | reports come here | Turn off |
-| the other app's | `other-app`, with its name | reports go to Tomarigi (or Hatobumi) | Replace |
+| the other app's | `other-app`, with its name | reports go to Tomarigi (or Hatobumi); pressing brings them here from the next one, and that app's settings take them back | Receive in Hatobumi (or Tomarigi) |
 | another build of this app | `other-build`, `other-checkout` | as today | Replace |
 | a link or a copy whose app is gone | `broken` | the app that received them is gone, so reports go nowhere | Turn on |
 | something else | `foreign` | as today | none |
 
 - The new state is in Tomarigi too: the one change a Tomarigi user can see, and only with Hatobumi installed
 - `receiver` is looked at before "a checkout of this repo", so a Tomarigi dev run doesn't take the skill back from Hatobumi at launch
+- The next report goes to the new receiver, also from a session that began before: Claude Code and Codex both name the skill by the link's place and not by what it points to (seen in their transcripts), and the command is looked up at each send
 - A report already waiting stays: its command runs from the app or the copy it started in, and waits in that app's folder. Replacing a copy that is in use moves it aside, as today
 - A folder of Claude Code that only one of the apps watches shows only in that one. Both start with the same standard folders
 
