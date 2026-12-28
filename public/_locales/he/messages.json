@@ -17,6 +17,12 @@
   "setupMovedFolderHint": {
     "message": "הוסף כאן תיקייה אם שינית את המיקום של סוכן באמצעות משתנה סביבה (CLAUDE_CONFIG_DIR,‏ COPILOT_HOME וכו')."
   },
+  "setupAddMoved": {
+    "message": "אם שינית את מיקום הרישומים, הוסף את התיקייה הזו."
+  },
+  "setupMovedWith": {
+    "message": "המיקום משתנה באמצעות משתנה סביבה (CLAUDE_CONFIG_DIR,‏ COPILOT_HOME וכו')."
+  },
   "setupAddPress": {
     "message": "לחץ על $BUTTON$",
     "placeholders": {
@@ -26,7 +32,7 @@
     }
   },
   "setupAddGoTo": {
-    "message": "בחלון שנפתח, לחץ Cmd+Shift+G והזן את הנתיב של התיקייה $FOLDER$ שבמיקום החדש",
+    "message": "בחלון שנפתח, לחץ Cmd+Shift+G והזן את הנתיב של התיקייה $FOLDER$ שבמיקום החדש, לחץ Return ואז „Open”",
     "placeholders": {
       "folder": {
         "content": "$1"
@@ -2252,7 +2258,7 @@
     "message": "קול מודיע כשמגיע דוח, או תשובה אם אפשר לסגור סשן."
   },
   "foldersAbout": {
-    "message": "Tomarigi קורא כאן את רישומי הסשנים כדי לתת לכל דוח את שם הסשן שלו ולמצוא את הטרמינל שלו. אם שיניתם את המקום שבו Claude Code או Codex שומרים אותם, הוסיפו כאן את התיקייה הזו. עבור Claude Code תופיע אז גם ב„$SECTION$” שורה למיקום הזה.",
+    "message": "Tomarigi קורא כאן את רישומי הסשנים כדי לתת לכל דוח את שם הסשן שלו ולמצוא את הטרמינל שלו. אם שיניתם את המקום שבו Claude Code או Codex שומרים אותם, הוסיפו כאן את התיקייה הזו. עבור Claude Code תופיע אז גם ב„$SECTION$” שורה למיקום הזה. לחצו על הכפתור בשורה הזו.",
     "placeholders": {
       "section": {
         "content": "$1"

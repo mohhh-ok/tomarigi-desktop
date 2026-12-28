@@ -17,6 +17,12 @@
   "setupMovedFolderHint": {
     "message": "Pridėkite aplanką čia, jei agento vietą pakeitėte aplinkos kintamuoju (CLAUDE_CONFIG_DIR, COPILOT_HOME ir pan.)."
   },
+  "setupAddMoved": {
+    "message": "Jei pakeitėte įrašų vietą, pridėkite tą aplanką."
+  },
+  "setupMovedWith": {
+    "message": "Vieta keičiama aplinkos kintamuoju (CLAUDE_CONFIG_DIR, COPILOT_HOME, ir pan.)."
+  },
   "setupAddPress": {
     "message": "Paspauskite $BUTTON$",
     "placeholders": {
@@ -26,7 +32,7 @@
     }
   },
   "setupAddGoTo": {
-    "message": "Atsidariusiame lange paspauskite Cmd+Shift+G ir įveskite naujoje vietoje esančio aplanko $FOLDER$ kelią",
+    "message": "Atsidariusiame lange paspauskite Cmd+Shift+G ir įveskite naujoje vietoje esančio aplanko $FOLDER$ kelią, paspauskite „Return“, tada „Open“",
     "placeholders": {
       "folder": {
         "content": "$1"
@@ -2252,7 +2258,7 @@
     "message": "Balsas praneša, kai ateina ataskaita arba atsakymas, ar galima uždaryti sesiją."
   },
   "foldersAbout": {
-    "message": "„Tomarigi“ čia skaito sesijų įrašus, kad ataskaitą pavadintų pagal jos sesiją ir rastų jos terminalą. Jei pakeitėte vietą, kurioje juos saugo „Claude Code“ ar „Codex“, pridėkite tą aplanką čia. „Claude Code“ atveju tada ir skiltyje „$SECTION$“ atsiranda tos vietos eilutė.",
+    "message": "„Tomarigi“ čia skaito sesijų įrašus, kad ataskaitą pavadintų pagal jos sesiją ir rastų jos terminalą. Jei pakeitėte vietą, kurioje juos saugo „Claude Code“ ar „Codex“, pridėkite tą aplanką čia. „Claude Code“ atveju tada ir skiltyje „$SECTION$“ atsiranda tos vietos eilutė. Paspauskite tos eilutės mygtuką.",
     "placeholders": {
       "section": {
         "content": "$1"

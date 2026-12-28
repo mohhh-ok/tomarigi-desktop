@@ -17,6 +17,12 @@
   "setupMovedFolderHint": {
     "message": "Pridaj sem priečinok, ak si umiestnenie agenta zmenil premennou prostredia (CLAUDE_CONFIG_DIR, COPILOT_HOME a pod.)."
   },
+  "setupAddMoved": {
+    "message": "Ak si zmenil miesto záznamov, pridaj ten priečinok."
+  },
+  "setupMovedWith": {
+    "message": "Miesto sa mení premennou prostredia (CLAUDE_CONFIG_DIR, COPILOT_HOME, a pod.)."
+  },
   "setupAddPress": {
     "message": "Stlač $BUTTON$",
     "placeholders": {
@@ -26,7 +32,7 @@
     }
   },
   "setupAddGoTo": {
-    "message": "V okne, ktoré sa otvorí, stlač Cmd+Shift+G a zadaj cestu k priečinku $FOLDER$ v novom umiestnení",
+    "message": "V okne, ktoré sa otvorí, stlač Cmd+Shift+G a zadaj cestu k priečinku $FOLDER$ v novom umiestnení, stlač Return a potom „Open“",
     "placeholders": {
       "folder": {
         "content": "$1"
@@ -2252,7 +2258,7 @@
     "message": "Hlas oznámi, keď príde hlásenie alebo odpoveď, či možno reláciu zatvoriť."
   },
   "foldersAbout": {
-    "message": "Tomarigi tu číta záznamy relácií, aby hlásenie pomenoval podľa relácie a našiel jej terminál. Ak ste zmenili miesto, kam ich Claude Code alebo Codex ukladá, pridajte ten priečinok sem. Pri Claude Code sa potom aj v časti „$SECTION$“ objaví riadok pre toto umiestnenie.",
+    "message": "Tomarigi tu číta záznamy relácií, aby hlásenie pomenoval podľa relácie a našiel jej terminál. Ak ste zmenili miesto, kam ich Claude Code alebo Codex ukladá, pridajte ten priečinok sem. Pri Claude Code sa potom aj v časti „$SECTION$“ objaví riadok pre toto umiestnenie. Stlačte tlačidlo v tomto riadku.",
     "placeholders": {
       "section": {
         "content": "$1"

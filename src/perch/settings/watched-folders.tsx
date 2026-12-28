@@ -65,6 +65,7 @@ export function useWatchedFolders(
     ),
     dialog: dialogOpen && (
       <RootAddDialog
+        noneYet={rootsApi.roots.length === 0}
         onClose={() => setDialogOpen(false)}
         onChoose={(kind) => {
           setDialogOpen(false);

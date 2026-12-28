@@ -17,6 +17,12 @@
   "setupMovedFolderHint": {
     "message": "Dodaj tu folder, jeśli zmieniono lokalizację agenta zmienną środowiskową (CLAUDE_CONFIG_DIR, COPILOT_HOME itp.)."
   },
+  "setupAddMoved": {
+    "message": "Jeśli zmieniono miejsce zapisów, dodaj ten folder."
+  },
+  "setupMovedWith": {
+    "message": "Miejsce zmienia się zmienną środowiskową (CLAUDE_CONFIG_DIR, COPILOT_HOME, itp.)."
+  },
   "setupAddPress": {
     "message": "Naciśnij $BUTTON$",
     "placeholders": {
@@ -26,7 +32,7 @@
     }
   },
   "setupAddGoTo": {
-    "message": "W oknie, które się otworzy, naciśnij Cmd+Shift+G i wpisz ścieżkę folderu $FOLDER$ w nowej lokalizacji",
+    "message": "W oknie, które się otworzy, naciśnij Cmd+Shift+G i wpisz ścieżkę folderu $FOLDER$ w nowej lokalizacji, naciśnij Return, a potem „Open”",
     "placeholders": {
       "folder": {
         "content": "$1"
@@ -2252,7 +2258,7 @@
     "message": "Głos informuje, gdy przyjdzie raport lub odpowiedź, czy sesję można zamknąć."
   },
   "foldersAbout": {
-    "message": "Tomarigi czyta tu zapisy sesji, aby nadać raportowi nazwę jego sesji i znaleźć jej terminal. Jeśli zmieniono miejsce, w którym zapisuje je Claude Code lub Codex, dodaj ten folder tutaj. W przypadku Claude Code w sekcji „$SECTION$” pojawi się też wiersz dla tej lokalizacji.",
+    "message": "Tomarigi czyta tu zapisy sesji, aby nadać raportowi nazwę jego sesji i znaleźć jej terminal. Jeśli zmieniono miejsce, w którym zapisuje je Claude Code lub Codex, dodaj ten folder tutaj. W przypadku Claude Code w sekcji „$SECTION$” pojawi się też wiersz dla tej lokalizacji. Naciśnij przycisk w tym wierszu.",
     "placeholders": {
       "section": {
         "content": "$1"

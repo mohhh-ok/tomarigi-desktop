@@ -17,6 +17,12 @@
   "setupMovedFolderHint": {
     "message": "如果你用环境变量（CLAUDE_CONFIG_DIR、COPILOT_HOME 等）改了代理的位置，请在这里添加。"
   },
+  "setupAddMoved": {
+    "message": "如果你更改了记录的位置，请添加该文件夹。"
+  },
+  "setupMovedWith": {
+    "message": "位置可以用环境变量（CLAUDE_CONFIG_DIR、COPILOT_HOME 等）更改。"
+  },
   "setupAddPress": {
     "message": "按 $BUTTON$",
     "placeholders": {
@@ -26,7 +32,7 @@
     }
   },
   "setupAddGoTo": {
-    "message": "在打开的窗口中按 Cmd+Shift+G，输入更改后的位置里 $FOLDER$ 文件夹的路径",
+    "message": "在打开的窗口中按 Cmd+Shift+G，输入更改后的位置里 $FOLDER$ 文件夹的路径，按 Return，再按“Open”",
     "placeholders": {
       "folder": {
         "content": "$1"
@@ -2252,7 +2258,7 @@
     "message": "收到报告，或收到会话能否关闭的答复时，用语音通知你。"
   },
   "foldersAbout": {
-    "message": "Tomarigi 读取这里的会话记录，用会话名称标注报告，并找到对应的终端。如果你更改了 Claude Code 或 Codex 保存记录的位置，请在这里添加。对于 Claude Code，添加后“$SECTION$”里也会出现该位置的一行。",
+    "message": "Tomarigi 读取这里的会话记录，用会话名称标注报告，并找到对应的终端。如果你更改了 Claude Code 或 Codex 保存记录的位置，请在这里添加。对于 Claude Code，添加后“$SECTION$”里也会出现该位置的一行。请按该行的按钮。",
     "placeholders": {
       "section": {
         "content": "$1"

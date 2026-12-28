@@ -17,6 +17,12 @@
   "setupMovedFolderHint": {
     "message": "Füge hier einen Ordner hinzu, wenn du den Ort eines Agenten mit einer Umgebungsvariable (CLAUDE_CONFIG_DIR, COPILOT_HOME usw.) geändert hast."
   },
+  "setupAddMoved": {
+    "message": "Wenn du den Ort der Protokolle geändert hast, füge den Ordner hinzu."
+  },
+  "setupMovedWith": {
+    "message": "Der Ort wird mit einer Umgebungsvariable (CLAUDE_CONFIG_DIR, COPILOT_HOME, usw.) geändert."
+  },
   "setupAddPress": {
     "message": "$BUTTON$ drücken",
     "placeholders": {
@@ -26,7 +32,7 @@
     }
   },
   "setupAddGoTo": {
-    "message": "Im geöffneten Fenster Cmd+Shift+G drücken und den Pfad des Ordners $FOLDER$ am neuen Ort eingeben",
+    "message": "Im geöffneten Fenster Cmd+Shift+G drücken und den Pfad des Ordners $FOLDER$ am neuen Ort eingeben, die Eingabetaste und dann „Open“ drücken",
     "placeholders": {
       "folder": {
         "content": "$1"
@@ -2252,7 +2258,7 @@
     "message": "Eine Stimme sagt dir, wenn ein Bericht kommt oder die Antwort, ob eine Sitzung geschlossen werden kann."
   },
   "foldersAbout": {
-    "message": "Tomarigi liest hier die Sitzungsprotokolle, um jeden Bericht nach seiner Sitzung zu benennen und ihr Terminal zu finden. Wenn du geändert hast, wo Claude Code oder Codex sie ablegt, füge diesen Ordner hier hinzu. Bei Claude Code erscheint dann auch unter „$SECTION$“ eine Zeile für diesen Ort.",
+    "message": "Tomarigi liest hier die Sitzungsprotokolle, um jeden Bericht nach seiner Sitzung zu benennen und ihr Terminal zu finden. Wenn du geändert hast, wo Claude Code oder Codex sie ablegt, füge diesen Ordner hier hinzu. Bei Claude Code erscheint dann auch unter „$SECTION$“ eine Zeile für diesen Ort. Drücke die Taste in dieser Zeile.",
     "placeholders": {
       "section": {
         "content": "$1"

@@ -17,6 +17,12 @@
   "setupMovedFolderHint": {
     "message": "أضف مجلدًا هنا إذا غيّرت موقع وكيل بمتغير بيئة (CLAUDE_CONFIG_DIR وCOPILOT_HOME وغيرهما)."
   },
+  "setupAddMoved": {
+    "message": "إذا غيّرت مكان السجلات، فأضف ذلك المجلد."
+  },
+  "setupMovedWith": {
+    "message": "يُغيَّر المكان بمتغير بيئة (CLAUDE_CONFIG_DIR وCOPILOT_HOME وغيرهما)."
+  },
   "setupAddPress": {
     "message": "اضغط $BUTTON$",
     "placeholders": {
@@ -26,7 +32,7 @@
     }
   },
   "setupAddGoTo": {
-    "message": "في النافذة التي تُفتح، اضغط Cmd+Shift+G وأدخل مسار المجلد $FOLDER$ داخل الموقع الجديد",
+    "message": "في النافذة التي تُفتح، اضغط Cmd+Shift+G وأدخل مسار المجلد $FOLDER$ داخل الموقع الجديد، ثم اضغط Return، ثم «Open»",
     "placeholders": {
       "folder": {
         "content": "$1"
@@ -2252,7 +2258,7 @@
     "message": "يخبرك صوت بوصول تقرير، أو بوصول الرد على إمكانية إغلاق جلسة."
   },
   "foldersAbout": {
-    "message": "يقرأ Tomarigi سجلات الجلسات هنا ليسمّي كل تقرير باسم جلسته ويجد طرفيتها. إذا غيّرت المكان الذي يحفظها فيه Claude Code أو Codex، فأضف ذلك المجلد هنا. وفي حالة Claude Code يظهر بعدها صف لذلك الموقع في «$SECTION$» أيضًا.",
+    "message": "يقرأ Tomarigi سجلات الجلسات هنا ليسمّي كل تقرير باسم جلسته ويجد طرفيتها. إذا غيّرت المكان الذي يحفظها فيه Claude Code أو Codex، فأضف ذلك المجلد هنا. وفي حالة Claude Code يظهر بعدها صف لذلك الموقع في «$SECTION$» أيضًا. اضغط الزر في ذلك الصف.",
     "placeholders": {
       "section": {
         "content": "$1"

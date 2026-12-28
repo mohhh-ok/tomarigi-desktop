@@ -17,6 +17,12 @@
   "setupMovedFolderHint": {
     "message": "Itt adj hozzá mappát, ha egy ügynök helyét környezeti változóval (CLAUDE_CONFIG_DIR, COPILOT_HOME stb.) megváltoztattad."
   },
+  "setupAddMoved": {
+    "message": "Ha megváltoztattad a naplók helyét, add hozzá azt a mappát."
+  },
+  "setupMovedWith": {
+    "message": "A hely környezeti változóval (CLAUDE_CONFIG_DIR, COPILOT_HOME, stb.) módosítható."
+  },
   "setupAddPress": {
     "message": "Nyomd meg: $BUTTON$",
     "placeholders": {
@@ -26,7 +32,7 @@
     }
   },
   "setupAddGoTo": {
-    "message": "A megnyíló ablakban nyomd meg a Cmd+Shift+G billentyűket, és írd be az új helyen lévő $FOLDER$ mappa útvonalát",
+    "message": "A megnyíló ablakban nyomd meg a Cmd+Shift+G billentyűket, és írd be az új helyen lévő $FOLDER$ mappa útvonalát, nyomd meg a Return billentyűt, majd az „Open” gombot",
     "placeholders": {
       "folder": {
         "content": "$1"
@@ -2252,7 +2258,7 @@
     "message": "Egy hang jelzi, ha jelentés érkezik, vagy válasz arra, hogy egy munkamenet bezárható-e."
   },
   "foldersAbout": {
-    "message": "A Tomarigi itt olvassa a munkamenetek naplóit, hogy a jelentéseket a munkamenetükről nevezze el, és megtalálja a terminált. Ha megváltoztatta, hová menti őket a Claude Code vagy a Codex, adja hozzá itt azt a mappát. A Claude Code esetén ekkor a „$SECTION$” részben is megjelenik egy sor ahhoz a helyhez.",
+    "message": "A Tomarigi itt olvassa a munkamenetek naplóit, hogy a jelentéseket a munkamenetükről nevezze el, és megtalálja a terminált. Ha megváltoztatta, hová menti őket a Claude Code vagy a Codex, adja hozzá itt azt a mappát. A Claude Code esetén ekkor a „$SECTION$” részben is megjelenik egy sor ahhoz a helyhez. Nyomja meg az abban a sorban lévő gombot.",
     "placeholders": {
       "section": {
         "content": "$1"

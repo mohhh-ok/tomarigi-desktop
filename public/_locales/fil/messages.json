@@ -17,6 +17,12 @@
   "setupMovedFolderHint": {
     "message": "Magdagdag ng folder dito kung inilipat mo ang lokasyon ng isang agent gamit ang environment variable (CLAUDE_CONFIG_DIR, COPILOT_HOME, atbp.)."
   },
+  "setupAddMoved": {
+    "message": "Kung inilipat mo ang lugar ng mga tala, idagdag ang folder na iyon."
+  },
+  "setupMovedWith": {
+    "message": "Nababago ang lugar gamit ang environment variable (CLAUDE_CONFIG_DIR, COPILOT_HOME, atbp.)."
+  },
   "setupAddPress": {
     "message": "Pindutin ang $BUTTON$",
     "placeholders": {
@@ -26,7 +32,7 @@
     }
   },
   "setupAddGoTo": {
-    "message": "Sa bubukas na window, pindutin ang Cmd+Shift+G at ilagay ang path ng folder na $FOLDER$ sa loob ng bagong lokasyon",
+    "message": "Sa bubukas na window, pindutin ang Cmd+Shift+G at ilagay ang path ng folder na $FOLDER$ sa loob ng bagong lokasyon, pindutin ang Return, at saka ang “Open”",
     "placeholders": {
       "folder": {
         "content": "$1"
@@ -2252,7 +2258,7 @@
     "message": "May boses na magsasabi kapag dumating ang ulat, o ang sagot kung puwedeng isara ang session."
   },
   "foldersAbout": {
-    "message": "Binabasa ng Tomarigi ang mga tala ng session dito para ipangalan ang bawat ulat sa session nito at mahanap ang terminal nito. Kung inilipat mo ang pinaglalagyan ng mga ito ng Claude Code o Codex, idagdag dito ang folder na iyon. Para sa Claude Code, magkakaroon din ng hanay para sa lokasyong iyon sa “$SECTION$”.",
+    "message": "Binabasa ng Tomarigi ang mga tala ng session dito para ipangalan ang bawat ulat sa session nito at mahanap ang terminal nito. Kung inilipat mo ang pinaglalagyan ng mga ito ng Claude Code o Codex, idagdag dito ang folder na iyon. Para sa Claude Code, magkakaroon din ng hanay para sa lokasyong iyon sa “$SECTION$”. Pindutin ang button sa hanay na iyon.",
     "placeholders": {
       "section": {
         "content": "$1"

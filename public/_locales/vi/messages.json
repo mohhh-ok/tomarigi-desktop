@@ -17,6 +17,12 @@
   "setupMovedFolderHint": {
     "message": "Thêm thư mục ở đây nếu bạn đã đổi vị trí của một tác tử bằng biến môi trường (CLAUDE_CONFIG_DIR, COPILOT_HOME, v.v.)."
   },
+  "setupAddMoved": {
+    "message": "Nếu bạn đã đổi nơi lưu bản ghi, hãy thêm thư mục đó."
+  },
+  "setupMovedWith": {
+    "message": "Nơi lưu được đổi bằng biến môi trường (CLAUDE_CONFIG_DIR, COPILOT_HOME, v.v.)."
+  },
   "setupAddPress": {
     "message": "Nhấn $BUTTON$",
     "placeholders": {
@@ -26,7 +32,7 @@
     }
   },
   "setupAddGoTo": {
-    "message": "Trong cửa sổ mở ra, nhấn Cmd+Shift+G rồi nhập đường dẫn của thư mục $FOLDER$ trong vị trí mới",
+    "message": "Trong cửa sổ mở ra, nhấn Cmd+Shift+G rồi nhập đường dẫn của thư mục $FOLDER$ trong vị trí mới, nhấn Return, rồi nhấn “Open”",
     "placeholders": {
       "folder": {
         "content": "$1"
@@ -2252,7 +2258,7 @@
     "message": "Giọng nói báo khi có báo cáo, hoặc khi có câu trả lời phiên có thể đóng hay không."
   },
   "foldersAbout": {
-    "message": "Tomarigi đọc bản ghi phiên ở đây để đặt tên báo cáo theo phiên và tìm terminal của phiên. Nếu bạn đã đổi nơi Claude Code hoặc Codex lưu chúng, hãy thêm thư mục đó ở đây. Với Claude Code, “$SECTION$” khi đó cũng có một hàng cho vị trí ấy.",
+    "message": "Tomarigi đọc bản ghi phiên ở đây để đặt tên báo cáo theo phiên và tìm terminal của phiên. Nếu bạn đã đổi nơi Claude Code hoặc Codex lưu chúng, hãy thêm thư mục đó ở đây. Với Claude Code, “$SECTION$” khi đó cũng có một hàng cho vị trí ấy. Hãy nhấn nút ở hàng đó.",
     "placeholders": {
       "section": {
         "content": "$1"

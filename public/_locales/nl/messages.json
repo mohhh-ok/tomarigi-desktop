@@ -17,6 +17,12 @@
   "setupMovedFolderHint": {
     "message": "Voeg hier een map toe als je de locatie van een agent hebt gewijzigd met een omgevingsvariabele (CLAUDE_CONFIG_DIR, COPILOT_HOME enz.)."
   },
+  "setupAddMoved": {
+    "message": "Heb je de locatie van de logboeken gewijzigd, voeg die map dan toe."
+  },
+  "setupMovedWith": {
+    "message": "De locatie wijzig je met een omgevingsvariabele (CLAUDE_CONFIG_DIR, COPILOT_HOME, enz.)."
+  },
   "setupAddPress": {
     "message": "Druk op $BUTTON$",
     "placeholders": {
@@ -26,7 +32,7 @@
     }
   },
   "setupAddGoTo": {
-    "message": "Druk in het venster dat opent op Cmd+Shift+G en voer het pad in van de map $FOLDER$ op de nieuwe locatie",
+    "message": "Druk in het venster dat opent op Cmd+Shift+G en voer het pad in van de map $FOLDER$ op de nieuwe locatie, druk op Return en daarna op ‘Open’",
     "placeholders": {
       "folder": {
         "content": "$1"
@@ -2252,7 +2258,7 @@
     "message": "Een stem meldt wanneer er een rapport komt, of het antwoord of een sessie dicht kan."
   },
   "foldersAbout": {
-    "message": "Tomarigi leest hier de sessielogboeken om elk rapport de naam van zijn sessie te geven en de terminal ervan te vinden. Heb je gewijzigd waar Claude Code of Codex ze bewaart, voeg die map dan hier toe. Voor Claude Code krijgt ‘$SECTION$’ dan ook een regel voor die locatie.",
+    "message": "Tomarigi leest hier de sessielogboeken om elk rapport de naam van zijn sessie te geven en de terminal ervan te vinden. Heb je gewijzigd waar Claude Code of Codex ze bewaart, voeg die map dan hier toe. Voor Claude Code krijgt ‘$SECTION$’ dan ook een regel voor die locatie. Druk op de knop in die regel.",
     "placeholders": {
       "section": {
         "content": "$1"

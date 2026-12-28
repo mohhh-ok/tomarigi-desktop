@@ -17,6 +17,12 @@
   "setupMovedFolderHint": {
     "message": "Adicione uma pasta aqui se você mudou o local de um agente com uma variável de ambiente (CLAUDE_CONFIG_DIR, COPILOT_HOME etc.)."
   },
+  "setupAddMoved": {
+    "message": "Se você mudou o local dos registros, adicione essa pasta."
+  },
+  "setupMovedWith": {
+    "message": "O local é alterado com uma variável de ambiente (CLAUDE_CONFIG_DIR, COPILOT_HOME, etc.)."
+  },
   "setupAddPress": {
     "message": "Pressione $BUTTON$",
     "placeholders": {
@@ -26,7 +32,7 @@
     }
   },
   "setupAddGoTo": {
-    "message": "Na janela que se abre, pressione Cmd+Shift+G e digite o caminho da pasta $FOLDER$ que fica dentro do novo local",
+    "message": "Na janela que se abre, pressione Cmd+Shift+G e digite o caminho da pasta $FOLDER$ que fica dentro do novo local, pressione Return e depois “Open”",
     "placeholders": {
       "folder": {
         "content": "$1"
@@ -2252,7 +2258,7 @@
     "message": "Uma voz avisa quando chega um relatório ou a resposta sobre se uma sessão pode ser fechada."
   },
   "foldersAbout": {
-    "message": "O Tomarigi lê aqui os registros das sessões para dar a cada relatório o nome da sessão e encontrar o terminal dela. Se você mudou o lugar onde o Claude Code ou o Codex os guarda, adicione essa pasta aqui. No caso do Claude Code, “$SECTION$” passa a ter também uma linha para esse local.",
+    "message": "O Tomarigi lê aqui os registros das sessões para dar a cada relatório o nome da sessão e encontrar o terminal dela. Se você mudou o lugar onde o Claude Code ou o Codex os guarda, adicione essa pasta aqui. No caso do Claude Code, “$SECTION$” passa a ter também uma linha para esse local. Pressione o botão dessa linha.",
     "placeholders": {
       "section": {
         "content": "$1"

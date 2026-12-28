@@ -17,6 +17,12 @@
   "setupMovedFolderHint": {
     "message": "如果你用環境變數（CLAUDE_CONFIG_DIR、COPILOT_HOME 等）改了代理的位置，請在這裡加入。"
   },
+  "setupAddMoved": {
+    "message": "如果你更改了記錄的位置，請加入該資料夾。"
+  },
+  "setupMovedWith": {
+    "message": "位置可以用環境變數（CLAUDE_CONFIG_DIR、COPILOT_HOME 等）更改。"
+  },
   "setupAddPress": {
     "message": "按 $BUTTON$",
     "placeholders": {
@@ -26,7 +32,7 @@
     }
   },
   "setupAddGoTo": {
-    "message": "在開啟的視窗中按 Cmd+Shift+G，輸入更改後的位置裡 $FOLDER$ 資料夾的路徑",
+    "message": "在開啟的視窗中按 Cmd+Shift+G，輸入更改後的位置裡 $FOLDER$ 資料夾的路徑，按 Return，再按「Open」",
     "placeholders": {
       "folder": {
         "content": "$1"
@@ -2252,7 +2258,7 @@
     "message": "收到報告，或收到工作階段能否關閉的答覆時，以語音通知你。"
   },
   "foldersAbout": {
-    "message": "Tomarigi 讀取這裡的工作階段記錄，以工作階段名稱標示報告，並找到對應的終端機。如果你更改了 Claude Code 或 Codex 儲存記錄的位置，請在這裡加入。對於 Claude Code，加入後「$SECTION$」裡也會出現該位置的一列。",
+    "message": "Tomarigi 讀取這裡的工作階段記錄，以工作階段名稱標示報告，並找到對應的終端機。如果你更改了 Claude Code 或 Codex 儲存記錄的位置，請在這裡加入。對於 Claude Code，加入後「$SECTION$」裡也會出現該位置的一列。請按該列的按鈕。",
     "placeholders": {
       "section": {
         "content": "$1"

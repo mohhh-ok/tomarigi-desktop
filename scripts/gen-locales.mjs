@@ -80,6 +80,8 @@ export const KEYS = [
   "loadingLabel",
   "setupIntro",
   "setupMovedFolderHint",
+  "setupAddMoved",
+  "setupMovedWith",
   "setupAddPress",
   "setupAddGoTo",
   "setupAddPick",

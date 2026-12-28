@@ -17,6 +17,12 @@
   "setupMovedFolderHint": {
     "message": "Lisa kaust siia, kui muutsid agendi asukohta keskkonnamuutujaga (CLAUDE_CONFIG_DIR, COPILOT_HOME jne)."
   },
+  "setupAddMoved": {
+    "message": "Kui muutsid logide asukohta, lisa see kaust."
+  },
+  "setupMovedWith": {
+    "message": "Asukohta muudetakse keskkonnamuutujaga (CLAUDE_CONFIG_DIR, COPILOT_HOME, jne)."
+  },
   "setupAddPress": {
     "message": "Vajuta $BUTTON$",
     "placeholders": {
@@ -26,7 +32,7 @@
     }
   },
   "setupAddGoTo": {
-    "message": "Vajuta avanevas aknas Cmd+Shift+G ja sisesta uues asukohas oleva kausta $FOLDER$ tee",
+    "message": "Vajuta avanevas aknas Cmd+Shift+G ja sisesta uues asukohas oleva kausta $FOLDER$ tee, vajuta Return ja seejärel „Open”",
     "placeholders": {
       "folder": {
         "content": "$1"
@@ -2252,7 +2258,7 @@
     "message": "Hääl annab teada, kui saabub aruanne või vastus, kas seansi saab sulgeda."
   },
   "foldersAbout": {
-    "message": "Tomarigi loeb siin seansside logisid, et anda aruandele selle seansi nimi ja leida selle terminal. Kui muutsid kohta, kuhu Claude Code või Codex need salvestab, lisa see kaust siia. Claude Code'i puhul ilmub siis ka jaotisse „$SECTION$” selle asukoha rida.",
+    "message": "Tomarigi loeb siin seansside logisid, et anda aruandele selle seansi nimi ja leida selle terminal. Kui muutsid kohta, kuhu Claude Code või Codex need salvestab, lisa see kaust siia. Claude Code'i puhul ilmub siis ka jaotisse „$SECTION$” selle asukoha rida. Vajuta selle rea nuppu.",
     "placeholders": {
       "section": {
         "content": "$1"

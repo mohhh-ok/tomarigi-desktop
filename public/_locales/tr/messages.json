@@ -17,6 +17,12 @@
   "setupMovedFolderHint": {
     "message": "Bir ajanın konumunu ortam değişkeniyle (CLAUDE_CONFIG_DIR, COPILOT_HOME vb.) değiştirdiyseniz klasörü buraya ekleyin."
   },
+  "setupAddMoved": {
+    "message": "Kayıtların yerini değiştirdiyseniz o klasörü ekleyin."
+  },
+  "setupMovedWith": {
+    "message": "Yer, bir ortam değişkeniyle (CLAUDE_CONFIG_DIR, COPILOT_HOME, vb.) değiştirilir."
+  },
   "setupAddPress": {
     "message": "$BUTTON$ düğmesine basın",
     "placeholders": {
@@ -26,7 +32,7 @@
     }
   },
   "setupAddGoTo": {
-    "message": "Açılan pencerede Cmd+Shift+G tuşlarına basın ve yeni konumdaki $FOLDER$ klasörünün yolunu girin",
+    "message": "Açılan pencerede Cmd+Shift+G tuşlarına basın ve yeni konumdaki $FOLDER$ klasörünün yolunu girin, Return tuşuna, ardından “Open” düğmesine basın",
     "placeholders": {
       "folder": {
         "content": "$1"
@@ -2252,7 +2258,7 @@
     "message": "Rapor ya da bir oturumun kapatılıp kapatılamayacağının yanıtı geldiğinde bir ses haber verir."
   },
   "foldersAbout": {
-    "message": "Tomarigi, her rapora oturumunun adını vermek ve terminalini bulmak için buradaki oturum kayıtlarını okur. Claude Code veya Codex'in kayıtları tuttuğu yeri değiştirdiyseniz o klasörü buraya ekleyin. Claude Code için “$SECTION$” bölümünde de o konumun satırı görünür.",
+    "message": "Tomarigi, her rapora oturumunun adını vermek ve terminalini bulmak için buradaki oturum kayıtlarını okur. Claude Code veya Codex'in kayıtları tuttuğu yeri değiştirdiyseniz o klasörü buraya ekleyin. Claude Code için “$SECTION$” bölümünde de o konumun satırı görünür. O satırdaki düğmeye basın.",
     "placeholders": {
       "section": {
         "content": "$1"

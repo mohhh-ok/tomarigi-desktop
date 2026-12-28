@@ -17,6 +17,12 @@
   "setupMovedFolderHint": {
     "message": "Agrega aquí una carpeta si cambiaste la ubicación de un agente con una variable de entorno (CLAUDE_CONFIG_DIR, COPILOT_HOME, etc.)."
   },
+  "setupAddMoved": {
+    "message": "Si cambiaste el lugar de los registros, agrega esa carpeta."
+  },
+  "setupMovedWith": {
+    "message": "El lugar se cambia con una variable de entorno (CLAUDE_CONFIG_DIR, COPILOT_HOME, etc.)."
+  },
   "setupAddPress": {
     "message": "Presiona $BUTTON$",
     "placeholders": {
@@ -26,7 +32,7 @@
     }
   },
   "setupAddGoTo": {
-    "message": "En la ventana que se abre, presiona Cmd+Shift+G y escribe la ruta de la carpeta $FOLDER$ que está dentro de la nueva ubicación",
+    "message": "En la ventana que se abre, presiona Cmd+Shift+G y escribe la ruta de la carpeta $FOLDER$ que está dentro de la nueva ubicación, presiona Return y luego «Open»",
     "placeholders": {
       "folder": {
         "content": "$1"
@@ -2252,7 +2258,7 @@
     "message": "Una voz te avisa cuando llega un informe o la respuesta sobre si se puede cerrar una sesión."
   },
   "foldersAbout": {
-    "message": "Tomarigi lee aquí los registros de las sesiones para poner a cada informe el nombre de su sesión y encontrar su terminal. Si cambiaste el lugar donde Claude Code o Codex los guarda, agrega aquí esa carpeta. En el caso de Claude Code, «$SECTION$» mostrará también una fila para esa ubicación.",
+    "message": "Tomarigi lee aquí los registros de las sesiones para poner a cada informe el nombre de su sesión y encontrar su terminal. Si cambiaste el lugar donde Claude Code o Codex los guarda, agrega aquí esa carpeta. En el caso de Claude Code, «$SECTION$» mostrará también una fila para esa ubicación. Presiona el botón de esa fila.",
     "placeholders": {
       "section": {
         "content": "$1"

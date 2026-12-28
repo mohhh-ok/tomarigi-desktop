@@ -17,6 +17,12 @@
   "setupMovedFolderHint": {
     "message": "Aggiungi qui una cartella se hai cambiato la posizione di un agente con una variabile d'ambiente (CLAUDE_CONFIG_DIR, COPILOT_HOME, ecc.)."
   },
+  "setupAddMoved": {
+    "message": "Se hai cambiato la posizione dei registri, aggiungi quella cartella."
+  },
+  "setupMovedWith": {
+    "message": "La posizione si cambia con una variabile d'ambiente (CLAUDE_CONFIG_DIR, COPILOT_HOME, ecc.)."
+  },
   "setupAddPress": {
     "message": "Premi $BUTTON$",
     "placeholders": {
@@ -26,7 +32,7 @@
     }
   },
   "setupAddGoTo": {
-    "message": "Nella finestra che si apre, premi Cmd+Shift+G e inserisci il percorso della cartella $FOLDER$ che si trova nella nuova posizione",
+    "message": "Nella finestra che si apre, premi Cmd+Shift+G e inserisci il percorso della cartella $FOLDER$ che si trova nella nuova posizione, premi Invio e poi «Open»",
     "placeholders": {
       "folder": {
         "content": "$1"
@@ -2252,7 +2258,7 @@
     "message": "Una voce ti avvisa quando arriva un report o la risposta su una sessione da chiudere."
   },
   "foldersAbout": {
-    "message": "Tomarigi legge qui i registri delle sessioni per dare a ogni report il nome della sessione e trovarne il terminale. Se hai cambiato il punto in cui Claude Code o Codex li salva, aggiungi qui quella cartella. Per Claude Code, in «$SECTION$» compare poi anche una riga per quella posizione.",
+    "message": "Tomarigi legge qui i registri delle sessioni per dare a ogni report il nome della sessione e trovarne il terminale. Se hai cambiato il punto in cui Claude Code o Codex li salva, aggiungi qui quella cartella. Per Claude Code, in «$SECTION$» compare poi anche una riga per quella posizione. Premi il pulsante in quella riga.",
     "placeholders": {
       "section": {
         "content": "$1"

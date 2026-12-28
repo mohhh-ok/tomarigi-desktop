@@ -21,10 +21,13 @@ function Around({ text, children }: { text: string; children: ReactNode }) {
   );
 }
 
+/** `noneYet`: no folder is listed, so everyone has to pick one; otherwise only those who moved an agent's place do */
 export function RootAddDialog({
+  noneYet,
   onClose,
   onChoose,
 }: {
+  noneYet: boolean;
   onClose: () => void;
   onChoose: (kind: RootKind) => void;
 }) {
@@ -52,7 +55,7 @@ export function RootAddDialog({
     >
       <div className="root-add-dialog">
         <div className="root-add-dialog-header">
-          <h2 id="root-add-dialog-title">{t("setupIntro")}</h2>
+          <h2 id="root-add-dialog-title">{t(noneYet ? "setupIntro" : "setupAddMoved")}</h2>
           <button
             className="small"
             onClick={onClose}
@@ -65,7 +68,7 @@ export function RootAddDialog({
         <div className="root-add-choices">
           {/* For people who moved an agent's folder with an environment variable (docs/design/watched-folders.md "Watched folders") */}
           <p className="root-add-hint root-add-moved">
-            <Phrase text={t("setupMovedFolderHint")} />
+            <Phrase text={t(noneYet ? "setupMovedFolderHint" : "setupMovedWith")} />
           </p>
           {WATCHED_AGENTS.map((agent, index) => (
             <ol key={agent.kind} className="root-add-choice root-add-hint">

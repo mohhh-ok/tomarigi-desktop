@@ -17,6 +17,12 @@
   "setupMovedFolderHint": {
     "message": "Add a folder here if you moved an agent's place with an environment variable (CLAUDE_CONFIG_DIR, COPILOT_HOME, etc.)."
   },
+  "setupAddMoved": {
+    "message": "If you moved where an agent keeps its records, add that folder."
+  },
+  "setupMovedWith": {
+    "message": "The place is changed with an environment variable (CLAUDE_CONFIG_DIR, COPILOT_HOME, etc.)."
+  },
   "setupAddPress": {
     "message": "Press $BUTTON$",
     "placeholders": {
@@ -26,7 +32,7 @@
     }
   },
   "setupAddGoTo": {
-    "message": "In the window that opens, press Cmd+Shift+G and enter the path of the $FOLDER$ folder inside the place you moved it to",
+    "message": "In the window that opens, press Cmd+Shift+G and enter the path of the $FOLDER$ folder inside the place you moved it to, press Return, and then press “Open”",
     "placeholders": {
       "folder": {
         "content": "$1"
@@ -2252,7 +2258,7 @@
     "message": "A voice tells you when a report comes, or an answer on whether a session can be closed."
   },
   "foldersAbout": {
-    "message": "Tomarigi reads the session records here to name each report after its session and to find its terminal. If you moved where Claude Code or Codex keeps them, add that folder here. For Claude Code, “$SECTION$” then has a row for that place too.",
+    "message": "Tomarigi reads the session records here to name each report after its session and to find its terminal. If you moved where Claude Code or Codex keeps them, add that folder here. For Claude Code, “$SECTION$” then has a row for that place too. Press the button in that row.",
     "placeholders": {
       "section": {
         "content": "$1"

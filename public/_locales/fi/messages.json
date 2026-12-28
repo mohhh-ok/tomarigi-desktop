@@ -17,6 +17,12 @@
   "setupMovedFolderHint": {
     "message": "Lisää kansio tähän, jos olet vaihtanut agentin sijainnin ympäristömuuttujalla (CLAUDE_CONFIG_DIR, COPILOT_HOME tms.)."
   },
+  "setupAddMoved": {
+    "message": "Jos olet vaihtanut lokien paikan, lisää se kansio."
+  },
+  "setupMovedWith": {
+    "message": "Paikka vaihdetaan ympäristömuuttujalla (CLAUDE_CONFIG_DIR, COPILOT_HOME, tms.)."
+  },
   "setupAddPress": {
     "message": "Paina $BUTTON$",
     "placeholders": {
@@ -26,7 +32,7 @@
     }
   },
   "setupAddGoTo": {
-    "message": "Paina avautuvassa ikkunassa Cmd+Shift+G ja anna uudessa sijainnissa olevan kansion $FOLDER$ polku",
+    "message": "Paina avautuvassa ikkunassa Cmd+Shift+G ja anna uudessa sijainnissa olevan kansion $FOLDER$ polku, paina Return ja sitten ”Open”",
     "placeholders": {
       "folder": {
         "content": "$1"
@@ -2252,7 +2258,7 @@
     "message": "Ääni kertoo, kun raportti tulee tai kun tulee vastaus, voiko istunnon sulkea."
   },
   "foldersAbout": {
-    "message": "Tomarigi lukee täällä istuntojen lokit nimetäkseen raportit istuntojen mukaan ja löytääkseen niiden päätteet. Jos olet vaihtanut paikan, johon Claude Code tai Codex tallentaa ne, lisää se kansio tähän. Claude Coden kohdalla myös kohtaan ”$SECTION$” tulee silloin rivi tälle sijainnille.",
+    "message": "Tomarigi lukee täällä istuntojen lokit nimetäkseen raportit istuntojen mukaan ja löytääkseen niiden päätteet. Jos olet vaihtanut paikan, johon Claude Code tai Codex tallentaa ne, lisää se kansio tähän. Claude Coden kohdalla myös kohtaan ”$SECTION$” tulee silloin rivi tälle sijainnille. Paina sen rivin painiketta.",
     "placeholders": {
       "section": {
         "content": "$1"

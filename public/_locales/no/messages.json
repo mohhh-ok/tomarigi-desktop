@@ -17,6 +17,12 @@
   "setupMovedFolderHint": {
     "message": "Legg til en mappe her hvis du har flyttet plasseringen til en agent med en miljøvariabel (CLAUDE_CONFIG_DIR, COPILOT_HOME osv.)."
   },
+  "setupAddMoved": {
+    "message": "Har du endret hvor loggene lagres, legger du til den mappen."
+  },
+  "setupMovedWith": {
+    "message": "Plasseringen endres med en miljøvariabel (CLAUDE_CONFIG_DIR, COPILOT_HOME, osv.)."
+  },
   "setupAddPress": {
     "message": "Trykk på $BUTTON$",
     "placeholders": {
@@ -26,7 +32,7 @@
     }
   },
   "setupAddGoTo": {
-    "message": "Trykk Cmd+Shift+G i vinduet som åpnes, og skriv inn banen til mappen $FOLDER$ på den nye plasseringen",
+    "message": "Trykk Cmd+Shift+G i vinduet som åpnes, og skriv inn banen til mappen $FOLDER$ på den nye plasseringen, trykk Retur og deretter «Open»",
     "placeholders": {
       "folder": {
         "content": "$1"
@@ -2252,7 +2258,7 @@
     "message": "En stemme sier fra når en rapport kommer, eller svaret på om en økt kan lukkes."
   },
   "foldersAbout": {
-    "message": "Tomarigi leser øktloggene her for å gi hver rapport navn etter økten og finne terminalen dens. Har du endret hvor Claude Code eller Codex lagrer dem, legger du til den mappen her. For Claude Code får «$SECTION$» da også en rad for den plasseringen.",
+    "message": "Tomarigi leser øktloggene her for å gi hver rapport navn etter økten og finne terminalen dens. Har du endret hvor Claude Code eller Codex lagrer dem, legger du til den mappen her. For Claude Code får «$SECTION$» da også en rad for den plasseringen. Trykk på knappen i den raden.",
     "placeholders": {
       "section": {
         "content": "$1"

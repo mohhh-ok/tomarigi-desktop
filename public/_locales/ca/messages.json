@@ -17,6 +17,12 @@
   "setupMovedFolderHint": {
     "message": "Afegeix aquí una carpeta si has canviat la ubicació d'un agent amb una variable d'entorn (CLAUDE_CONFIG_DIR, COPILOT_HOME, etc.)."
   },
+  "setupAddMoved": {
+    "message": "Si has canviat el lloc dels registres, afegeix aquella carpeta."
+  },
+  "setupMovedWith": {
+    "message": "El lloc es canvia amb una variable d'entorn (CLAUDE_CONFIG_DIR, COPILOT_HOME, etc.)."
+  },
   "setupAddPress": {
     "message": "Prem $BUTTON$",
     "placeholders": {
@@ -26,7 +32,7 @@
     }
   },
   "setupAddGoTo": {
-    "message": "A la finestra que s'obre, prem Cmd+Shift+G i escriu el camí de la carpeta $FOLDER$ que hi ha dins de la nova ubicació",
+    "message": "A la finestra que s'obre, prem Cmd+Shift+G i escriu el camí de la carpeta $FOLDER$ que hi ha dins de la nova ubicació, prem Retorn i després «Open»",
     "placeholders": {
       "folder": {
         "content": "$1"
@@ -2252,7 +2258,7 @@
     "message": "Una veu avisa quan arriba un informe o la resposta sobre si es pot tancar una sessió."
   },
   "foldersAbout": {
-    "message": "Tomarigi llegeix aquí els registres de les sessions per posar a cada informe el nom de la seva sessió i trobar-ne el terminal. Si has canviat el lloc on Claude Code o Codex els desa, afegeix aquí aquella carpeta. En el cas de Claude Code, a «$SECTION$» apareix també una fila per a aquella ubicació.",
+    "message": "Tomarigi llegeix aquí els registres de les sessions per posar a cada informe el nom de la seva sessió i trobar-ne el terminal. Si has canviat el lloc on Claude Code o Codex els desa, afegeix aquí aquella carpeta. En el cas de Claude Code, a «$SECTION$» apareix també una fila per a aquella ubicació. Prem el botó d'aquella fila.",
     "placeholders": {
       "section": {
         "content": "$1"

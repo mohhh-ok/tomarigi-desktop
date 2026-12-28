@@ -686,6 +686,7 @@ export default function App({
       </div>
       {rootDialogOpen && (
         <RootAddDialog
+          noneYet={roots.length === 0}
           onClose={() => setRootDialogOpen(false)}
           onChoose={(kind) => {
             setRootDialogOpen(false);

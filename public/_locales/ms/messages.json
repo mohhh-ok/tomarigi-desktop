@@ -17,6 +17,12 @@
   "setupMovedFolderHint": {
     "message": "Tambah folder di sini jika anda mengubah lokasi ejen dengan pemboleh ubah persekitaran (CLAUDE_CONFIG_DIR, COPILOT_HOME, dll.)."
   },
+  "setupAddMoved": {
+    "message": "Jika anda mengubah tempat rekod, tambah folder itu."
+  },
+  "setupMovedWith": {
+    "message": "Tempatnya diubah dengan pemboleh ubah persekitaran (CLAUDE_CONFIG_DIR, COPILOT_HOME, dll.)."
+  },
   "setupAddPress": {
     "message": "Tekan $BUTTON$",
     "placeholders": {
@@ -26,7 +32,7 @@
     }
   },
   "setupAddGoTo": {
-    "message": "Dalam tetingkap yang terbuka, tekan Cmd+Shift+G dan masukkan laluan folder $FOLDER$ di dalam lokasi baharu",
+    "message": "Dalam tetingkap yang terbuka, tekan Cmd+Shift+G dan masukkan laluan folder $FOLDER$ di dalam lokasi baharu, tekan Return, kemudian tekan “Open”",
     "placeholders": {
       "folder": {
         "content": "$1"
@@ -2252,7 +2258,7 @@
     "message": "Suara memberitahu apabila laporan tiba, atau jawapan sama ada sesi boleh ditutup."
   },
   "foldersAbout": {
-    "message": "Tomarigi membaca rekod sesi di sini untuk menamakan setiap laporan mengikut sesinya dan mencari terminalnya. Jika anda mengubah tempat Claude Code atau Codex menyimpannya, tambah folder itu di sini. Bagi Claude Code, “$SECTION$” kemudian turut memaparkan baris untuk lokasi itu.",
+    "message": "Tomarigi membaca rekod sesi di sini untuk menamakan setiap laporan mengikut sesinya dan mencari terminalnya. Jika anda mengubah tempat Claude Code atau Codex menyimpannya, tambah folder itu di sini. Bagi Claude Code, “$SECTION$” kemudian turut memaparkan baris untuk lokasi itu. Tekan butang pada baris itu.",
     "placeholders": {
       "section": {
         "content": "$1"

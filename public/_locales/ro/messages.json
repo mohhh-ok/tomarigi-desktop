@@ -17,6 +17,12 @@
   "setupMovedFolderHint": {
     "message": "Adaugă aici un folder dacă ai mutat locația unui agent cu o variabilă de mediu (CLAUDE_CONFIG_DIR, COPILOT_HOME etc.)."
   },
+  "setupAddMoved": {
+    "message": "Dacă ai schimbat locul jurnalelor, adaugă acel folder."
+  },
+  "setupMovedWith": {
+    "message": "Locul se schimbă cu o variabilă de mediu (CLAUDE_CONFIG_DIR, COPILOT_HOME, etc.)."
+  },
   "setupAddPress": {
     "message": "Apasă $BUTTON$",
     "placeholders": {
@@ -26,7 +32,7 @@
     }
   },
   "setupAddGoTo": {
-    "message": "În fereastra care se deschide, apasă Cmd+Shift+G și introdu calea folderului $FOLDER$ din noua locație",
+    "message": "În fereastra care se deschide, apasă Cmd+Shift+G și introdu calea folderului $FOLDER$ din noua locație, apasă Return, apoi „Open”",
     "placeholders": {
       "folder": {
         "content": "$1"
@@ -2252,7 +2258,7 @@
     "message": "O voce anunță când sosește un raport sau răspunsul dacă o sesiune poate fi închisă."
   },
   "foldersAbout": {
-    "message": "Tomarigi citește aici jurnalele sesiunilor pentru a denumi fiecare raport după sesiunea lui și a-i găsi terminalul. Dacă ați schimbat locul în care le păstrează Claude Code sau Codex, adăugați aici acel folder. Pentru Claude Code, în „$SECTION$” apare apoi și un rând pentru acea locație.",
+    "message": "Tomarigi citește aici jurnalele sesiunilor pentru a denumi fiecare raport după sesiunea lui și a-i găsi terminalul. Dacă ați schimbat locul în care le păstrează Claude Code sau Codex, adăugați aici acel folder. Pentru Claude Code, în „$SECTION$” apare apoi și un rând pentru acea locație. Apăsați butonul din acel rând.",
     "placeholders": {
       "section": {
         "content": "$1"

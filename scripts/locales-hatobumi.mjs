@@ -104,7 +104,7 @@ export default {
     ca: "Avisa amb veu del que arriba",
   },
   // Of the agents Hatobumi reads
-  setupMovedFolderHint: Object.fromEntries(Object.entries(setup.setupMovedFolderHint).map(([locale, text]) => [locale, text.replace("COPILOT_HOME", "CODEX_HOME")])),
+  ...Object.fromEntries(["setupMovedFolderHint", "setupMovedWith"].map((key) => [key, Object.fromEntries(Object.entries(setup[key]).map(([locale, text]) => [locale, text.replace("COPILOT_HOME", "CODEX_HOME")]))])),
   reportsAutoOpenNote: {
     en: "While it opens, what you are typing keeps going to the app you are in.",
     ja: "窓が開いても、入力先は切り替わりません。打っている文は、そのまま今のアプリに入ります。",

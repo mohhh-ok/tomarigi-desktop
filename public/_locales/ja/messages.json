@@ -17,6 +17,12 @@
   "setupMovedFolderHint": {
     "message": "環境変数（CLAUDE_CONFIG_DIR・COPILOT_HOME など）で場所を変えているときに、変えた場所を足します。"
   },
+  "setupAddMoved": {
+    "message": "記録の場所を変えているときは、そのフォルダを足してください。"
+  },
+  "setupMovedWith": {
+    "message": "場所は、環境変数（CLAUDE_CONFIG_DIR・COPILOT_HOME など）で変えられます。"
+  },
   "setupAddPress": {
     "message": "$BUTTON$ を押す",
     "placeholders": {
@@ -26,7 +32,7 @@
     }
   },
   "setupAddGoTo": {
-    "message": "開いた画面で Cmd+Shift+G を押し、変えた場所の中の $FOLDER$ フォルダのパスを入れる",
+    "message": "開いた画面で Cmd+Shift+G を押し、変えた場所の中の $FOLDER$ フォルダのパスを入れて Return を押し、「開く」を押す",
     "placeholders": {
       "folder": {
         "content": "$1"
@@ -2252,7 +2258,7 @@
     "message": "報告や、セッションを閉じてよいかの答えが届いたことを、声で知らせます。"
   },
   "foldersAbout": {
-    "message": "Tomarigi はここにあるセッションの記録を読んで、報告にセッションの名前を付け、そのターミナルを見つけます。Claude Code か Codex の記録の場所を変えているときは、ここに足してください。Claude Code は、足すと「$SECTION$」にもその場所の行が出ます。",
+    "message": "Tomarigi はここにあるセッションの記録を読んで、報告にセッションの名前を付け、そのターミナルを見つけます。Claude Code か Codex の記録の場所を変えているときは、ここに足してください。Claude Code の場所を足すと、「$SECTION$」にもその場所の行が増えます。その行のボタンを押してください。",
     "placeholders": {
       "section": {
         "content": "$1"

@@ -17,6 +17,12 @@
   "setupMovedFolderHint": {
     "message": "Pievienojiet mapi šeit, ja aģenta atrašanās vietu mainījāt ar vides mainīgo (CLAUDE_CONFIG_DIR, COPILOT_HOME u. c.)."
   },
+  "setupAddMoved": {
+    "message": "Ja mainījāt ierakstu vietu, pievienojiet šo mapi."
+  },
+  "setupMovedWith": {
+    "message": "Vietu maina ar vides mainīgo (CLAUDE_CONFIG_DIR, COPILOT_HOME, u. c.)."
+  },
   "setupAddPress": {
     "message": "Nospiediet $BUTTON$",
     "placeholders": {
@@ -26,7 +32,7 @@
     }
   },
   "setupAddGoTo": {
-    "message": "Atvērtajā logā nospiediet Cmd+Shift+G un ievadiet jaunajā vietā esošās mapes $FOLDER$ ceļu",
+    "message": "Atvērtajā logā nospiediet Cmd+Shift+G un ievadiet jaunajā vietā esošās mapes $FOLDER$ ceļu, nospiediet Return un pēc tam “Open”",
     "placeholders": {
       "folder": {
         "content": "$1"
@@ -2252,7 +2258,7 @@
     "message": "Balss paziņo, kad pienāk ziņojums vai atbilde, vai sesiju var aizvērt."
   },
   "foldersAbout": {
-    "message": "Tomarigi šeit lasa sesiju ierakstus, lai ziņojumu nosauktu pēc tā sesijas un atrastu tās termināli. Ja mainījāt vietu, kur tos glabā Claude Code vai Codex, pievienojiet šo mapi šeit. Claude Code gadījumā tad arī sadaļā “$SECTION$” parādās rinda šai vietai.",
+    "message": "Tomarigi šeit lasa sesiju ierakstus, lai ziņojumu nosauktu pēc tā sesijas un atrastu tās termināli. Ja mainījāt vietu, kur tos glabā Claude Code vai Codex, pievienojiet šo mapi šeit. Claude Code gadījumā tad arī sadaļā “$SECTION$” parādās rinda šai vietai. Nospiediet pogu šajā rindā.",
     "placeholders": {
       "section": {
         "content": "$1"

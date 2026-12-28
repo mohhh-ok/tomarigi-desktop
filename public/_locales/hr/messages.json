@@ -17,6 +17,12 @@
   "setupMovedFolderHint": {
     "message": "Dodajte mapu ovdje ako ste lokaciju agenta promijenili varijablom okruženja (CLAUDE_CONFIG_DIR, COPILOT_HOME itd.)."
   },
+  "setupAddMoved": {
+    "message": "Ako ste promijenili mjesto zapisa, dodajte tu mapu."
+  },
+  "setupMovedWith": {
+    "message": "Mjesto se mijenja varijablom okruženja (CLAUDE_CONFIG_DIR, COPILOT_HOME, itd.)."
+  },
   "setupAddPress": {
     "message": "Pritisnite $BUTTON$",
     "placeholders": {
@@ -26,7 +32,7 @@
     }
   },
   "setupAddGoTo": {
-    "message": "U prozoru koji se otvori pritisnite Cmd+Shift+G i upišite putanju mape $FOLDER$ na novoj lokaciji",
+    "message": "U prozoru koji se otvori pritisnite Cmd+Shift+G i upišite putanju mape $FOLDER$ na novoj lokaciji, pritisnite Return, a zatim „Open”",
     "placeholders": {
       "folder": {
         "content": "$1"
@@ -2252,7 +2258,7 @@
     "message": "Glas javlja kad stigne izvješće ili odgovor može li se sesija zatvoriti."
   },
   "foldersAbout": {
-    "message": "Tomarigi ovdje čita zapise sesija kako bi izvješće nazvao po njegovoj sesiji i pronašao njezin terminal. Ako ste promijenili mjesto na koje ih Claude Code ili Codex sprema, dodajte tu mapu ovdje. Za Claude Code se tada i u odjeljku „$SECTION$” pojavi redak za tu lokaciju.",
+    "message": "Tomarigi ovdje čita zapise sesija kako bi izvješće nazvao po njegovoj sesiji i pronašao njezin terminal. Ako ste promijenili mjesto na koje ih Claude Code ili Codex sprema, dodajte tu mapu ovdje. Za Claude Code se tada i u odjeljku „$SECTION$” pojavi redak za tu lokaciju. Pritisnite gumb u tom retku.",
     "placeholders": {
       "section": {
         "content": "$1"

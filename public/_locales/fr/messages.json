@@ -17,6 +17,12 @@
   "setupMovedFolderHint": {
     "message": "Ajoutez un dossier ici si vous avez déplacé l'emplacement d'un agent avec une variable d'environnement (CLAUDE_CONFIG_DIR, COPILOT_HOME, etc.)."
   },
+  "setupAddMoved": {
+    "message": "Si vous avez déplacé les journaux, ajoutez leur dossier."
+  },
+  "setupMovedWith": {
+    "message": "L'emplacement se change avec une variable d'environnement (CLAUDE_CONFIG_DIR, COPILOT_HOME, etc.)."
+  },
   "setupAddPress": {
     "message": "Appuyez sur $BUTTON$",
     "placeholders": {
@@ -26,7 +32,7 @@
     }
   },
   "setupAddGoTo": {
-    "message": "Dans la fenêtre qui s'ouvre, appuyez sur Cmd+Shift+G et saisissez le chemin du dossier $FOLDER$ situé dans le nouvel emplacement",
+    "message": "Dans la fenêtre qui s'ouvre, appuyez sur Cmd+Shift+G et saisissez le chemin du dossier $FOLDER$ situé dans le nouvel emplacement, appuyez sur Retour, puis sur « Open »",
     "placeholders": {
       "folder": {
         "content": "$1"
@@ -2252,7 +2258,7 @@
     "message": "Une voix vous prévient quand arrive un rapport, ou la réponse indiquant si une session peut être fermée."
   },
   "foldersAbout": {
-    "message": "Tomarigi lit ici les journaux des sessions pour donner à chaque rapport le nom de sa session et retrouver son terminal. Si vous avez changé l'endroit où Claude Code ou Codex les enregistre, ajoutez ce dossier ici. Pour Claude Code, « $SECTION$ » affiche alors aussi une ligne pour cet emplacement.",
+    "message": "Tomarigi lit ici les journaux des sessions pour donner à chaque rapport le nom de sa session et retrouver son terminal. Si vous avez changé l'endroit où Claude Code ou Codex les enregistre, ajoutez ce dossier ici. Pour Claude Code, « $SECTION$ » affiche alors aussi une ligne pour cet emplacement. Appuyez sur le bouton de cette ligne.",
     "placeholders": {
       "section": {
         "content": "$1"
