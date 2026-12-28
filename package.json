@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "tauri dev --config src-tauri/tauri.dev.conf.json",
     "build:verify": "sh scripts/build-verify.sh",
+    "build:verify:hatobumi": "sh scripts/build-verify.sh --app hatobumi",
     "dev:web": "vite",
     "dev:hatobumi": "DEV_IDENTIFIER=net.mohtech.hatobumi.dev tauri dev --config src-tauri/tauri.hatobumi.conf.json --config src-tauri/tauri.hatobumi.dev.conf.json",
     "dev:web:hatobumi": "bun run gen:locales && VITE_APP=hatobumi vite",

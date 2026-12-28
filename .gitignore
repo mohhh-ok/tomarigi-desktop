@@ -13,6 +13,8 @@ dist-ssr
 dist-hatobumi
 # Hatobumi's words, made from the same table as Tomarigi's (scripts/gen-locales.mjs)
 public-hatobumi
+# Hatobumi's report skill, made from skills/ (scripts/build-skill.ts)
+skills-hatobumi
 *.local
 .env
 

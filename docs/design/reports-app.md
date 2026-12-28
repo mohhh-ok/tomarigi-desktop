@@ -233,7 +233,7 @@ Each is a commit that works by itself, with the typecheck and the tests of what 
 
 ## Detailed design of the reports app
 
-Step 2 of "Order of the work". Claude's own decisions; may be changed. Built so far: 1 to 8 of "Order of step 2". The dev run doesn't register the skill until 9 makes its text. "Tomarigi" below is today's app, "Hatobumi" the reports app.
+Step 2 of "Order of the work". Claude's own decisions; may be changed. Built: all of "Order of step 2"; the release workflow hasn't run with both apps yet. "Tomarigi" below is today's app, "Hatobumi" the reports app.
 
 ### Found before designing it
 
@@ -359,7 +359,7 @@ A window of its own as today, 760 × 720 at first (less on a smaller screen), so
 - The switches: opening by itself (on from the start in Hatobumi, so `report-auto-open.ts` takes its default from `this-app.ts`), and starting at login
 - Going to a pane: lines at the end of the same section say that VS Code and Cursor need the extension, with a link, and that macOS asks once for each terminal app (A2)
 - Read aloud: the switch, the volume and the voice (the system's or a local server's). No AI key anywhere
-- Watched folders: Claude Code's and Codex's only, also when adding one. A line above says what they are for: Hatobumi reads the sessions there to name each report after its session and to find its terminal, and to add a folder when Claude Code's or Codex's records were moved. A folder added for Claude Code also gets a row in "Reports" (its skill goes beside `projects`, in `skills`); Codex's skill has one place, so no row comes
+- Watched folders: Claude Code's and Codex's only, also when adding one. A line above says what they are for: Hatobumi reads the sessions there to name each report after its session and to find its terminal, and to add a folder when Claude Code's or Codex's records were moved. A folder added for Claude Code also gets a row in "Reports" (its skill goes beside `projects`, in `skills`), whose button must be pressed: an agent with a moved place doesn't read the skill in `~/.claude`; Codex's skill has one place, so no row comes
 - One word for a session in every text: セッション in Japanese, "session" in English, and the word each language already uses in the report window. The first launch's step 2 changes to it
 - The request to try is laid out so that its last line isn't a scrap (`text-wrap: balance` with the phrase breaks the app has), checked in every language at the window's smallest and first sizes
 
@@ -419,7 +419,7 @@ The mark, `tomarigi-app.json`:
 
 ### The editor extension
 
-One extension serves both apps, as it is. It writes each window's terminals into `~/.tomarigi/vscode/` and answers the address opened; neither names the app that asks. So Hatobumi reads that folder too, the only thing it reads of Tomarigi's, and the extension makes it when Tomarigi was never there. A second extension would make people with both apps install two for one job. Its name and description say that it is for Tomarigi and Hatobumi from the next version; its ID stays. Hatobumi's settings say that it is named Tomarigi and works with Hatobumi too, so its name surprises nobody.
+One extension serves both apps, as it is. It writes each window's terminals into `~/.tomarigi/vscode/` and answers the address opened; neither names the app that asks. So Hatobumi reads that folder too, the only thing it reads of Tomarigi's, and the extension makes it when Tomarigi was never there. A second extension would make people with both apps install two for one job. Its description names both apps from the next version; its name, Tomarigi, and its ID stay. Hatobumi's settings say that it is named Tomarigi and works with Hatobumi too, so its name surprises nobody.
 
 ### Languages (A14)
 

@@ -1,0 +1,11 @@
+{
+  "build": {
+    "beforeBuildCommand": "bun scripts/build-report-send.ts --identifier net.mohtech.hatobumi && bun scripts/build-skill.ts && bun run build:hatobumi"
+  },
+  "bundle": {
+    "externalBin": ["binaries/hatobumi-report-send"],
+    "resources": {
+      "../skills-hatobumi/tomarigi-report/": "skills/tomarigi-report/"
+    }
+  }
+}

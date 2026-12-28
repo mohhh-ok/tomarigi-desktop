@@ -2,7 +2,7 @@
   "name": "tomarigi",
   "publisher": "mohtech",
   "displayName": "Tomarigi",
-  "description": "Lets Tomarigi jump to the integrated terminal where an AI coding agent runs",
+  "description": "Lets Tomarigi and Hatobumi jump to the integrated terminal where an AI coding agent runs",
   "version": "0.35.5",
   "license": "MIT",
   "repository": {

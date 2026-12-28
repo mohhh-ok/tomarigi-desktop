@@ -1,19 +1,36 @@
 # Release
 
-Pushing a `v*` tag runs `.github/workflows/release.yml`. A first job (`prep`) creates a draft GitHub Release. Then, at the same time, one job builds a universal (Apple Silicon + Intel) .app and .dmg, signs them with the Developer ID certificate, and notarizes them, and two others build the Windows installer (NSIS `.exe`, unsigned) and the Linux packages (`.deb`, `.AppImage`); all three attach theirs to the draft ("How the jobs are laid out" below). Each job also attaches the updater bundles with their signatures, and a copy of its download under a name without the version (`Tomarigi-macOS.dmg`, `Tomarigi-Windows-setup.exe`, `Tomarigi-Linux.deb`, `Tomarigi-Linux.AppImage`, `Tomarigi-VSCode.vsix`), which the download page links to (docs/design/download-page.md "Download page"). When all three are done, a last job (`updater-json`) writes `latest.json` for every platform onto the draft ("The updater key" below). Publish the draft by hand after checking it; the app's updater only sees a release once it is published (docs/design/updates.md "Updates").
+Pushing a `v*` tag runs `.github/workflows/release.yml`. A first job (`prep`) creates a draft GitHub Release. Then, at the same time, one job builds a universal (Apple Silicon + Intel) .app and .dmg, signs them with the Developer ID certificate, and notarizes them, and two others build the Windows installer (NSIS `.exe`, unsigned) and the Linux packages (`.deb`, `.AppImage`); all three attach theirs to the draft ("How the jobs are laid out" below). Each of the three runs twice, for Tomarigi and for Hatobumi ("The two apps" below). Each job also attaches the updater bundles with their signatures, and a copy of its download under a name without the version (`Tomarigi-macOS.dmg`, `Tomarigi-Windows-setup.exe`, `Tomarigi-Linux.deb`, `Tomarigi-Linux.AppImage`, `Tomarigi-VSCode.vsix`), which the download page links to (docs/design/download-page.md "Download page"); Hatobumi has the first four under its own name. When all are done, a last job (`updater-json`) writes `latest.json` and `latest-hatobumi.json` for every platform onto the draft ("The updater key" below). Publish the draft by hand after checking it; the app's updater only sees a release once it is published (docs/design/updates.md "Updates").
+
+## The two apps
+
+One tag releases both apps, with one version, on one GitHub Release (docs/design/reports-app.md "Updates and the release (A12)"). `prep` outputs a row for each app, and the macOS, Windows and Linux jobs are a `matrix` over the rows, so the six builds run side by side and one that fails doesn't stop the others.
+
+| | Tomarigi | Hatobumi |
+| --- | --- | --- |
+| `--config` files, on top of `tauri.conf.json` | `tauri.bundle.conf.json` | `tauri.hatobumi.conf.json`, `tauri.hatobumi.bundle.conf.json` |
+| Bundles' names | `tomarigi-desktop_<version>_…` | `Hatobumi_<version>_…` |
+| Fixed names | `Tomarigi-macOS.dmg` and so on, with `Tomarigi-VSCode.vsix` | `Hatobumi-macOS.dmg`, `Hatobumi-Windows-setup.exe`, `Hatobumi-Linux.deb`, `Hatobumi-Linux.AppImage` |
+| The updater reads | `latest.json` | `latest-hatobumi.json` |
+
+- `tests/release-apps.test.ts` checks the rows against the configurations. A new place that names a bundle takes the name from the row
+- `updater-json` makes both files before it uploads either, and stops when a platform of either app is missing
+- The version is in `tauri.conf.json` only: Hatobumi's configuration is laid over it
+- The weekly run builds Tomarigi alone, to save the caches ("The Rust cache" below)
+- The extension is one for both ("The VS Code extension" below)
 
 ## Cutting a release
 
 1. Set the same version in `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, and `vscode-extension/package.json` (the workflow stops if any of them differ from the tag), and in the report crates `src-tauri/report-core/Cargo.toml` and `src-tauri/report-send/Cargo.toml` (not checked by the workflow; kept in step so they never read as another version, Claude's own decision). Run `cargo metadata --manifest-path src-tauri/Cargo.toml --format-version 1 > /dev/null` so `src-tauri/Cargo.lock` picks up the new version, and commit it too
 2. Commit, then `git tag v<version>` and `git push origin v<version>`
-3. When the workflow finishes (about as long as the slowest of the three builds plus `updater-json`, since they run at the same time: v0.22.0 took 12.5 minutes, with Windows the slowest at 12 minutes, macOS 8.5 and Linux 9; v0.23.0 took 17.5 minutes, with macOS the slowest at 17 minutes, Windows 12.5 and Linux 8.5; v0.25.2, the first with the Rust cache restored, took 14 minutes, with macOS the slowest at 13.5 minutes, Windows 7 and Linux 4.5. The macOS job can take twice as long from one release to the next, as its runner's speed varies ("How long the macOS job takes" below); v0.21.0 took 30 minutes when Windows and Linux still waited for macOS), check that the tag has only one draft and that its `latest.json` lists macOS, Windows, and Linux, verify the .dmg and the fixed-name copies as below, write release notes on the draft, and publish
+3. When the workflow finishes (about as long as the slowest of the three builds plus `updater-json`, since they run at the same time: v0.22.0 took 12.5 minutes, with Windows the slowest at 12 minutes, macOS 8.5 and Linux 9; v0.23.0 took 17.5 minutes, with macOS the slowest at 17 minutes, Windows 12.5 and Linux 8.5; v0.25.2, the first with the Rust cache restored, took 14 minutes, with macOS the slowest at 13.5 minutes, Windows 7 and Linux 4.5. The macOS job can take twice as long from one release to the next, as its runner's speed varies ("How long the macOS job takes" below); v0.21.0 took 30 minutes when Windows and Linux still waited for macOS), check that the tag has only one draft and that its `latest.json` and `latest-hatobumi.json` each list macOS, Windows, and Linux, verify both apps' .dmg and the fixed-name copies as below, write release notes on the draft, and publish
 4. After publishing, check that the fixed-name links download (below)
 
 Every job that uses Bun installs the version written in `.bun-version` (`bun-version-file` of `setup-bun`), the same as CI, so a new Bun can't change a release build or the tests before it has been tried (docs/design/requests.md "One switch").
 
 ## Building without a release
 
-To check that the macOS, Windows, Linux, and VS Code extension builds pass before cutting a tag, start the same workflow by hand. It runs the same jobs and build steps, but skips the version checks, signing, notarization, and everything that makes or uploads to a GitHub Release. The bundles are kept as workflow artifacts on the run instead (the .dmg is unsigned, so Gatekeeper blocks it; it is only for checking the build).
+To check that the macOS, Windows, Linux, and VS Code extension builds pass before cutting a tag, start the same workflow by hand. It runs the same jobs and build steps, but skips the version checks, signing, notarization, and everything that makes or uploads to a GitHub Release. The bundles are kept as workflow artifacts on the run instead, named after the app first since the two apps' would otherwise have one name (the .dmg is unsigned, so Gatekeeper blocks it; it is only for checking the build).
 
 ```sh
 gh workflow run release.yml -R mohhh-ok/tomarigi-desktop --ref <branch>
@@ -26,7 +43,7 @@ Job permissions can't depend on the event, so a manual run's token also has `con
 
 ## Verifying the .dmg
 
-The workflow notarizes the .app (tauri-action) and then the .dmg itself (a separate step, since tauri-action only notarizes the .app). Check both on the downloaded file:
+The workflow notarizes the .app (tauri-action) and then the .dmg itself (a separate step, since tauri-action only notarizes the .app). Check both on the downloaded file, for each app; Hatobumi's is `Hatobumi_<version>_universal.dmg`, with `Hatobumi.app` and `Contents/MacOS/hatobumi` in it:
 
 ```sh
 gh release download v<version> -R mohhh-ok/tomarigi-desktop -D /tmp/tomarigi-desktop/release-v<version> -p '*.dmg'
@@ -42,17 +59,18 @@ hdiutil detach "$M"
 
 ## Verifying the fixed-name copies
 
-The download page (https://moh-tech.net/tomarigi/desktop/) links to `releases/latest/download/<name>` with the names below, so every release must carry all five. On the draft:
+The download page (https://moh-tech.net/tomarigi/desktop/) links to `releases/latest/download/<name>` with Tomarigi's five names below. Hatobumi has four of its own for a page that links to it. Every release must carry all nine. On the draft:
 
 ```sh
-gh release view v<version> -R mohhh-ok/tomarigi-desktop --json assets --jq '.assets[].name' | grep '^Tomarigi-'
+gh release view v<version> -R mohhh-ok/tomarigi-desktop --json assets --jq '.assets[].name' | grep -E '^(Tomarigi|Hatobumi)-'
+# Hatobumi-Linux.AppImage, Hatobumi-Linux.deb, Hatobumi-Windows-setup.exe, Hatobumi-macOS.dmg
 # Tomarigi-Linux.AppImage, Tomarigi-Linux.deb, Tomarigi-VSCode.vsix, Tomarigi-Windows-setup.exe, Tomarigi-macOS.dmg
 ```
 
 After publishing, each link redirects (302) to the file of the new release and the file answers 200. `-I` reads only the headers, so the files aren't downloaded:
 
 ```sh
-for n in Tomarigi-macOS.dmg Tomarigi-Windows-setup.exe Tomarigi-Linux.deb Tomarigi-Linux.AppImage Tomarigi-VSCode.vsix; do
+for n in Tomarigi-macOS.dmg Tomarigi-Windows-setup.exe Tomarigi-Linux.deb Tomarigi-Linux.AppImage Tomarigi-VSCode.vsix Hatobumi-macOS.dmg Hatobumi-Windows-setup.exe Hatobumi-Linux.deb Hatobumi-Linux.AppImage; do
   echo "== $n"; curl -sIL "https://github.com/mohhh-ok/tomarigi-desktop/releases/latest/download/$n" | grep -iE '^(HTTP|location)'
 done
 ```
@@ -67,9 +85,9 @@ macOS, Windows, and Linux run at the same time from the start (issue #11). Windo
 
 | Job | Waits for | Does |
 | --- | --- | --- |
-| `prep` (ubuntu-latest) | nothing | Tag run: checks that the tag matches `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, and `vscode-extension/package.json` (moved here from the macOS and `vsix` jobs, so no build starts on a wrong tag), then creates the draft and outputs its id as `release_id`. Manual or weekly run: does nothing, so the jobs after it still run |
-| `release` (macOS), `release-windows`, `release-linux`, `vsix` | `prep` | Build and upload as now, to the draft `prep` made |
-| `updater-json` | `release`, `release-windows`, `release-linux` | Unchanged: writes `latest.json` once, tag run only |
+| `prep` (ubuntu-latest) | nothing | Tag run: checks that the tag matches `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, and `vscode-extension/package.json` (moved here from the macOS and `vsix` jobs, so no build starts on a wrong tag), then creates the draft and outputs its id as `release_id`. Every run: outputs the apps to build. Manual or weekly run: nothing else, so the jobs after it still run |
+| `release` (macOS), `release-windows`, `release-linux`, `vsix` | `prep` | Build and upload, to the draft `prep` made; the first three once for each app |
+| `updater-json` | `release`, `release-windows`, `release-linux` | Writes `latest.json` and `latest-hatobumi.json` once, tag run only |
 
 `prep` runs on a manual or weekly run too, with its steps skipped, because a job whose `needs` job was skipped is skipped as well.
 
@@ -87,10 +105,11 @@ The fixed-name copies and the .dmg after notarization are still uploaded with `g
 
 ### Three jobs uploading at once
 
-tauri-action lists the assets of the release, deletes one with the same name if there is one, and uploads (`src/upload-release-assets.ts`). No two jobs upload the same name (macOS: `.dmg`, `.app.tar.gz` and their `.sig`, `Tomarigi-macOS.dmg`; Windows: `-setup.exe` and its `.sig`, `Tomarigi-Windows-setup.exe`; Linux: `.deb`, `.AppImage` and their `.sig`, `Tomarigi-Linux.*`; `vsix`: the two `.vsix`), so a job never deletes another's file. Windows, Linux, and `vsix` already upload to the same draft at the same time; macOS joins them. `latest.json` is still written only by `updater-json`, after the three.
+tauri-action lists the assets of the release, deletes one with the same name if there is one, and uploads (`src/upload-release-assets.ts`). No two jobs upload the same name (macOS: `.dmg`, `.app.tar.gz` and their `.sig`, `Tomarigi-macOS.dmg`; Windows: `-setup.exe` and its `.sig`, `Tomarigi-Windows-setup.exe`; Linux: `.deb`, `.AppImage` and their `.sig`, `Tomarigi-Linux.*`; `vsix`: the two `.vsix`; Hatobumi's all start with `Hatobumi`), so a job never deletes another's file. Windows, Linux, and `vsix` already upload to the same draft at the same time; macOS joins them. The two update files are written only by `updater-json`, after them.
 
 ### The Rust cache
 
+- The two apps share a job's cache, and only Tomarigi's jobs save it: the key has the job's id and not the app, and only the app crate differs, which compiles every time anyway.
 - A tag run doesn't save the cache (`save-if: ${{ github.event_name != 'push' }}` on `swatinem/rust-cache`). A cache is only visible to runs on the ref that made it and on the default branch, and each tag is a new ref, so no tag run ever restored one (`No cache found.` on every tag run looked at) while each saved about 2 GB in all (about 730 MB on macOS, 650 MB on Windows, 590 MB on Linux) and spent 12 to 37 seconds on it, pushing the repository past the 10 GB limit and evicting the caches CI uses on main.
 - A manual run still saves. Measured with two manual runs on the same branch, one after the other (runs 47350634377 and 47354434568): the second restored each job's cache (`full match: true`) and compiled only the workspace crates and the vendored `mdurl`.
 
@@ -130,9 +149,9 @@ Measured from the step times of the macOS job (`release`) and the lines of its t
 
 ### What can still go wrong
 
-- The draft is only created and used on a tag run, so `prep` and the `releaseId` path are first exercised on the next release. If `prep` fails there, nothing has been uploaded; fix and re-run. Check that the draft is the only one for the tag and that `latest.json` has all three platforms (step 3 of "Cutting a release").
+- The draft is only created and used on a tag run, so `prep` and the `releaseId` path are first exercised on the next release. If `prep` fails there, nothing has been uploaded; fix and re-run. Check that the draft is the only one for the tag and that both update files have all three platforms (step 3 of "Cutting a release").
 - A manual run makes no release and keeps the bundles as artifacts, as before ("Building without a release").
-- Four jobs (macOS, Windows, Linux, `vsix`) now start together instead of one and then three.
+- Seven jobs (macOS, Windows and Linux for each app, and `vsix`) start together. The two apps' builds have not run there yet; start the workflow by hand before the first release with both.
 
 ## Repository secrets
 
@@ -152,7 +171,7 @@ The Developer ID Application certificate can only be created by the Account Hold
 
 ### The updater key
 
-The updater (docs/design/updates.md "Updates") only installs bundles signed with the key whose public half is `plugins.updater.pubkey` in `src-tauri/tauri.conf.json`. The tag run signs the macOS `.app.tar.gz`, the Windows `.exe`, and the Linux `.AppImage` / `.deb` with the two secrets above and attaches each bundle with its `.sig`. tauri-action's own `latest.json` is turned off in every job (`uploadUpdaterJson: false`), since each job would read it from the release, add its platforms, and upload it again, and the three jobs running at the same time would drop each other's entries. The `updater-json` job runs after all three and writes it once with `scripts/updater-json.ts`, from the bundles and `.sig` files on the draft, in the same shape tauri-action writes (keys `{os}-{arch}` and `{os}-{arch}-{bundle}`, the asset's API URL, the `.sig` contents; `tests/updater-json.test.ts` compares it with v0.15.3's). It fails if macOS, Windows, or Linux is missing. The manual run builds without updater bundles (`createUpdaterArtifacts: false` in its `--config`), since it gets no secrets.
+The updater (docs/design/updates.md "Updates") only installs bundles signed with the key whose public half is `plugins.updater.pubkey` in `src-tauri/tauri.conf.json`. The tag run signs the macOS `.app.tar.gz`, the Windows `.exe`, and the Linux `.AppImage` / `.deb` with the two secrets above and attaches each bundle with its `.sig`. tauri-action's own `latest.json` is turned off in every job (`uploadUpdaterJson: false`), since each job would read it from the release, add its platforms, and upload it again, and the three jobs running at the same time would drop each other's entries. The `updater-json` job runs after all of them and writes one for each app with `scripts/updater-json.ts --app <app>`, from the bundles and `.sig` files on the draft, in the same shape tauri-action writes (keys `{os}-{arch}` and `{os}-{arch}-{bundle}`, the asset's API URL, the `.sig` contents; `tests/updater-json.test.ts` compares it with v0.15.3's). It fails if macOS, Windows, or Linux is missing. Both apps' bundles are signed with the one key, which can't tell them apart, so the script takes each app's by their names. The manual run builds without updater bundles (`createUpdaterArtifacts: false` in its `--config`), since it gets no secrets.
 
 The key and its password are also kept in Google Secret Manager, as `tomarigi-desktop-updater-private-key` and `tomarigi-desktop-updater-private-key-password` (GitHub secrets can't be read back). The GCP project is the maintainer's personal one; its id is not written in this public repo but kept as `UPDATER_KEY_GCP_PROJECT` in the local `.env` (the user's decision). To restore them into the repository secrets:
 

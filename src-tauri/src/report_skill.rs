@@ -403,11 +403,9 @@ fn is_appimage() -> bool {
 /// This build's way of registering, and the skill folder it registers
 fn own(app: &AppHandle) -> Option<(Own, PathBuf)> {
     if this_app::get().build == "dev" {
-        // The checkout's skill is Tomarigi's
-        if this_app::is_hatobumi() {
-            return None;
-        }
-        let checkout = Path::new(env!("CARGO_MANIFEST_DIR")).parent()?.join("skills").join(SKILL_NAME);
+        // Hatobumi's is made by scripts/build-skill.ts before its dev run
+        let skills = if this_app::is_hatobumi() { "skills-hatobumi" } else { "skills" };
+        let checkout = Path::new(env!("CARGO_MANIFEST_DIR")).parent()?.join(skills).join(SKILL_NAME);
         return Some((Own::Link(checkout.clone()), checkout));
     }
     let skill = app.path().resource_dir().ok()?.join("skills").join(SKILL_NAME);
@@ -454,7 +452,7 @@ pub(crate) fn at_launch(app: &AppHandle) {
             }
             SkillState::Ours => {}
             SkillState::OtherBuild { checkout: false } => {
-                append_log(&format!("[reports] left {shown}: registered by an installed Tomarigi"))
+                append_log(&format!("[reports] left {shown}: registered by an installed {}", this_app::get().app.name))
             }
             SkillState::OtherApp(name) => append_log(&format!("[reports] left {shown}: registered by {name}")),
             SkillState::Foreign => append_log(&format!("[reports] left {shown}: not this app's skill")),

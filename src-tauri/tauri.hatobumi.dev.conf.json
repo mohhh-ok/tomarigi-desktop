@@ -2,6 +2,6 @@
   "productName": "Hatobumi (dev)",
   "identifier": "net.mohtech.hatobumi.dev",
   "build": {
-    "beforeDevCommand": "bun scripts/build-report-send.ts --dev --app hatobumi && bun run dev:web:hatobumi"
+    "beforeDevCommand": "bun scripts/build-report-send.ts --dev --app hatobumi && bun scripts/build-skill.ts && bun run dev:web:hatobumi"
   }
 }

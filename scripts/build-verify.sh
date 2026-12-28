@@ -9,7 +9,12 @@ if [ -z "$APPLE_SIGNING_IDENTITY" ]; then
 else
   export APPLE_SIGNING_IDENTITY
 fi
-# The report command and the skill are bundled as in a release (tauri.bundle.conf.json), with the program built for
+# The report command and the skill are bundled as in a release (tauri[.hatobumi].bundle.conf.json), with the program built for
 # the verify build's own reports folder (docs/design/reports.md "In every build")
+if [ "$1" = "--app" ] && [ "$2" = "hatobumi" ]; then
+  shift 2
+  exec tauri build --debug --config src-tauri/tauri.hatobumi.conf.json --config src-tauri/tauri.hatobumi.verify.conf.json --config src-tauri/tauri.hatobumi.bundle.conf.json \
+    --config '{"build":{"beforeBuildCommand":"bun scripts/build-report-send.ts --identifier net.mohtech.hatobumi.verify && bun scripts/build-skill.ts && bun run build:hatobumi"}}' "$@"
+fi
 exec tauri build --debug --config src-tauri/tauri.verify.conf.json --config src-tauri/tauri.bundle.conf.json \
   --config '{"build":{"beforeBuildCommand":"bun scripts/build-report-send.ts --identifier net.mohtech.tomarigi-desktop.verify && bun run build"}}' "$@"
