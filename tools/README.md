@@ -753,13 +753,14 @@ change, and look at the three PNGs:
 PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/drag-icons.mjs
 ```
 
-## hatobumi-tray-icon.mjs
+## hatobumi-icons.mjs
 
-Makes `src-tauri/icons/hatobumi/tray.png`, Hatobumi's menu bar icon on macOS (docs/design/reports-app.md "The icon and
-the menu"). The dot of a waiting report isn't in it: the app draws it. Run once when the icon changes, and look at the PNG:
+Makes every file of `src-tauri/icons/hatobumi/` from the shapes in it: the app's icon for the three platforms and the menu
+bar's on macOS (docs/design/reports-app.md "The icon and the menu"). The dot of a waiting report isn't in them: the app draws
+it. macOS only. Run when a shape or a colour changes, and look at the sheet, which has all sizes on a light and a dark ground:
 
 ```sh
-PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/hatobumi-tray-icon.mjs
+SHEET=/tmp/tomarigi-desktop/hatobumi-icons.png PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/hatobumi-icons.mjs
 ```
 
 ## report-hint-measure.mjs

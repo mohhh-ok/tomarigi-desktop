@@ -348,7 +348,7 @@ Rust does it, in `arrivals.rs`; the page only makes it better.
 - The icon's tooltip has the count
 - Where no icon shows, nothing depends on it: opening the app reaches the reports, the settings and Quit (A7), and windows open by themselves unless turned off. On Linux the app asks the desktop whether anything shows such icons (`org.kde.StatusNotifierWatcher`, `IsStatusNotifierHostRegistered`); when not, the note under the switch says that with it off nothing tells of a report. macOS doesn't tell an app that its icon is hidden for lack of room, so there the note says what to do: open Hatobumi again
 - The app has no Dock icon, as Tomarigi with the floating window
-- The app icon (Finder, the notes macOS shows, the taskbar) is the menu bar's envelope on a gold tile, with no bird. `src-tauri/icons/hatobumi/` is made from `src-tauri/app-icon-hatobumi.svg` with `bunx tauri icon src-tauri/app-icon-hatobumi.svg -o <temp dir>`, copying only the files `tauri.hatobumi.conf.json` names
+- The app icon (Finder, the notes macOS shows, the taskbar) and the menu bar's are one picture: a pigeon folded from a letter, its wing raised, in white paper on green; the menu bar has its outline with the wing cut out (the user's decision, 2026-12-29: 「これにしようかぁ。色はみどりがいいかな」). It isn't Tomarigi's bird, which is round and blue. `tools/hatobumi-icons.mjs` has the shapes and the colours and makes every file of `src-tauri/icons/hatobumi/`; up to 32 points it has three faces in place of eight, which run together there
 
 ### Settings
 
