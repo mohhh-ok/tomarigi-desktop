@@ -56,7 +56,7 @@ describe("data-phrased", () => {
   test("a suggestion's Japanese text and its 「now」 label, once its session changed", () => {
     const html = render([], [suggestion("いちばん長く待っているので先に返事を")], [view("app-x", "done")]);
     const parts = phrasedParts(html);
-    expect(parts).toContainEqual({ cls: "", text: `: いちばん長く${PHRASE_BREAK}待っているので${PHRASE_BREAK}先に${PHRASE_BREAK}返事を` });
+    expect(parts).toContainEqual({ cls: "", text: `: いちばん${PHRASE_BREAK}長く${PHRASE_BREAK}待っているので${PHRASE_BREAK}先に${PHRASE_BREAK}返事を` });
     const now = parts.find((p) => p.cls === "concierge-status-now");
     expect(now?.text).toBe(` →${NO_BREAK_SPACE}いま完了`);
   });

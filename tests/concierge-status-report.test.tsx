@@ -230,7 +230,7 @@ describe("phrase breaks", () => {
       />,
     );
     // keep-all only on the parts that hold phrases (styles/phrase.css [data-phrased])
-    expect(html).toContain(`<span class="concierge-status-text" data-phrased="">: いちばん長く${ZWSP}待っているので${ZWSP}先に${ZWSP}返事を</span>`);
+    expect(html).toContain(`<span class="concierge-status-text" data-phrased="">: いちばん${ZWSP}長く${ZWSP}待っているので${ZWSP}先に${ZWSP}返事を</span>`);
     expect(html).toContain(`<span data-phrased="">: 先に${ZWSP}返事を${ZWSP}してください</span>`);
     expect(html).toContain(`<span data-phrased="">設計書の${ZWSP}更新</span>`);
   });

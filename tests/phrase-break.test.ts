@@ -8,12 +8,12 @@ const phrases = (text: string, uiLang = "") => phraseBreaks(text, uiLang).split(
 describe("phraseBreaks", () => {
   test.each([
     // [what, text, UI language, phrases]
-    ["Japanese, the UI check's case", "いちばん長く待っているので先に返事を", "ja", ["いちばん長く", "待っているので", "先に", "返事を"]],
+    ["Japanese, the UI check's case", "いちばん長く待っているので先に返事を", "ja", ["いちばん", "長く", "待っているので", "先に", "返事を"]],
     ["Japanese under an English UI", "ビルドが通ったので次に進みます", "en-US", ["ビルドが", "通ったので", "次に", "進みます"]],
     // A space inside a phrase doesn't break it (U+00A0); one a phrase starts with still may
     ["Japanese with a path and English words", "app-x の設計書を docs/design.md に書いて push しました", "ja", ["app-x\u00a0の", "設計書を", " docs/design.md\u00a0に", "書いて", " push\u00a0しました"]],
     ["Japanese with a number and a word apart", "間を空けて 3 回までやり直し、README を更新しました", "ja", ["間を", "空けて", " 3\u00a0回まで", "やり直し、", "README\u00a0を", "更新しました"]],
-    ["a cut line: no break before 「…」", "いちばん長く待っているので…", "ja", ["いちばん長く", "待っているので…"]],
+    ["a cut line: no break before 「…」", "いちばん長く待っているので…", "ja", ["いちばん", "長く", "待っているので…"]],
     // A space between English words stays a space, so a long English run wraps between its words, not inside one
     [
       "a long English run with Japanese",
