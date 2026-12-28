@@ -233,7 +233,7 @@ Each is a commit that works by itself, with the typecheck and the tests of what 
 
 ## Detailed design of the reports app
 
-Step 2 of "Order of the work". Claude's own decisions; may be changed. Built so far: 1 to 5 of "Order of step 2", without the settings screen's words, which come with it in 8, and the dev run doesn't register the skill until 9 makes its text. "Tomarigi" below is today's app, "Hatobumi" the reports app.
+Step 2 of "Order of the work". Claude's own decisions; may be changed. Built so far: 1 to 6 of "Order of step 2", without the settings screen's words, which come with it in 8, and the dev run doesn't register the skill until 9 makes its text. "Tomarigi" below is today's app, "Hatobumi" the reports app.
 
 ### Found before designing it
 
@@ -323,7 +323,7 @@ Rust does it, in `arrivals.rs`; the page only makes it better.
 - With "open the window when a report comes" on, the page is given `AUTO_OPEN_WAIT_FOR_SESSIONS_MS` (5 s) to ask for the window with the session's name, by the rules it has today (`autoOpenChoices`). If the report is then still waiting, not withdrawn and never opened, Rust opens the window itself, with the folder's name in the title until the page names it. A page that asks later finds the window open, which does nothing, as today
 - An answer opens the window by the same switch and the same way. "No answer" is found by the page from the session's state, so without the page it isn't noticed; the request then stays shown as being checked
 - The window opens as Tomarigi's does by itself: it takes neither the front nor the keys. If it is already open, only its list changes
-- The mark stays while a waiting report has never been opened, or an answer hasn't been on screen in the window. It is counted from the list each time, not kept
+- The mark stays while a waiting report has never been shown in the window (one only added to the list of an open window hasn't), or an answer hasn't been on screen in the window. It is counted from the list each time, not kept
 - The page reads aloud when that is on, as in Tomarigi
 
 ### The report window in Hatobumi
@@ -444,9 +444,9 @@ Each is a commit that works by itself, and Tomarigi's tests and shots stay as th
 3. The mark with `receiver` and `program`, and the row's new state in Tomarigi
 4. `scan_transcript_peers` line by line ("Reading large transcripts")
 5. The second build: configuration, capability, `perch_app.rs` moved out, the page that isn't shown with its loop, and the words
-6. Noticing, the icon and the menu, and opening the app again
-7. The report window with nothing waiting, and the answers in it
-8. The settings, the first launch, starting at login, and the icons
+6. Noticing a report, the icon and the menu, and opening the app again
+7. The report window with nothing waiting (until then opening the app does nothing when no report waits), and the answers: noticing one and its rows, together, since a mark needs a row that clears it
+8. The settings with their item in the menu, the first launch, starting at login, and the icons (until then Windows and Linux show Tomarigi's in the taskbar)
 9. The skill's text, the bundles, the updates and the release
 
 3 goes out with a Tomarigi release before Hatobumi's first if there is one, so fewer people see "another version of Tomarigi".

@@ -5103,6 +5103,7 @@ name = "tomarigi-desktop"
 version = "0.35.5"
 dependencies = [
  "block2",
+ "chrono",
  "drag",
  "gtk",
  "image",

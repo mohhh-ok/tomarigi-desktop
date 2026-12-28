@@ -734,6 +734,15 @@ change, and look at the three PNGs:
 PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/drag-icons.mjs
 ```
 
+## hatobumi-tray-icon.mjs
+
+Makes `src-tauri/icons/hatobumi/tray.png`, Hatobumi's menu bar icon on macOS (docs/design/reports-app.md "The icon and
+the menu"). The dot of a waiting report isn't in it: the app draws it. Run once when the icon changes, and look at the PNG:
+
+```sh
+PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/hatobumi-tray-icon.mjs
+```
+
 ## report-hint-measure.mjs
 
 Measures the how-to line shown while a report has no comment, in every locale (WebKit by default), at 420 and 600 px

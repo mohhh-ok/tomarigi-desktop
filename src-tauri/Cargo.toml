@@ -49,6 +49,8 @@ reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"
 tokio = { version = "1", features = ["time", "sync"] }
 # Reads OpenCode's session database read-only (opencode.rs). Bundled so it doesn't depend on the system's libsqlite3
 rusqlite = { version = "0.44", features = ["bundled"] }
+# The local time of a report in Hatobumi's menu (hatobumi/menu.rs)
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
 # What the report command and the app agree on: the media kinds, the folders, a process's start time (reports.rs)
 report_core = { package = "tomarigi-report-core", path = "report-core" }
 # Processes: a process's start time on every OS, and on Windows (no `ps` / `lsof`) liveness, parents, command lines,

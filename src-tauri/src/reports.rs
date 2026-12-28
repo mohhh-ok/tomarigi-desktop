@@ -83,6 +83,9 @@ struct Known {
     waiter: Option<Waiter>,
     /// The report came with the flag that its session can be closed
     flagged: Option<Flagged>,
+    /// A window has shown it. `entry.opened` is also set for one only put on the list of a window already open, and not
+    /// for one read from that list
+    read: bool,
 }
 
 impl Known {
@@ -422,6 +425,7 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) -> Vec<Gon
             let secrets = report_secrets::take_in(&path);
             let secrets_saved = secrets.as_ref().is_some_and(|s| s.any_saved());
             let flagged = Flagged::of(&meta, &path);
+            let opened = path.join(OPENED_FILE).exists();
             state.reports.insert(
                 id.clone(),
                 Known {
@@ -435,7 +439,7 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) -> Vec<Gon
                         sent_at: meta["sentAt"].as_u64().unwrap_or(now),
                         withdrawn: false,
                         chick_file: None,
-                        opened: path.join(OPENED_FILE).exists(),
+                        opened,
                         name: None,
                         writing: draft_writing(&path),
                         reach: None,
@@ -448,6 +452,7 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) -> Vec<Gon
                     secrets,
                     waiter,
                     flagged,
+                    read: opened,
                 },
             );
         }
@@ -523,6 +528,69 @@ fn find_chick(roots: &[PathBuf], entry: &ReportEntry) -> Option<String> {
         }
     }
     best.map(|(_, n)| n)
+}
+
+// ---- For the app's own menu and noticing (hatobumi/) ----
+
+/// A report an agent waits on
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct Waiting {
+    pub id: String,
+    pub title: String,
+    /// The session's, or its folder's until the page has named it (`reportOwner` in src/lib/reports.ts)
+    pub name: String,
+    pub sent_at: u64,
+    pub opened: bool,
+    pub read: bool,
+}
+
+/// Newest first
+pub(crate) fn waiting() -> Vec<Waiting> {
+    let guard = STATE.lock().unwrap();
+    let Some(state) = guard.as_ref() else { return Vec::new() };
+    let mut list: Vec<Waiting> = state.reports.values().filter(|k| !k.entry.withdrawn).map(waiting_of).collect();
+    list.sort_by_key(|r| std::cmp::Reverse(r.sent_at));
+    list
+}
+
+fn waiting_of(known: &Known) -> Waiting {
+    let r = &known.entry;
+    let folder = || r.cwd.trim_end_matches(['/', '\\']).rsplit(['/', '\\']).next().unwrap_or("").to_string();
+    Waiting {
+        id: r.id.clone(),
+        title: r.title.clone(),
+        name: r.name.clone().unwrap_or_else(folder),
+        sent_at: r.sent_at,
+        opened: r.opened,
+        read: known.read,
+    }
+}
+
+/// Opens a waiting report's window as the page does (`reports_open`, `reportWindowTitle`)
+pub(crate) fn open_waiting(app: &AppHandle, id: &str, auto: bool) {
+    if let Some(r) = waiting().into_iter().find(|r| r.id == id) {
+        reports_open(app.clone(), r.id, format!("{} — {}", r.name, r.title), Some(auto));
+    }
+}
+
+/// Brings the report window forward as it is, if there is one
+pub(crate) fn focus_window(app: &AppHandle) {
+    let handle = app.clone();
+    app.run_on_main_thread(move || {
+        let label = STATE.lock().unwrap().as_ref().and_then(|s| s.windows.label().map(str::to_string));
+        if let Some(w) = label.and_then(|l| handle.get_webview_window(&l)) {
+            bring_forward(&w);
+        }
+    })
+    .ok();
+}
+
+fn bring_forward(w: &tauri::WebviewWindow) {
+    if (report_host::get().in_background)() {
+        window_front::remember_front_app();
+    }
+    w.unminimize().ok();
+    window_front::focus(w);
 }
 
 // ---- Commands for the page ----
@@ -897,8 +965,9 @@ pub(crate) fn reports_get(id: String) -> Option<ReportContent> {
         return None;
     }
     let (entry, secrets) = {
-        let guard = STATE.lock().unwrap();
-        let known = guard.as_ref()?.reports.get(&id)?;
+        let mut guard = STATE.lock().unwrap();
+        let known = guard.as_mut()?.reports.get_mut(&id)?;
+        known.read = true;
         (known.entry.clone(), known.secrets.clone())
     };
     let folder = reports_dir().join(&id);
@@ -1766,11 +1835,7 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
         // Not built yet (two opens in one moment): the first one's window shows its own report
         let Some(w) = app.get_webview_window(&label) else { return };
         w.emit_to(w.label(), "report-show", id).ok();
-        if (report_host::get().in_background)() {
-            window_front::remember_front_app();
-        }
-        w.unminimize().ok();
-        window_front::focus(&w);
+        bring_forward(&w);
         return;
     }
     let area = pointer_work_area(app);
@@ -2651,7 +2716,7 @@ mod tests {
             flagged: false,
             session_closed: false,
         };
-        Known { entry, secrets: None, waiter: Some(Waiter { pid, started_at: String::new() }), flagged: None }
+        Known { entry, secrets: None, waiter: Some(Waiter { pid, started_at: String::new() }), flagged: None, read: false }
     }
 
     /// This test's own process is the waiting command, so the agent still waits

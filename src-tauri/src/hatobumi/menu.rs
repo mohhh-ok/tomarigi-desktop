@@ -1,0 +1,254 @@
+// Hatobumi's menu bar icon and its menu (docs/design/reports-app.md "The icon and the menu")
+use chrono::{DateTime, Datelike, Local, TimeZone, Timelike};
+use std::sync::Mutex;
+use tauri::image::Image;
+use tauri::menu::{IsMenuItem, Menu, MenuItem, PredefinedMenuItem};
+use tauri::tray::TrayIconBuilder;
+use tauri::{AppHandle, Manager, Wry};
+
+use crate::reports::Waiting;
+use crate::updater::{check_now, install_now, update_status, UpdateStatus};
+use crate::{append_log, reports, tray};
+
+const TRAY: &str = "main";
+/// Before a report's id, in its item's id
+const REPORT: &str = "report:";
+const MOST: usize = 10;
+const TITLE_MOST: usize = 40;
+
+/// What the menu and the icon show of the waiting reports
+#[derive(Debug, Default, PartialEq, Clone)]
+struct Shown {
+    heading: String,
+    /// The reports' ids and lines, newest first
+    lines: Vec<(String, String)>,
+    more: Option<String>,
+    /// One of them hasn't been shown in the window yet
+    marked: bool,
+}
+
+/// Its first `top` items are the reports'; the ones below them stay
+struct ReportsMenu {
+    menu: Menu<Wry>,
+    shown: Mutex<(Shown, usize)>,
+}
+
+fn cut(title: &str) -> String {
+    // A line break or a tab would break the menu's line
+    let line = title.split_whitespace().collect::<Vec<_>>().join(" ");
+    if line.chars().count() <= TITLE_MOST {
+        return line;
+    }
+    format!("{}…", line.chars().take(TITLE_MOST - 1).collect::<String>().trim_end())
+}
+
+/// The time alone on the day itself, as in the window's list
+fn time_of<Z: TimeZone>(sent: &DateTime<Z>, now: &DateTime<Z>) -> String {
+    let clock = format!("{}:{:02}", sent.hour(), sent.minute());
+    if sent.date_naive() == now.date_naive() {
+        return clock;
+    }
+    format!("{}/{} {clock}", sent.month(), sent.day())
+}
+
+fn shown_of<Z: TimeZone>(waiting: &[Waiting], now: &DateTime<Z>, ja: bool) -> Shown {
+    let heading = match (waiting.len(), ja) {
+        (0, true) => "待っている報告はありません".into(),
+        (0, false) => "No reports waiting".into(),
+        (n, true) => format!("報告 {n} 件"),
+        (1, false) => "1 report".into(),
+        (n, false) => format!("{n} reports"),
+    };
+    let line = |r: &Waiting| {
+        let sent = now.timezone().timestamp_millis_opt(r.sent_at as i64).single();
+        let time = sent.map(|s| format!(" · {}", time_of(&s, now))).unwrap_or_default();
+        // A single & marks the next letter as the item's key, and isn't shown
+        (r.id.clone(), format!("{} — {}{time}", cut(&r.title), cut(&r.name)).replace('&', "&&"))
+    };
+    let left = waiting.len().saturating_sub(MOST);
+    Shown {
+        heading,
+        lines: waiting.iter().take(MOST).map(line).collect(),
+        more: (left > 0).then(|| if ja { format!("ほか {left} 件…") } else { format!("{left} more…") }),
+        marked: waiting.iter().any(|r| !r.read),
+    }
+}
+
+/// Which colour the dot on the icon has. macOS colours the whole icon itself, by its opacity alone
+const DOT: [u8; 3] = if cfg!(target_os = "macos") { [0, 0, 0] } else { [0xf2, 0x6a, 0x1b] };
+
+/// The icon with a dot at its top right, and a clear ring that parts the two
+fn with_dot(icon: &Image<'_>) -> Image<'static> {
+    let (w, h) = (icon.width(), icon.height());
+    let size = w.min(h) as f32;
+    let (radius, ring) = (size * 0.17, size * 0.07);
+    let (cx, cy) = (w as f32 - radius, radius);
+    let mut rgba = icon.rgba().to_vec();
+    for (i, px) in rgba.chunks_exact_mut(4).enumerate() {
+        let (x, y) = ((i as u32 % w) as f32 + 0.5, (i as u32 / w) as f32 + 0.5);
+        let from = (x - cx).hypot(y - cy);
+        // How much of the pixel a circle of this radius covers
+        let covers = |r: f32| (r - from + 0.5).clamp(0.0, 1.0);
+        let (dot, cleared) = (covers(radius), covers(radius + ring));
+        if dot > 0.0 {
+            px[..3].copy_from_slice(&DOT);
+        }
+        px[3] = (px[3] as f32 * (1.0 - cleared)).max(255.0 * dot).round() as u8;
+    }
+    Image::new_owned(rgba, w, h)
+}
+
+fn icon(marked: bool) -> tauri::Result<Image<'static>> {
+    #[cfg(target_os = "macos")]
+    let plain = Image::from_bytes(include_bytes!("../../icons/hatobumi/tray.png"))?;
+    #[cfg(not(target_os = "macos"))]
+    let plain = Image::from_bytes(include_bytes!("../../icons/32x32.png"))?;
+    Ok(if marked { with_dot(&plain) } else { plain })
+}
+
+fn tooltip(shown: &Shown) -> String {
+    format!("Hatobumi — {}", shown.heading)
+}
+
+pub(super) fn setup(app: &tauri::App) -> tauri::Result<()> {
+    let ja = tray::is_japanese();
+    let item = |id: &str, text: &str| MenuItem::with_id(app, id, text, true, None::<&str>);
+    let menu = Menu::with_items(
+        app,
+        &[
+            &item("open", if ja { "Hatobumi を開く" } else { "Open Hatobumi" })?,
+            &tray::update_item(app)?,
+            &PredefinedMenuItem::separator(app)?,
+            &item("quit", if ja { "Hatobumi を終了" } else { "Quit Hatobumi" })?,
+        ],
+    )?;
+    let shown = shown_of(&[], &Local::now(), ja);
+    let top = put_top(app.handle(), &menu, &shown)?;
+    TrayIconBuilder::with_id(TRAY)
+        .icon(icon(false)?)
+        .icon_as_template(true)
+        .tooltip(tooltip(&shown))
+        .menu(&menu)
+        .show_menu_on_left_click(true)
+        .on_menu_event(|app, event| match event.id().as_ref() {
+            "open" | "more" => super::open(app),
+            "update" => on_update_item(app),
+            "quit" => app.exit(0),
+            id => {
+                if let Some(id) = id.strip_prefix(REPORT) {
+                    reports::open_waiting(app, id, false);
+                }
+            }
+        })
+        .build(app)?;
+    app.manage(ReportsMenu { menu, shown: Mutex::new((shown, top)) });
+    Ok(())
+}
+
+/// Puts the reports' items above the ones that stay; how many
+fn put_top(app: &AppHandle, menu: &Menu<Wry>, shown: &Shown) -> tauri::Result<usize> {
+    let mut items: Vec<Box<dyn IsMenuItem<Wry>>> =
+        vec![Box::new(MenuItem::with_id(app, "heading", &shown.heading, false, None::<&str>)?)];
+    for (id, line) in &shown.lines {
+        items.push(Box::new(MenuItem::with_id(app, format!("{REPORT}{id}"), line, true, None::<&str>)?));
+    }
+    if let Some(more) = &shown.more {
+        items.push(Box::new(MenuItem::with_id(app, "more", more, true, None::<&str>)?));
+    }
+    items.push(Box::new(PredefinedMenuItem::separator(app)?));
+    menu.insert_items(&items.iter().map(|i| i.as_ref()).collect::<Vec<_>>(), 0)?;
+    Ok(items.len())
+}
+
+/// Called every second: touches the menu only when what it shows has changed, so one that is open stays as it is
+pub(super) fn show(app: &AppHandle, waiting: &[Waiting]) {
+    let next = shown_of(waiting, &Local::now(), tray::is_japanese());
+    if app.state::<ReportsMenu>().shown.lock().unwrap().0 == next {
+        return;
+    }
+    let handle = app.clone();
+    app.run_on_main_thread(move || {
+        if let Err(e) = put(&handle, next) {
+            append_log(&format!("[menu] couldn't be changed: {e}"));
+        }
+    })
+    .ok();
+}
+
+fn put(app: &AppHandle, next: Shown) -> tauri::Result<()> {
+    let state = app.state::<ReportsMenu>();
+    let mut now = state.shown.lock().unwrap();
+    let (before, top) = &mut *now;
+    if (&before.heading, &before.lines, &before.more) != (&next.heading, &next.lines, &next.more) {
+        while *top > 0 {
+            state.menu.remove_at(0)?;
+            *top -= 1;
+        }
+        *top = put_top(app, &state.menu, &next)?;
+    }
+    if let Some(tray) = app.tray_by_id(TRAY) {
+        tray.set_tooltip(Some(tooltip(&next)))?;
+        if before.marked != next.marked {
+            tray.set_icon_with_as_template(Some(icon(next.marked)?), true)?;
+        }
+        // No list of windows has it, and a check from a shell has to know where to press
+        #[cfg(debug_assertions)]
+        append_log(&format!("[menu] icon at {:?}", tray.rect()));
+    }
+    append_log(&format!("[menu] {} report(s), marked={}", next.lines.len(), next.marked));
+    *before = next;
+    Ok(())
+}
+
+fn on_update_item(app: &AppHandle) {
+    match update_status(app.clone()) {
+        UpdateStatus::Available { .. } | UpdateStatus::InstallFailed { .. } => install_now(app),
+        _ => check_now(app),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use chrono::FixedOffset;
+
+    fn report(id: &str, title: &str, read: bool, sent: &DateTime<FixedOffset>) -> Waiting {
+        Waiting { id: id.into(), title: title.into(), name: "blog".into(), sent_at: sent.timestamp_millis() as u64, opened: true, read }
+    }
+
+    fn at(day: u32, hour: u32, minute: u32) -> DateTime<FixedOffset> {
+        FixedOffset::east_opt(9 * 3600).unwrap().with_ymd_and_hms(2026, 12, day, hour, minute, 0).unwrap()
+    }
+
+    #[test]
+    fn a_report_is_one_line_with_its_session_and_time() {
+        let now = at(29, 0, 41);
+        let list = [report("a", "Tags & pages\n made", true, &at(29, 0, 37)), report("b", &"あ".repeat(41), true, &at(28, 23, 5))];
+        let shown = shown_of(&list, &now, true);
+        assert_eq!(shown.heading, "報告 2 件");
+        assert_eq!(shown.lines[0], ("a".into(), "Tags && pages made — blog · 0:37".into()));
+        assert_eq!(shown.lines[1].1, format!("{}… — blog · 12/28 23:05", "あ".repeat(39)));
+        assert!(!shown.marked && shown.more.is_none());
+    }
+
+    #[test]
+    fn past_ten_the_rest_is_a_count_and_one_never_shown_marks_the_icon() {
+        let now = at(29, 1, 0);
+        let list: Vec<_> = (0..12).map(|i| report(&i.to_string(), "t", i != 11, &now)).collect();
+        let shown = shown_of(&list, &now, false);
+        assert_eq!((shown.heading.as_str(), shown.lines.len(), shown.more.as_deref()), ("12 reports", 10, Some("2 more…")));
+        assert!(shown.marked, "also by one below the ten shown");
+        assert_eq!(shown_of(&list[..1], &now, false).heading, "1 report");
+        assert_eq!(shown_of(&[], &now, false), Shown { heading: "No reports waiting".into(), ..Shown::default() });
+    }
+
+    #[test]
+    fn the_dot_is_parted_from_the_icon_and_leaves_the_rest() {
+        let full = Image::new_owned([9, 9, 9, 255].repeat(44 * 44), 44, 44);
+        let dotted = with_dot(&full);
+        let px = |x: usize, y: usize| dotted.rgba()[(y * 44 + x) * 4..][..4].to_vec();
+        assert_eq!(px(36, 7), [DOT[0], DOT[1], DOT[2], 255], "the dot");
+        assert_eq!(px(27, 7)[3], 0, "the ring");
+        assert_eq!(px(5, 38), [9, 9, 9, 255], "the icon");
+    }
+}

@@ -361,7 +361,9 @@ pub fn run() {
         ])
         .build(context)
         .expect("error while running tauri application")
-        .run(|_, event| match event {
+        .run(|_app, event| match event {
+            #[cfg(target_os = "macos")]
+            tauri::RunEvent::Reopen { .. } if this_app::is_hatobumi() => hatobumi::opened_again(_app),
             tauri::RunEvent::Exit => settings_file::flush(),
             // Before the windows close, so a report window closed by quitting isn't taken as closed by the user
             tauri::RunEvent::ExitRequested { .. } => reports::mark_quitting(),

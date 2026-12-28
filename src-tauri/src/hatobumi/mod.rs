@@ -1,14 +1,25 @@
 // Hatobumi, the app with the reports alone, at launch (docs/design/reports-app.md "Detailed design of the reports app").
 // It has no window of its own but the reports' and the settings': its page is never shown
+mod arrivals;
+mod menu;
 pub(crate) mod sessions_page;
 
 use tauri::AppHandle;
 
 use crate::{append_log, report_host, reports, settings_file, settings_hatobumi, updater, window_front};
 
-/// A second launch. On the main thread
-pub(crate) fn opened_again(_app: &AppHandle) {
+/// Opened while it runs: a second launch, or on macOS its icon in Finder, which starts no second one
+pub(crate) fn opened_again(app: &AppHandle) {
     append_log("[app] opened again");
+    open(app);
+}
+
+/// The newest waiting report, or the window as it is when only withdrawn ones are left in it
+fn open(app: &AppHandle) {
+    match reports::waiting().first() {
+        Some(newest) => reports::open_waiting(app, &newest.id, false),
+        None => reports::focus_window(app),
+    }
 }
 
 pub(crate) fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
@@ -21,8 +32,10 @@ pub(crate) fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Erro
     settings_file::init(app.handle(), &settings_hatobumi::SETTINGS);
     updater::start_update_checks(app.handle());
     window_front::install(app.handle());
+    menu::setup(app)?;
     sessions_page::start(app.handle());
     reports::start(app.handle());
+    arrivals::start(app.handle());
     #[cfg(debug_assertions)]
     reports::open_mock_from_env(app.handle());
     #[cfg(debug_assertions)]

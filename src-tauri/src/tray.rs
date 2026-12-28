@@ -116,7 +116,7 @@ fn menu_labels() -> MenuLabels {
 }
 
 /// Read once: the update item's label changes on every percent of a download
-fn is_japanese() -> bool {
+pub(crate) fn is_japanese() -> bool {
     static JA: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *JA.get_or_init(|| system_locale().starts_with("ja"))
 }
@@ -136,6 +136,14 @@ fn update_label(status: &UpdateStatus) -> (String, bool) {
             ((if ja { "アップデートを確認" } else { "Check for Updates" }).into(), true)
         }
     }
+}
+
+/// The update item of either app's menu, whose label follows the status from here on
+pub(crate) fn update_item(app: &tauri::App) -> tauri::Result<MenuItem<tauri::Wry>> {
+    let (text, _) = update_label(&UpdateStatus::Idle);
+    let item = MenuItem::with_id(app, "update", text, true, None::<&str>)?;
+    app.manage(UpdateMenu(item.clone()));
+    Ok(item)
 }
 
 pub(crate) fn show_update_status(app: &AppHandle, status: &UpdateStatus) {
@@ -164,8 +172,7 @@ pub(crate) fn setup_tray(app: &tauri::App, mode: WindowMode) -> tauri::Result<()
     let normal = CheckMenuItem::with_id(app, "mode-normal", labels.normal, true, mode == WindowMode::Normal, None::<&str>)?;
     // Unchecked and disabled until the settings report the saved value and whether the system can speak
     let voice = CheckMenuItem::with_id(app, "voice", voice_label(is_japanese()), false, false, None::<&str>)?;
-    let (update_text, _) = update_label(&UpdateStatus::Idle);
-    let update = MenuItem::with_id(app, "update", update_text, true, None::<&str>)?;
+    let update = update_item(app)?;
     let quit = MenuItem::with_id(app, "quit", labels.quit, true, None::<&str>)?;
     let menu = Menu::with_items(
         app,
@@ -183,7 +190,6 @@ pub(crate) fn setup_tray(app: &tauri::App, mode: WindowMode) -> tauri::Result<()
         ],
     )?;
     app.manage(ModeMenu { floating, normal });
-    app.manage(UpdateMenu(update));
     app.manage(VoiceMenu { item: voice, state: VoiceState::default() });
     // macOS: a black template image the menu bar tints. Windows / Linux taskbars are often dark, so the app icon in
     // color is used there
