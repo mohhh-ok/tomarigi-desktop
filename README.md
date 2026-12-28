@@ -33,7 +33,7 @@ Open the **[download page](https://moh-tech.net/en/tomarigi/desktop/)** for the 
 
 [Releases](https://github.com/mohhh-ok/tomarigi-desktop/releases) has the same files under names with the version too. `.sig`, `latest.json`, and `.app.tar.gz` are for the app's updater.
 
-Requirements: macOS, Windows 10 / 11 (x64), or Linux (x64, X11; on Wayland it runs through Xwayland). The Windows and Linux builds are on Releases from v0.7.0 (v0.6.0 and earlier are macOS only) and haven't been checked on real machines yet.
+Requirements: macOS 13.3 or later, Windows 10 / 11 (x64), or Linux (x64, X11; on Wayland it runs through Xwayland). The Windows and Linux builds are on Releases from v0.7.0 (v0.6.0 and earlier are macOS only) and haven't been checked on real machines yet.
 
 Settings: ⚙ in the window's header, "Settings…" in the menu bar menu, or Cmd+, (Ctrl+, on Windows / Linux) opens the settings window, a window of its own with the sections listed on the left. A change takes effect at once, in the floating window too.
 

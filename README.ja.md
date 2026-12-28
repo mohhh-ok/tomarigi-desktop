@@ -31,7 +31,7 @@ AI コーディングエージェント（Claude Code・Codex・Qwen Code・GitH
 
 [Releases](https://github.com/mohhh-ok/tomarigi-desktop/releases) には同じファイルが版付きの名前でもあります。`.sig`・`latest.json`・`.app.tar.gz` はアプリの自動更新が使うファイルです。
 
-動作環境: macOS、Windows 10 / 11（x64）、Linux（x64、X11。Wayland では Xwayland 経由で動きます）。Windows と Linux 向けのビルドは v0.7.0 から Releases に置いています（v0.6.0 までは macOS 版だけです）。まだ実機では確かめていません。
+動作環境: macOS 13.3 以降、Windows 10 / 11（x64）、Linux（x64、X11。Wayland では Xwayland 経由で動きます）。Windows と Linux 向けのビルドは v0.7.0 から Releases に置いています（v0.6.0 までは macOS 版だけです）。まだ実機では確かめていません。
 
 設定: 窓の上の ⚙、メニューバーのメニューの「設定…」、または Cmd+,（Windows / Linux では Ctrl+,）で設定ウィンドウが開きます。左に項目が並ぶ専用の窓です。変えた値は浮遊窓にもすぐ効きます。
 
