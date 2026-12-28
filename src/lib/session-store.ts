@@ -1,7 +1,7 @@
 // Module-level state of the session scan (lib/sessions.ts). Every cache and ledger kept across scans lives here,
 // so the session-*.ts modules share the same instances. Values that are reassigned on a scan are properties of
 // scanState / eventLogState, since a module can't reassign a binding it imported
-import type { FirstPrompt } from "./watching";
+import type { BeforeFirstPrompt, FirstPrompt } from "./watching";
 import type { LaunchLink } from "./launch-links";
 import { sessionIdOfViewId } from "./session-liveness";
 import type { LatestTurn } from "./watching-turns";
@@ -75,6 +75,8 @@ export const peerScanOffset = new Map<string, number>();
 // The first prompt of each session's transcript (view id), read once from the top of the file (FirstPrompt in
 // lib/watching.ts). Tells a session started by another session (docs/design/watching.md "Watching")
 export const firstPromptCache = new Map<string, FirstPrompt>();
+// key: session (view id). What came before its first prompt, while that hasn't come, as scan_peer_names left it at peerScanOffset
+export const beforeFirstPromptCache = new Map<string, BeforeFirstPrompt>();
 // Per session (view id), its Bash calls that may start a named session, by tool_use id: the names (launchedNames in
 // lib/launch-links.ts), when, and whether the result failed (absent until read); and the times of its tool calls and
 // results, from the oldest start a session not yet known as no child could have (docs/design/watching.md "Watching", a
@@ -184,6 +186,7 @@ export function pruneCaches(found: FoundEntry[], skippedIds: Set<string>): void 
   for (const key of peerNameCache.keys()) if (!liveIds.has(key)) peerNameCache.delete(key);
   for (const key of peerScanOffset.keys()) if (!liveIds.has(key)) peerScanOffset.delete(key);
   for (const key of firstPromptCache.keys()) if (!liveIds.has(key)) firstPromptCache.delete(key);
+  for (const key of beforeFirstPromptCache.keys()) if (!liveIds.has(key)) beforeFirstPromptCache.delete(key);
   for (const key of launchCallCache.keys()) if (!liveIds.has(key)) launchCallCache.delete(key);
   for (const key of toolMarkCache.keys()) if (!liveIds.has(key)) toolMarkCache.delete(key);
   const liveSessionIds = new Set([...liveIds].map(sessionIdOfViewId));
