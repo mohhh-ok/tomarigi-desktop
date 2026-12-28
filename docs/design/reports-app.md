@@ -198,8 +198,7 @@ pub(crate) struct ReportHost {
 
 `tests/report-border.test.ts`, over the sources' text, type-only imports included:
 - The page: everything reached from the report code, through any number of files, is report code or on a list of shared files written out in the test (those that know nothing of birds). A new import fails until someone adds it there on purpose
-- One tie of the page is left, the same as Rust's `settings_file` → `window`: `settings-file-fields.ts`, the table `kv.ts` reads for every setting, imports the concierge's look, the window mode and the readout voice for their fields. The test names these three imports and doesn't follow them. They go with the reports app's settings (step 2)
-- Rust: every `crate::` module the report code names is report code or on a list of shared modules, and the shared ones name no others either, with `settings_file` → `window` as the one exception, written with its reason
+- Rust: every `crate::` module the report code names is report code or on a list of shared modules, and the shared ones name no others either. The settings file was a tie on both sides until step 2 ("The settings file without a window mode")
 - The lists can't go stale: a name on them that nothing reaches fails
 - The reading itself is tested: a type-only import, an `export … from` and a dynamic `import()` in a made-up text are all found, and the graph from `App.tsx` has the birds in it
 
@@ -234,7 +233,7 @@ Each is a commit that works by itself, with the typecheck and the tests of what 
 
 ## Detailed design of the reports app
 
-Step 2 of "Order of the work". Claude's own decisions; may be changed. Built so far: 1 of "Order of step 2". "Tomarigi" below is today's app, "Hatobumi" the reports app.
+Step 2 of "Order of the work". Claude's own decisions; may be changed. Built so far: 1 and 2 of "Order of step 2". "Tomarigi" below is today's app, "Hatobumi" the reports app.
 
 ### Found before designing it
 
@@ -367,9 +366,9 @@ A window of its own as today, 760 × 720 at first (less on a smaller screen), so
 `~/.hatobumi/settings.json`, with a README and a schema of its own (`src-tauri/settings-file/hatobumi/`). Its keys: `readAloud`, `readAloudVolume`, `readoutVoice`, `watchedFolders`, `defaultFolderLabels`, `openReportsOnArrival`, `reportTextSize`, `automaticUpdateChecks`. Any other key, `windowMode` too, is what an unknown key is today: left in the file and named as ignored.
 
 This takes away the two ties step 1 left:
-- Rust: `settings_file::init` is given what the app has: its keys, its README and schema, the default of each switch, and `accepted(app, field, value)`, called when an edit passed. Tomarigi gives one that switches the window mode, and reads the mode to start in from the document `init` returns. `settings_file` no longer names `window`, and removing the old MCP token moves to Tomarigi's setup, so Hatobumi never touches the Keychain
-- Page: `settings-file-fields.ts` keeps the shared keys and the conversions; Tomarigi's own (chirps, AI, window mode, concierge, icon sets) go to `settings-fields-tomarigi.ts`, and each app's boot registers its table before the store is first read. `kv.ts` stops with an error when none is. `readout-voice.ts` knows nothing of birds and joins the test's shared files
-- `LEFT` and `LEFT_MODULES` in `tests/report-border.test.ts` are then empty and go
+- Rust: `settings_file::init` is given what the app has (`SettingsApp`): its keys, its README and schema, and `accepted(app, field, value)`, called when an edit passed. Tomarigi's is `settings_tomarigi.rs`: it switches the window mode, and reads the mode to start in from what `init` returns. Rust has no defaults: the page fills them in at launch (`settings_file_fill`). `settings_file` no longer names `window`, and removing the old MCP token moves to Tomarigi's setup, so Hatobumi never touches the Keychain
+- Page: `settings-file-fields.ts` keeps the shared keys and the conversions, `settings-file.ts` the checks of the shared keys; Tomarigi's own of both (chirps, AI, window mode, concierge, icon sets) go to `settings-fields-tomarigi.ts`, and each app's boot registers its table (`registerFileSettings`) before the store is first read. `kv.ts` stops with an error when none is. `use-settings-file.ts` is given the app's checks and what an earlier version kept elsewhere (`SettingsFileApp`; Tomarigi's is `settings-file-tomarigi.ts`). `readout-voice.ts` knows nothing of birds and joins the test's shared files
+- `tests/report-border.test.ts` then follows every import, with nothing left out on purpose
 
 Starting at login isn't in the file: the system holds it, and a copy could say otherwise. The section "Settings file" says so in Hatobumi.
 

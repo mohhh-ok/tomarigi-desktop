@@ -3,16 +3,16 @@
 // key list staying the same as the code's
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { applyFileDoc, stableJson, type ApplyDeps, type FileDoc } from "../src/lib/settings-file";
+import { TOMARIGI_CHECKS, TOMARIGI_SETTINGS, type TomarigiDeps as ApplyDeps } from "../src/lib/settings-fields-tomarigi";
+import { applyFileDoc as applyWith, stableJson, type FileDoc } from "../src/lib/settings-file";
 import {
   defaultFileDoc,
-  FILE_FIELDS,
+  type FileSetting,
   folderIdOf,
   fromFile,
   isUnsetNull,
   looksSecret,
-  NULLABLE_FIELDS,
-  STORE_KEY_OF,
+  registerFileSettings,
   toFile,
   withoutUnsetNulls,
 } from "../src/lib/settings-file-fields";
@@ -20,6 +20,13 @@ import { AGENTS } from "../src/lib/agents";
 import { ICON_SET_IDS } from "../src/lib/icon-set-store";
 import { CONCIERGE_LOOKS, DEFAULT_CONCIERGE_LOOK } from "../src/lib/concierge-look";
 import { DEFAULT_WINDOW_MODE, WINDOW_MODES } from "../src/lib/window-mode";
+
+registerFileSettings(TOMARIGI_SETTINGS);
+const SETTINGS: [string, FileSetting][] = Object.entries(TOMARIGI_SETTINGS);
+const FILE_FIELDS = SETTINGS.map(([field]) => field);
+const NULLABLE_FIELDS = SETTINGS.filter(([, s]) => s.nullable).map(([field]) => field);
+const STORE_KEY_OF = Object.fromEntries(SETTINGS.flatMap(([field, s]) => (s.storeKey ? [[field, s.storeKey]] : [])));
+const applyFileDoc = (doc: FileDoc, seen: FileDoc, applied: FileDoc, d: ApplyDeps) => applyWith(TOMARIGI_CHECKS, doc, seen, applied, d);
 
 const VOICES = [
   { value: "2", label: "四国めたん（ノーマル）", speaker: "四国めたん" },
@@ -363,8 +370,8 @@ describe("the built-in texts and Rust's key list", () => {
     }
   });
 
-  test("Rust keeps the same keys (FIELDS in settings_file.rs)", () => {
-    const rust = readFileSync("src-tauri/src/settings_file.rs", "utf8");
+  test("Rust keeps the same keys (FIELDS in settings_tomarigi.rs)", () => {
+    const rust = readFileSync("src-tauri/src/settings_tomarigi.rs", "utf8");
     const list = /pub\(crate\) const FIELDS: \[&str; \d+\] = \[([^\]]*)\]/.exec(rust)?.[1] ?? "";
     expect([...list.matchAll(/"(\w+)"/g)].map((m) => m[1]).sort()).toEqual([...FILE_FIELDS].sort());
   });

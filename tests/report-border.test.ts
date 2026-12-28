@@ -1,7 +1,7 @@
 // The report code knows nothing of birds or the concierge, so a second app can be built with the reports alone
 // (docs/design/reports-app.md "The test that keeps the border")
 import { describe, expect, test } from "bun:test";
-import { importsIn, importsOf, reachedFrom, sourceFiles } from "./helpers/import-graph";
+import { importsIn, reachedFrom, sourceFiles } from "./helpers/import-graph";
 import { cratePaths, modulesNamedBy, rustModules } from "./helpers/rust-graph";
 
 /** report-lines.tsx is the concierge's lines: Tomarigi's side */
@@ -29,6 +29,7 @@ const SHARED = [
   "lib/message-mark.ts",
   "lib/paths.ts",
   "lib/phrase-break.ts",
+  "lib/readout-voice.ts",
   "lib/settings-file-fields.ts",
   "lib/settings-sync.ts",
   "lib/window-events.ts",
@@ -39,17 +40,10 @@ const SHARED = [
   "perch/use-copy-status.ts",
 ];
 
-/** Not followed. The settings file's fields are one table that lib/kv.ts reads for every setting, those of the concierge,
- * the window mode and the readout too. The reports app's own settings (step 2) decide which fields it has */
-const LEFT: Record<string, string[]> = {
-  "lib/settings-file-fields.ts": ["lib/concierge-look.ts", "lib/readout-voice.ts", "lib/window-mode.ts"],
-};
-
 describe("the page", () => {
   const files = sourceFiles();
   const reports = files.filter(isReportFile);
-  const imports = (file: string) => importsOf(file).filter((to) => !LEFT[file]?.includes(to));
-  const outside = [...reachedFrom(reports, imports)].filter(([file]) => !isReportFile(file));
+  const outside = [...reachedFrom(reports)].filter(([file]) => !isReportFile(file));
 
   test("the report code reaches only itself and the shared files", () => {
     expect(outside.filter(([file]) => !SHARED.includes(file)).map(([file, by]) => `${file} (from ${by})`)).toEqual([]);
@@ -58,10 +52,6 @@ describe("the page", () => {
   test("every shared file is still reached", () => {
     const reached = new Set(outside.map(([file]) => file));
     expect(SHARED.filter((file) => !reached.has(file))).toEqual([]);
-  });
-
-  test("every import left on purpose is still there", () => {
-    for (const [file, left] of Object.entries(LEFT)) expect(importsOf(file), file).toEqual(expect.arrayContaining(left));
   });
 
   test("the report code is found by its names", () => {
@@ -82,7 +72,6 @@ const SHARED_MODULES = [
   "focus",
   "fs",
   "git_ignored",
-  "keys",
   "liveness",
   "mime",
   "mouse",
@@ -90,28 +79,23 @@ const SHARED_MODULES = [
   "private_fs",
   "session_db",
   "settings_file",
+  "this_app",
   "window_front",
   "window_store",
   "xconn",
 ];
 
-/** Not followed. An edit of the settings file's window mode is applied from there; the reports app's own settings
- * (step 2) decide what a settings file without one is */
-const LEFT_MODULES: Record<string, string[]> = { settings_file: ["window"] };
-
 describe("the app's side", () => {
   const reports = rustModules().filter(isReportModule);
-  const named = (name: string) => modulesNamedBy(name).filter((to) => !LEFT_MODULES[name]?.includes(to));
-  const outside = [...reachedFrom(reports, named)].filter(([name]) => !isReportModule(name));
+  const outside = [...reachedFrom(reports, modulesNamedBy)].filter(([name]) => !isReportModule(name));
 
   test("the report code reaches only itself and the shared modules", () => {
     expect(outside.filter(([name]) => !SHARED_MODULES.includes(name)).map(([name, by]) => `${name} (from ${by})`)).toEqual([]);
   });
 
-  test("every shared module is still reached, and every tie left on purpose still there", () => {
+  test("every shared module is still reached", () => {
     const reached = new Set(outside.map(([name]) => name));
     expect(SHARED_MODULES.filter((name) => !reached.has(name))).toEqual([]);
-    for (const [name, left] of Object.entries(LEFT_MODULES)) expect(modulesNamedBy(name), name).toEqual(expect.arrayContaining(left));
   });
 
   test("the report code is found by its names", () => {

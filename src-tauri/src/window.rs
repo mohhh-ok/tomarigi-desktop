@@ -482,7 +482,8 @@ fn switch_mode_step(app: &AppHandle, mode: WindowMode, mut p: SwitchProgress) {
         return;
     }
     *WINDOW_MODE.lock().unwrap() = mode;
-    crate::settings_file::window_mode_switched(mode);
+    let value = serde_json::to_value(mode).unwrap_or_default();
+    crate::settings_file::save_changed(crate::settings_tomarigi::WINDOW_MODE_FIELD, value);
     let visible = win.is_visible().unwrap_or(false);
     match mode {
         WindowMode::Floating => make_floating(&win),

@@ -22,6 +22,7 @@ import { BackBar } from "./back-bar";
 import { RootAddDialog } from "./settings/root-add-dialog";
 import { useSettings } from "./use-settings";
 import { useRoots } from "./use-roots";
+import { TOMARIGI_FILE } from "./settings-file-tomarigi";
 import { useSettingsFile } from "./use-settings-file";
 import { SettingsFileNote } from "./settings-file-note";
 import { runningProjects, usePublishSettingsRuntime } from "./settings-runtime";
@@ -107,7 +108,7 @@ export default function App({
 }) {
   const [phase, setPhase] = useState<Phase>("loading");
   const rootsApi = useRoots(source);
-  const settingsFile = useSettingsFile();
+  const settingsFile = useSettingsFile(TOMARIGI_FILE);
   const { roots, perms, addMessage, addRoot } = rootsApi;
   const [brokenIds, setBrokenIds] = useState<string[]>([]);
   const [sessions, setSessions] = useState<SessionView[]>([]);

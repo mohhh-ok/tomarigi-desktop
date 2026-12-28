@@ -30,7 +30,7 @@ import {
   type SettingsSection,
 } from "./settings-sections";
 import { iconSetRowsOf, runningProjects, useSettingsRuntime, EMPTY_RUNTIME } from "./settings-runtime";
-import { KEY_MCP_REMOVED_NOTE } from "./use-settings-file";
+import { KEY_MCP_REMOVED_NOTE } from "./settings-file-tomarigi";
 import { kvGet, kvPut } from "@/lib/kv";
 import { onSettingsChanged } from "@/lib/settings-sync";
 import { useRoots } from "./use-roots";

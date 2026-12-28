@@ -6,7 +6,7 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { openDB, type IDBPDatabase } from "idb";
 import { notifySettingChanged } from "./settings-sync";
-import { FIELD_OF_STORE_KEY, fromFile, toFile, voiceInfoOf, type FileField, type VoiceInfo } from "./settings-file-fields";
+import { fieldOf, fromFile, toFile, voiceInfoOf, type VoiceInfo } from "./settings-file-fields";
 
 const DB_NAME = "tomarigi";
 const STORE = "kv";
@@ -21,11 +21,9 @@ function db(): Promise<IDBPDatabase> {
   });
 }
 
-type RoutedField = Exclude<FileField, "windowMode">;
-
-function routed(key: string): RoutedField | undefined {
-  const field = FIELD_OF_STORE_KEY[key];
-  return field && field !== "windowMode" && isTauri() ? field : undefined;
+function routed(key: string): string | undefined {
+  const field = fieldOf(key);
+  return isTauri() ? field : undefined;
 }
 
 /** IndexedDB itself, whatever the key: the settings an earlier version saved there (read once, to make the file) */

@@ -1,7 +1,7 @@
 // Which voice reads aloud: the system's (speechSynthesis) or a local TTS server (docs/design/readout-voice.md "Readout voice (local
 // TTS server)"). Settings, not secrets: kept in IndexedDB with the others, like Local AI's base URL and model
 import { isJapaneseLanguage } from "./language";
-import { kvGet, kvPut } from "./settings-store";
+import { kvGet, kvPut } from "./kv";
 
 export type TtsKind = "openai" | "voicevox";
 

@@ -1,31 +1,28 @@
 // The settings file in the floating window, which owns the running state (docs/design/settings-file.md "Settings file", Detailed
 // design (d)(e)): reading it at launch (and making it from the earlier settings once), taking each edit through the
-// screen's checks (lib/settings-file.ts), and the note, this launch's list and the `[settings-file]` log lines
+// screen's checks (lib/settings-file.ts), and the note, this launch's list and the `[settings-file]` log lines. Which
+// settings there are, and what an earlier version kept elsewhere, is the app's (SettingsFileApp)
 import { useCallback, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listenHere } from "@/lib/window-events";
 import { t } from "@/lib/i18n";
 import { AGENTS } from "@/lib/agents";
-import { idbGet, kvPut, loadVoiceInfo, saveVoiceInfo } from "@/lib/kv";
-import { loadApiKeyStatus } from "@/lib/api-keys";
+import { idbGet, loadVoiceInfo, saveVoiceInfo } from "@/lib/kv";
 import { isReadableDir } from "@/lib/native-fs";
 import { fetchIsVoicevoxEngine, fetchTtsVoices } from "@/lib/tts-server";
 import { FROM_SETTINGS_FILE, notifySettingChanged } from "@/lib/settings-sync";
 import { problemMessage, problemText } from "@/lib/settings-checks";
-import { applyFileDoc, type ApplyResult, type FileDoc } from "@/lib/settings-file";
-import {
-  defaultFileDoc,
-  FILE_FIELDS,
-  isUnsetNull,
-  STORE_KEY_OF,
-  toFile,
-  withoutUnsetNulls,
-  type FileField,
-} from "@/lib/settings-file-fields";
-import { DEFAULT_WINDOW_MODE } from "@/lib/window-mode";
+import { applyFileDoc, type ApplyDeps, type ApplyResult, type FieldChecks, type FileDoc } from "@/lib/settings-file";
+import { defaultFileDoc, fileSettings, isUnsetNull, withoutUnsetNulls } from "@/lib/settings-file-fields";
 
-/** Whether the settings show the note that the MCP server was removed: "shown" until the user closes it */
-export const KEY_MCP_REMOVED_NOTE = "mcpRemovedNote";
+/** What of the settings file is one app's */
+export interface SettingsFileApp<D extends ApplyDeps> {
+  checks: FieldChecks<D>;
+  /** What every app's checks ask for, with what its own do */
+  deps(shared: ApplyDeps): Promise<D>;
+  /** At the first launch with a settings file: the values that aren't in the store */
+  earlierValues(): Promise<FileDoc>;
+}
 
 interface Opened {
   state: "ok" | "missing" | "unreadable";
@@ -54,29 +51,25 @@ function log(line: string) {
 }
 
 async function readApplied(): Promise<FileDoc> {
-  const values = await Promise.all(FILE_FIELDS.map((field) => invoke<unknown>("settings_get", { field })));
-  return Object.fromEntries(FILE_FIELDS.map((field, i) => [field, values[i]]).filter(([, v]) => v !== null && v !== undefined));
+  const fields = Object.keys(fileSettings());
+  const values = await Promise.all(fields.map((field) => invoke<unknown>("settings_get", { field })));
+  return Object.fromEntries(fields.map((field, i) => [field, values[i]]).filter(([, v]) => v !== null && v !== undefined));
 }
 
 /** The file as the earlier version's settings in IndexedDB make it (left there for going back to that version) */
 async function fileDocFromStore(): Promise<FileDoc> {
   const doc: FileDoc = {};
-  for (const field of FILE_FIELDS) {
-    if (field === "windowMode") doc.windowMode = await invoke<string>("get_window_mode").catch(() => DEFAULT_WINDOW_MODE);
-    else doc[field] = toFile(field, await idbGet(STORE_KEY_OF[field]));
+  for (const [field, s] of Object.entries(fileSettings())) {
+    if (s.storeKey) doc[field] = s.toFile(await idbGet(s.storeKey));
   }
   return doc;
 }
 
-async function applyDeps() {
-  const [keySaved, defaults] = await Promise.all([
-    loadApiKeyStatus(),
-    invoke<{ path: string; exists: boolean }[]>("default_roots", {
-      candidates: AGENTS.map((a) => ({ key: a.kind, kind: a.kind, rel: a.home })),
-    }).catch(() => []),
-  ]);
+async function applyDeps(): Promise<ApplyDeps> {
+  const defaults = await invoke<{ path: string; exists: boolean }[]>("default_roots", {
+    candidates: AGENTS.map((a) => ({ key: a.kind, kind: a.kind, rel: a.home })),
+  }).catch(() => []);
   return {
-    keySaved,
     defaultRootPaths: defaults.map((d) => d.path),
     readable: isReadableDir,
     fetchTtsVoices,
@@ -91,12 +84,14 @@ async function accept(result: ApplyResult): Promise<void> {
   for (const { field, value } of result.accepted) {
     await invoke("settings_accept", { field, value });
     log(`[settings-file] applied ${field}`);
-    if (field !== "windowMode") notifySettingChanged(STORE_KEY_OF[field as Exclude<FileField, "windowMode">], FROM_SETTINGS_FILE);
+    const { storeKey } = fileSettings()[field];
+    if (storeKey) notifySettingChanged(storeKey, FROM_SETTINGS_FILE);
   }
   for (const r of result.refused) log(`[settings-file] refused ${r.key} ${r.value}: ${problemText(r.problem)}`);
 }
 
-export function useSettingsFile() {
+/** `app` is one object for as long as the page runs */
+export function useSettingsFile<D extends ApplyDeps>(app: SettingsFileApp<D>) {
   const [recent, setRecent] = useState<FileNoteLine[]>([]);
   const [notes, setNotes] = useState<FileNoteLine[]>([]);
   const nextId = useRef(0);
@@ -134,6 +129,14 @@ export function useSettingsFile() {
     [say],
   );
 
+  const check = useCallback(
+    async (doc: FileDoc, seen: FileDoc, applied: FileDoc) => {
+      const [deps, voiceInfo] = await Promise.all([applyDeps().then(app.deps), loadVoiceInfo()]);
+      return applyFileDoc(app.checks, doc, seen, applied, deps, voiceInfo);
+    },
+    [app],
+  );
+
   const loading = useRef<Promise<void> | null>(null);
 
   /** At launch, before the folders and the settings are loaded. Outside the app it does nothing. Runs once even when
@@ -144,14 +147,11 @@ export function useSettingsFile() {
     let base: FileDoc = { ...defaultFileDoc(), ...withoutUnsetNulls(opened.applied) };
     // A null the schema doesn't allow is nothing saved: the value in use becomes the default, and a file holding it
     // is written again (the same as a key missing from the file)
-    const nullApplied = FILE_FIELDS.filter((f) => isUnsetNull(f, opened.applied[f]));
-    const nullInFile = FILE_FIELDS.filter((f) => isUnsetNull(f, opened.doc?.[f]));
+    const fields = Object.keys(fileSettings());
+    const nullApplied = fields.filter((f) => isUnsetNull(f, opened.applied[f]));
+    const nullInFile = fields.filter((f) => isUnsetNull(f, opened.doc?.[f]));
     if (Object.keys(opened.applied).length === 0) {
-      base = await fileDocFromStore();
-      const access = (await idbGet("agentAccess")) as { enabled?: unknown } | undefined;
-      if (access?.enabled === true && (await idbGet(KEY_MCP_REMOVED_NOTE)) === undefined) {
-        await kvPut(KEY_MCP_REMOVED_NOTE, "shown");
-      }
+      base = { ...(await fileDocFromStore()), ...(await app.earlierValues()) };
       log("[settings-file] taking the earlier settings");
     }
     for (const field of nullApplied) {
@@ -159,7 +159,7 @@ export function useSettingsFile() {
       log(`[settings-file] ${field} was null in use: took the default`);
     }
     if (opened.state === "ok" && opened.doc) {
-      const result = await applyFileDoc(withoutUnsetNulls(opened.doc), base, base, await applyDeps(), await loadVoiceInfo());
+      const result = await check(withoutUnsetNulls(opened.doc), base, base);
       await accept(result);
       report(result, false);
     } else if (opened.state === "unreadable") {
@@ -170,7 +170,7 @@ export function useSettingsFile() {
       await invoke("settings_set", { field, value: base[field] });
       log(`[settings-file] ${field} was null in the file: wrote the value in use`);
     }
-  }, [report, say]);
+  }, [app, check, report, say]);
 
   const load = useCallback(() => (loading.current ??= loadOnce()), [loadOnce]);
 
@@ -179,12 +179,12 @@ export function useSettingsFile() {
       busy.current = busy.current.then(async () => {
         const applied = await readApplied();
         // Only the keys this edit changed: a refused value left in the file isn't refused again on the next edit
-        const result = await applyFileDoc(doc, before ?? applied, applied, await applyDeps(), await loadVoiceInfo());
+        const result = await check(doc, before ?? applied, applied);
         await accept(result);
         report(result, true);
       }).catch((e) => log(`[settings-file] failed to apply: ${String(e).slice(0, 120)}`));
     },
-    [report],
+    [check, report],
   );
 
   useEffect(() => {

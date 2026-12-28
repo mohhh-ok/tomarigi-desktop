@@ -10,38 +10,25 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::{Duration, Instant, SystemTime};
 
-use serde::Serialize;
+use serde::{de::DeserializeOwned, Serialize};
 use serde_json::{Map, Value};
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::append_log;
 use crate::private_fs;
 use crate::this_app;
-use crate::window::WindowMode;
 
-/// The settings the file holds, by their file key. src/lib/settings-file.ts has the same list (a unit test there reads
-/// this one)
-pub(crate) const FIELDS: [&str; 15] = [
-    "chirps",
-    "chirpVolume",
-    "readAloud",
-    "readAloudVolume",
-    "readoutVoice",
-    "summaryProvider",
-    "localAi",
-    "windowMode",
-    "conciergeLook",
-    "iconSets",
-    "watchedFolders",
-    "defaultFolderLabels",
-    "openReportsOnArrival",
-    "reportTextSize",
-    "automaticUpdateChecks",
-];
+/// What of the settings file is one app's (docs/design/reports-app.md "The settings file without a window mode")
+pub(crate) struct SettingsApp {
+    /// The settings the file holds, by their file key
+    pub fields: &'static [&'static str],
+    pub readme: &'static str,
+    pub schema: &'static str,
+    /// An edit of the file passed the page's checks and is in use now. For what isn't read again from here
+    pub accepted: fn(&AppHandle, field: &str, value: &Value),
+}
 
 const SCHEMA_REF: &str = "./settings.schema.json";
-const README_TEXT: &str = include_str!("../settings-file/README.md");
-const SCHEMA_TEXT: &str = include_str!("../settings-file/settings.schema.json");
 /// How often the worker looks at the file and writes pending saves: an edit is seen within this, and a dragged slider
 /// writes at most 4 times a second
 const TICK: Duration = Duration::from_millis(250);
@@ -61,7 +48,7 @@ pub(crate) struct Paths {
 }
 
 impl Paths {
-    fn in_dir(dir: &Path, settings: PathBuf, applied: PathBuf) -> Self {
+    pub(crate) fn in_dir(dir: &Path, settings: PathBuf, applied: PathBuf) -> Self {
         Paths {
             schema: dir.join("settings.schema.json"),
             readme: dir.join("README.md"),
@@ -108,6 +95,8 @@ impl Event {
 
 #[derive(Default)]
 pub(crate) struct State {
+    /// SettingsApp::fields
+    fields: &'static [&'static str],
     pub applied: Map<String, Value>,
     // Keep the launch preference separate: an empty applied map triggers migration from IndexedDB.
     launch_update_checks: Option<bool>,
@@ -184,7 +173,7 @@ impl State {
     /// Table keys missing from the file are written back with their applied values (a file an agent writes with only
     /// the keys it wants becomes whole again)
     fn mark_missing(&mut self, doc: &Map<String, Value>) {
-        for key in FIELDS {
+        for &key in self.fields {
             if !doc.contains_key(key) && self.applied.contains_key(key) {
                 self.dirty.insert(key.to_string());
             }
@@ -218,7 +207,7 @@ impl State {
         let file = std::fs::read_to_string(&paths.settings).ok().map(|t| parse(&t));
         let unreadable = matches!(file, Some(Err(_)));
         for (key, value) in values {
-            if !FIELDS.contains(&key.as_str()) || self.applied.contains_key(&key) {
+            if !self.fields.contains(&key.as_str()) || self.applied.contains_key(&key) {
                 continue;
             }
             if unreadable {
@@ -380,6 +369,7 @@ impl State {
 }
 
 struct Shared {
+    app: &'static SettingsApp,
     paths: Paths,
     home: PathBuf,
     state: State,
@@ -391,7 +381,7 @@ fn with<T>(f: impl FnOnce(&mut Shared) -> T) -> Option<T> {
     SHARED.lock().unwrap().as_mut().map(f)
 }
 
-fn fill_template(text: &str, home: &Path, paths: &Paths) -> String {
+pub(crate) fn fill_template(text: &str, home: &Path, paths: &Paths) -> String {
     text.replace("{{SETTINGS}}", &display_path(home, &paths.settings))
         .replace("{{SCHEMA}}", &display_path(home, &paths.schema))
         .replace("{{README}}", &display_path(home, &paths.readme))
@@ -412,9 +402,24 @@ fn resolve_paths(app: &AppHandle, home: &Path) -> Paths {
     Paths::in_dir(&dir, dir.join("settings.json"), config.join("settings-applied.json"))
 }
 
-/// At launch, before the window: the paths, README.md and the schema, the MCP token removed, the applied values read.
-/// Returns the window mode to start in
-pub(crate) fn init(app: &AppHandle, fallback_mode: impl FnOnce() -> Option<WindowMode>) -> WindowMode {
+/// The settings as they are at launch, before the page has checked the file
+pub(crate) struct Launch {
+    in_file: Option<Map<String, Value>>,
+    applied: Map<String, Value>,
+}
+
+impl Launch {
+    /// The file's value, or when it isn't one of T the value last in use
+    pub(crate) fn read<T: DeserializeOwned>(&self, field: &str) -> Option<T> {
+        [self.in_file.as_ref(), Some(&self.applied)]
+            .into_iter()
+            .flatten()
+            .find_map(|doc| serde_json::from_value(doc.get(field)?.clone()).ok())
+    }
+}
+
+/// At launch, before the window: the paths, README.md and the schema, the applied values read
+pub(crate) fn init(app: &AppHandle, settings: &'static SettingsApp) -> Launch {
     let home = crate::home();
     let paths = resolve_paths(app, &home);
     if let Some(dir) = paths.settings.parent() {
@@ -424,22 +429,17 @@ pub(crate) fn init(app: &AppHandle, fallback_mode: impl FnOnce() -> Option<Windo
             let _ = private_fs::set_mode(dir, private_fs::DIR_MODE);
         }
     }
-    let _ = std::fs::write(&paths.readme, fill_template(README_TEXT, &home, &paths));
-    let _ = std::fs::write(&paths.schema, fill_template(SCHEMA_TEXT, &home, &paths));
-    crate::keys::delete_mcp_token();
+    let _ = std::fs::write(&paths.readme, fill_template(settings.readme, &home, &paths));
+    let _ = std::fs::write(&paths.schema, fill_template(settings.schema, &home, &paths));
     let applied = std::fs::read_to_string(&paths.applied).ok().and_then(|t| parse(&t).ok()).unwrap_or_default();
     let in_file = std::fs::read_to_string(&paths.settings).ok().and_then(|t| parse(&t).ok());
-    let mode_of = |v: Option<&Value>| v.and_then(|v| serde_json::from_value::<WindowMode>(v.clone()).ok());
-    let mode = mode_of(in_file.as_ref().and_then(|d| d.get("windowMode")))
-        .or_else(|| mode_of(applied.get("windowMode")))
-        .or_else(fallback_mode)
-        .unwrap_or(WindowMode::Floating);
     append_log(&format!("[settings-file] at {}", display_path(&home, &paths.settings)));
-    let mut state = State { applied, ..State::default() };
-    state.load_update_preference(in_file.as_ref());
-    *SHARED.lock().unwrap() = Some(Shared { paths, home, state });
+    let launch = Launch { in_file, applied };
+    let mut state = State { fields: settings.fields, applied: launch.applied.clone(), ..State::default() };
+    state.load_update_preference(launch.in_file.as_ref());
+    *SHARED.lock().unwrap() = Some(Shared { app: settings, paths, home, state });
     start_worker(app.clone());
-    mode
+    launch
 }
 
 pub(crate) fn automatic_update_checks() -> bool {
@@ -485,14 +485,20 @@ pub(crate) fn flush() {
     });
 }
 
-/// The window mode changed (the menu bar, the screen, or the file): saved unless the applied value is already it
-pub(crate) fn window_mode_switched(mode: WindowMode) {
-    let value = serde_json::to_value(mode).unwrap_or(Value::Null);
+/// Saves a value the app holds by itself, unless it is the one in use already (it came from the file)
+pub(crate) fn save_changed(field: &str, value: Value) {
     with(|s| {
-        if s.state.applied.get("windowMode") != Some(&value) {
-            s.state.set("windowMode", value);
+        if s.state.applied.get(field) != Some(&value) {
+            s.state.set(field, value);
         }
     });
+}
+
+/// The app, when `field` is a setting of its file. An error before init, too
+fn app_with(field: &str) -> Result<&'static SettingsApp, String> {
+    with(|s| s.app)
+        .filter(|app| app.fields.contains(&field))
+        .ok_or_else(|| format!("not a setting of the file: {field}"))
 }
 
 #[derive(Serialize)]
@@ -544,9 +550,7 @@ pub(crate) fn settings_get(field: String) -> Option<Value> {
 /// A save from the screen, the menu bar or the mute button
 #[tauri::command]
 pub(crate) fn settings_set(field: String, value: Value) -> Result<(), String> {
-    if !FIELDS.contains(&field.as_str()) {
-        return Err(format!("not a setting of the file: {field}"));
-    }
+    app_with(&field)?;
     with(|s| s.state.set(&field, value));
     Ok(())
 }
@@ -554,17 +558,9 @@ pub(crate) fn settings_set(field: String, value: Value) -> Result<(), String> {
 /// A value from the file that passed the page's checks
 #[tauri::command]
 pub(crate) fn settings_accept(app: AppHandle, field: String, value: Value) -> Result<(), String> {
-    if !FIELDS.contains(&field.as_str()) {
-        return Err(format!("not a setting of the file: {field}"));
-    }
-    if field == "windowMode" {
-        let mode = serde_json::from_value::<WindowMode>(value.clone()).map_err(|e| e.to_string())?;
-        with(|s| s.state.accept(&field, value));
-        let handle = app.clone();
-        app.run_on_main_thread(move || crate::window::switch_mode(&handle, mode)).ok();
-        return Ok(());
-    }
-    with(|s| s.state.accept(&field, value));
+    let settings = app_with(&field)?;
+    with(|s| s.state.accept(&field, value.clone()));
+    (settings.accepted)(&app, &field, &value);
     if field == crate::report_text_size::TEXT_SIZE_FIELD {
         crate::report_text_size::apply_to_all(&app);
     }
@@ -596,8 +592,13 @@ mod tests {
         v.as_object().unwrap().clone()
     }
 
+    fn of_the_app() -> State {
+        let fields = &["chirps", "chirpVolume", "readAloud", "conciergeLook", "automaticUpdateChecks"];
+        State { fields, ..State::default() }
+    }
+
     fn ready(applied: Value) -> State {
-        State { applied: obj(applied), ready: true, ..State::default() }
+        State { applied: obj(applied), ready: true, ..of_the_app() }
     }
 
     #[test]
@@ -768,7 +769,7 @@ mod tests {
         let (_dir, paths) = temp_paths("unreadable-launch");
         let text = "{\n  \"chirps\": x\n}";
         std::fs::write(&paths.settings, text).unwrap();
-        let mut s = State { applied: obj(json!({"chirps": true})), ..State::default() };
+        let mut s = State { applied: obj(json!({"chirps": true})), ..of_the_app() };
         assert!(matches!(s.read(&paths), Read::Unreadable { line: 2, .. }));
         s.fill(&paths, obj(json!({"chirps": false, "readAloud": true})));
         assert_eq!(s.applied, obj(json!({"chirps": true, "readAloud": true})));
@@ -829,7 +830,7 @@ mod tests {
         let (_dir, paths) = temp_paths("invalid-write-fails");
         let text = "{\n  \"chirps\": x\n}";
         std::fs::write(&paths.settings, text).unwrap();
-        let mut s = State { applied: obj(json!({"chirps": true})), ..State::default() };
+        let mut s = State { applied: obj(json!({"chirps": true})), ..of_the_app() };
         assert!(matches!(s.read(&paths), Read::Unreadable { .. }));
         s.fill(&paths, Map::new());
         s.set("chirps", json!(false));
@@ -850,7 +851,7 @@ mod tests {
         let (_dir, paths) = temp_paths("invalid-copy-fails");
         let text = "{\n  \"chirps\": x\n}";
         std::fs::write(&paths.settings, text).unwrap();
-        let mut s = State { applied: obj(json!({"chirps": true})), ..State::default() };
+        let mut s = State { applied: obj(json!({"chirps": true})), ..of_the_app() };
         assert!(matches!(s.read(&paths), Read::Unreadable { .. }));
         s.fill(&paths, Map::new());
         s.set("chirps", json!(false));
@@ -905,22 +906,9 @@ mod tests {
     #[test]
     fn nothing_is_written_before_the_page_has_loaded_the_file() {
         let (_dir, paths) = temp_paths("notready");
-        let mut s = State { applied: obj(json!({"chirps": true})), ..State::default() };
+        let mut s = State { applied: obj(json!({"chirps": true})), ..of_the_app() };
         s.set("chirps", json!(false));
         s.tick(&paths, Instant::now());
         assert!(!paths.settings.exists());
-    }
-
-    #[test]
-    fn the_built_in_texts_have_every_field_and_fill_in_the_paths() {
-        let schema: Value = serde_json::from_str(SCHEMA_TEXT).unwrap();
-        let props = schema["properties"].as_object().unwrap();
-        for f in FIELDS {
-            assert!(props.contains_key(f), "{f} in the schema");
-        }
-        let paths = Paths::in_dir(Path::new("/h/.tomarigi"), "/h/.tomarigi/settings.json".into(), "/x".into());
-        let readme = fill_template(README_TEXT, Path::new("/h"), &paths);
-        assert!(readme.contains("~/.tomarigi/settings.json"));
-        assert!(!readme.contains("{{"));
     }
 }

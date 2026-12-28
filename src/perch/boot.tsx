@@ -8,9 +8,13 @@ import { realSource } from "./source";
 import { getIdentifier } from "@tauri-apps/api/app";
 import { applyBirdColors } from "@/lib/bird-colors";
 import { FOCUS_LEVELS } from "@/lib/focus-result";
+import { TOMARIGI_SETTINGS } from "@/lib/settings-fields-tomarigi";
+import { registerFileSettings } from "@/lib/settings-file-fields";
 import { REPORT_REACHES } from "@/lib/reports";
 import { type Mock } from "./report-app";
 import { ReportWindow } from "./report-window";
+
+registerFileSettings(TOMARIGI_SETTINGS);
 
 // The bird colors the styles read (the "?" badge, the working glow, the bubble's ground), from their one place
 applyBirdColors(document.documentElement);

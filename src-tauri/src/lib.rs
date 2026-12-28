@@ -52,6 +52,7 @@ mod sakana;
 mod secret_write;
 mod session_db;
 mod settings_file;
+mod settings_tomarigi;
 mod settings_window;
 mod tray;
 mod system_voice;
@@ -72,7 +73,7 @@ use tauri::{AppHandle, Manager, WindowEvent};
 use focus::{focus_pid, focus_session, focus_tty_sync};
 use keys::{import_key_from_stdin, init_key_store};
 use window::{
-    current_mode, load_mode, restore_window_state, schedule_save, set_dock_policy, show_window, switch_mode,
+    current_mode, restore_window_state, schedule_save, set_dock_policy, show_window, switch_mode,
     WindowMode, WINDOW_MODE,
 };
 
@@ -260,8 +261,9 @@ pub fn run() {
                     Err(e) => append_log(&format!("[launch-query] couldn't read the window URL: {e}")),
                 }
             }
-            // The settings file holds the window mode; window-mode.json is read only when moving from the version before
-            let mode = settings_file::init(app.handle(), || load_mode(app.handle()));
+            keys::delete_mcp_token();
+            let launch = settings_file::init(app.handle(), &settings_tomarigi::SETTINGS);
+            let mode = settings_tomarigi::window_mode(app.handle(), &launch);
             *WINDOW_MODE.lock().unwrap() = mode;
             set_dock_policy(app.handle(), mode);
             // For the standard window, add the title bar before restoring the position (same order as switch_mode_step)
