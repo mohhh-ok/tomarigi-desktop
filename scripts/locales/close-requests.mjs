@@ -468,7 +468,7 @@ export default {
   // the note above it stays where it is; what ending does to the window is the send line's, and where the answer comes
   // is said by the concierge at the press
   reportCloseRequestHint: {
-    en: "“Ask to close” sends what you wrote and asks the session whether it can be closed.",
+    en: "“Ask to close” asks the AI whether you can close this session, and sends along anything you've written.",
     ja: "『終了リクエスト』は、書いた内容を送り、このセッションを閉じてよいかを AI に聞きます",
     zh_CN: "按下“请求关闭”会发送你写的内容，并询问会话能否关闭。",
     zh_TW: "按下「請求關閉」會送出你寫的內容，並詢問工作階段能否關閉。",

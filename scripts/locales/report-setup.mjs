@@ -371,7 +371,7 @@ export default {
   // Where an agent's skill goes
   // Under the request to try, step 3
   reportSetupDone: {
-    en: "When the report's window opens after a while, you are all set.",
+    en: "When the agent finishes, its report opens in its own window. Once you see it, setup is done.",
     ja: "しばらくして報告の窓が開けば、準備は終わりです。",
     zh_CN: "过一会儿报告窗口打开，就准备好了。",
     zh_TW: "過一會兒報告視窗開啟，就準備好了。",
@@ -826,7 +826,7 @@ export default {
   },
   // Opens the part with the lines to paste
   reportSetupNotComing: {
-    en: "If you ask and no report comes",
+    en: "If you asked for a report and it didn't arrive",
     ja: "頼んでも報告が届かないとき",
     zh_CN: "请求后仍未收到报告时",
     zh_TW: "請求後仍未收到報告時",

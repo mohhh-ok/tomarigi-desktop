@@ -906,7 +906,7 @@
     "message": "Ask to close"
   },
   "reportCloseRequestHint": {
-    "message": "“Ask to close” sends what you wrote and asks the session whether it can be closed."
+    "message": "“Ask to close” asks the AI whether you can close this session, and sends along anything you've written."
   },
   "reportQuoteShow": {
     "message": "Show in the report"
@@ -2206,7 +2206,7 @@
     "message": "Day to day it shows no window, only its icon in the system tray."
   },
   "reportSetupDone": {
-    "message": "When the report's window opens after a while, you are all set."
+    "message": "When the agent finishes, its report opens in its own window. Once you see it, setup is done."
   },
   "reportSetupInstall": {
     "message": "Install Claude Code or Codex"
@@ -2235,7 +2235,7 @@
     "message": "Tomarigi is also listed under Login Items in macOS System Settings. If you turn it off there, it won't start, though this still shows as on."
   },
   "reportSetupNotComing": {
-    "message": "If you ask and no report comes"
+    "message": "If you asked for a report and it didn't arrive"
   },
   "reportSetupExtension": {
     "message": "To show a session's terminal in VS Code or Cursor, install the extension"
