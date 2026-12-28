@@ -181,4 +181,26 @@ describe("readTail: hand-back, open tools and the hand-back notice", () => {
     expect((await readTail(file)).chickSignals.get("x1")).toBe(T0);
     expect((await scanChickSignals(file, 0)).signals.get("x1")).toBe(T0);
   });
+
+  test("a line longer than one read is read without the rest of the transcript", async () => {
+    const MB = 1024 * 1024;
+    const long = (n: number) => ({ type: "user", message: { content: "a".repeat(n * MB) } });
+    const file = fileOf("p.jsonl", [
+      handBackNotice(T0, "enqueue", "x1"),
+      long(9),
+      handBackNotice(T0 + SEC, "enqueue", "x2"),
+      ...Array.from({ length: 20 }, () => long(3)),
+      handBackNotice(T0 + MIN, "enqueue", "x3"),
+    ]);
+    const reads: number[] = [];
+    const slice = file.slice.bind(file);
+    file.slice = (from = 0, to = file.size) => {
+      reads.push(to - from);
+      return slice(from, to);
+    };
+    const { signals, end } = await scanChickSignals(file, 0);
+    expect([...signals.keys()]).toEqual(["x1", "x2", "x3"]);
+    expect(end).toBe(file.size);
+    expect(Math.max(...reads)).toBeLessThanOrEqual(16 * MB);
+  });
 });
