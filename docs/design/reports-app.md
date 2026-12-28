@@ -292,7 +292,7 @@ Configuration: `tauri.hatobumi.conf.json` is merged over `tauri.conf.json` (JSON
 
 ### The page that isn't shown
 
-It keeps running on macOS. Measured on macOS 27.3 with a bare Tauri app whose windows were never shown, for 15 minutes: every one of the 20 events a minute was answered, at most 191 ms late, with the policy `none` and with the default one, and with and without the activity below. The app's own loop was at most 10 ms late. A 3 s `setInterval` in the page fired about every 4 s. With the screen locked, Hatobumi's debug build kept scanning for the 6 minutes it ran, and its page was loaded again at once when its process was killed; Tomarigi, whose scan is set off by a timer in the page, logged its first scan and then missed a session that started and ended (the same before the border was drawn; whether the timer stops there wasn't looked at). Not measured: longer than 15 minutes, after sleep, macOS before 27, Windows and Linux. So events set the page to work, and no report waits for it.
+It keeps running on macOS. Measured on macOS 27.3 with a bare Tauri app whose windows were never shown, for 15 minutes: every one of the 20 events a minute was answered, at most 191 ms late, with the policy `none` and with the default one, and with and without the activity below. The app's own loop was at most 10 ms late. A 3 s `setInterval` in the page fired about every 4 s. With the screen locked, Hatobumi's debug build kept scanning for the 6 minutes it ran, and its page was loaded again at once when its process was killed; Tomarigi, whose scan is set off by a timer in the page, logged its first scan and then missed a session that started and ended (the same before the border was drawn; whether the timer stops there wasn't looked at). With the screen locked for an hour and a report sent at 0, 15, 30, 45 and 60 minutes, the page of a release build took in every one, at most 1.8 s after it was sent (an empty report window was open meanwhile). Not measured: longer than an hour, after sleep, macOS before 27, Windows and Linux. So events set the page to work, and no report waits for it.
 
 - Its label is `main`, so what Rust sends to `main` today reaches it: `report-go`, the settings file's edits. Its window is never shown and has `backgroundThrottling: "disabled"`
 - It scans the watched folders with `scanSessions`, as Tomarigi does, makes the sessions with `sessionsForReports`, and runs `useReports` and `useCloseRequests` with a `ReportHost` from `use-report-host.ts`: the same rule for names (A4) and the same guards for closing a pane
@@ -501,7 +501,7 @@ With Hatobumi's verify build, after commits 6 and 8:
 3. Opening the app from Finder while it runs, with and without a report waiting; Quit from the settings
 4. An answer to a close request with the window closed: going to the pane, closing it, taking the notice away
 5. Beside a Tomarigi from before the split: each takes the skill from the other, both restarted, then the receiving one removed
-6. Log out and in with starting at login on: no window, and a report arrives
+6. Log out and in with starting at login on: no window, and a report arrives. Turning it on writes the LaunchAgent only: launchd knows it from the next login, so without logging out it has to be loaded with `launchctl bootstrap` first
 
 ## Not in it
 
