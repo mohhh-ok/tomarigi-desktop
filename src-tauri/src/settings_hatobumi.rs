@@ -18,6 +18,7 @@ pub(crate) const SETTINGS: SettingsApp = SettingsApp {
     fields: &FIELDS,
     readme: include_str!("../settings-file/hatobumi/README.md"),
     schema: include_str!("../settings-file/hatobumi/settings.schema.json"),
+    check: |_, _| Ok(()),
     accepted: |_, _, _| {},
 };
 

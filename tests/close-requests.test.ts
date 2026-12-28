@@ -20,6 +20,7 @@ import { latestTurnStart, rememberTurnSends } from "../src/lib/turn-sends.ts";
 import type { SessionView } from "../src/lib/session-types.ts";
 import { sessionsForReports, startedAgainAt } from "../src/lib/sessions-for-reports.ts";
 import { fileOf } from "./helpers/native-file.ts";
+import cases from "./fixtures/close-request-lines.json";
 
 const claudeId = "11111111-2222-3333-4444-555555555555";
 const codexParent = "01a23a6c-a596-7b30-920b-26e3a0807b58";
@@ -264,6 +265,11 @@ describe("the lines", () => {
       [],
     );
     expect(lines.map((l) => l.name)).toEqual(["ok-new", "ok-old", "y1", "n1", "c1"]);
+  });
+  // The app's side of the same file, for an answer the page hasn't told of: src-tauri/src/hatobumi/answers.rs
+  test("a line without its session is the one the app makes from the file", () => {
+    const lines = closeRequestLines(cases.requests as CloseRequest[], []);
+    expect(lines as unknown[]).toEqual(cases.lines);
   });
   test("a reason's whitespace is one space, and a short one isn't cut", () => {
     expect(cutReason("  two\n\nlines  ")).toBe("two lines");

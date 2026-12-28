@@ -24,7 +24,9 @@ pub(crate) struct SettingsApp {
     pub fields: &'static [&'static str],
     pub readme: &'static str,
     pub schema: &'static str,
-    /// An edit of the file passed the page's checks and is in use now. For what isn't read again from here
+    /// What Rust reads itself: a value it can't read is refused, though the page's checks let it through
+    pub check: fn(field: &str, value: &Value) -> Result<(), String>,
+    /// An edit of the file passed the checks and is in use now. For what isn't read again from here
     pub accepted: fn(&AppHandle, field: &str, value: &Value),
 }
 
@@ -561,6 +563,7 @@ pub(crate) fn settings_set(field: String, value: Value) -> Result<(), String> {
 #[tauri::command]
 pub(crate) fn settings_accept(app: AppHandle, field: String, value: Value) -> Result<(), String> {
     let settings = app_with(&field)?;
+    (settings.check)(&field, &value)?;
     with(|s| s.state.accept(&field, value.clone()));
     (settings.accepted)(&app, &field, &value);
     if field == crate::report_text_size::TEXT_SIZE_FIELD {

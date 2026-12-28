@@ -31,8 +31,16 @@ pub(crate) const SETTINGS: SettingsApp = SettingsApp {
     fields: &FIELDS,
     readme: include_str!("../settings-file/README.md"),
     schema: include_str!("../settings-file/settings.schema.json"),
+    check,
     accepted,
 };
+
+fn check(field: &str, value: &Value) -> Result<(), String> {
+    if field == WINDOW_MODE_FIELD {
+        serde_json::from_value::<WindowMode>(value.clone()).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
 
 fn accepted(app: &AppHandle, field: &str, value: &Value) {
     if field != WINDOW_MODE_FIELD {
@@ -53,6 +61,13 @@ mod tests {
     use super::*;
     use crate::settings_file::{fill_template, Paths};
     use std::path::Path;
+
+    #[test]
+    fn a_window_mode_that_cant_be_read_is_refused() {
+        assert!((SETTINGS.check)(WINDOW_MODE_FIELD, &"normal".into()).is_ok());
+        assert!((SETTINGS.check)(WINDOW_MODE_FIELD, &"sideways".into()).is_err());
+        assert!((SETTINGS.check)("chirps", &true.into()).is_ok());
+    }
 
     #[test]
     fn the_built_in_texts_have_every_field_and_fill_in_the_paths() {

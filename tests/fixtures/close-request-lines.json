@@ -1,0 +1,20 @@
+{
+  "requests": [
+    { "v": 1, "agent": "codex", "sessionId": "asked", "decider": "asked", "reportId": "r", "cwd": "/w/asked", "requestedAt": 900, "state": "checking" },
+    { "v": 1, "agent": "claude", "sessionId": "silent", "decider": "silent", "reportId": "r", "cwd": "/w/silent/", "requestedAt": 1, "answeredAt": 800, "state": "no-answer" },
+    { "v": 1, "agent": "claude", "sessionId": "spaces", "decider": "spaces", "reportId": "r", "cwd": "C:\\work\\my app\\", "requestedAt": 1, "answeredAt": 100, "state": "not-yet", "reason": " \ufeff 2 commits\n\n not\u3000pushed ... " },
+    { "v": 1, "agent": "claude", "sessionId": "japanese", "decider": "japanese", "reportId": "r", "cwd": "/", "requestedAt": 1, "answeredAt": 200, "state": "not-yet", "reason": "未 push のコミット 2 件。" },
+    { "v": 1, "agent": "claude", "sessionId": "emoji", "decider": "emoji", "reportId": "r", "cwd": "/w/emoji", "requestedAt": 1, "answeredAt": 300, "state": "not-yet", "reason": "👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa bcd" },
+    { "v": 1, "agent": "codex", "sessionId": "old", "decider": "old", "reportId": "r", "cwd": "/w/old", "requestedAt": 1, "answeredAt": 50, "state": "closable", "reason": "not shown" },
+    { "v": 1, "agent": "codex", "sessionId": "child", "decider": "0123456789", "reportId": "r", "requestedAt": 1, "answeredAt": 60, "state": "closable" }
+  ],
+  "lines": [
+    { "key": "codex-child", "state": "closable", "name": "01234567", "changedAt": 60 },
+    { "key": "codex-old", "state": "closable", "name": "old", "changedAt": 50 },
+    { "key": "claude-emoji", "state": "not-yet", "name": "emoji", "changedAt": 300, "reason": "👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…" },
+    { "key": "claude-japanese", "state": "not-yet", "name": "/", "changedAt": 200, "reason": "未 push のコミット 2 件" },
+    { "key": "claude-spaces", "state": "not-yet", "name": "my app", "changedAt": 100, "reason": "2 commits not pushed " },
+    { "key": "claude-silent", "state": "no-answer", "name": "silent", "changedAt": 800 },
+    { "key": "codex-asked", "state": "checking", "name": "asked", "changedAt": 900 }
+  ]
+}

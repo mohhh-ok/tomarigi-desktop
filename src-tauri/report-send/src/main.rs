@@ -274,7 +274,7 @@ fn main() {
     let dir = report_core::apps::reports_dir(&home, IDENTIFIER).expect("checked when it was built");
     let can_see = process::start_time(std::process::id()).is_some();
     if !app_is_up(read_json(&dir.join("handler.json")).as_ref(), now_ms(), can_see) {
-        let start = if THIS.1 == "dev" { "start `bun run dev`".to_string() } else { format!("start {APP_NAME}") };
+        let start = if THIS.1 == "dev" { format!("start `{}`", THIS.0.dev_command) } else { format!("start {APP_NAME}") };
         if answer.is_some() {
             fail(
                 "not-running",

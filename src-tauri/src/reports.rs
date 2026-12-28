@@ -192,18 +192,20 @@ fn session_id(raw: &str) -> String {
 
 /// What every report window may call: the core's defaults and closing and titling itself, and only its own report's
 /// commands (app-commands.rs), not the files, keys or settings the other windows use
-pub(crate) fn window_capability() -> tauri::ipc::CapabilityBuilder {
-    tauri::ipc::CapabilityBuilder::new("reports")
+/// `more`: what the app's own report window may call besides
+pub(crate) fn window_capability(more: Option<&str>) -> tauri::ipc::CapabilityBuilder {
+    let all = tauri::ipc::CapabilityBuilder::new("reports")
         .window(format!("{}*", crate::report_windows::PREFIX))
         .permission("core:default")
         .permission("core:window:allow-close")
         .permission("core:window:allow-set-title")
-        .permission("report-window")
+        .permission("report-window");
+    more.into_iter().fold(all, |all, set| all.permission(set))
 }
 
 pub(crate) fn start(app: &AppHandle) {
     STATE.lock().unwrap().get_or_insert_with(State::default);
-    if let Err(e) = app.add_capability(window_capability()) {
+    if let Err(e) = app.add_capability(window_capability(report_host::get().window_permission)) {
         append_log(&format!("[reports] couldn't add the window's capability: {e}"));
     }
     let handle = app.clone();
@@ -553,13 +555,18 @@ pub(crate) fn waiting() -> Vec<Waiting> {
     list
 }
 
+/// `basename` in src/lib/paths.ts: a working folder as the user knows it. "/" is itself
+pub(crate) fn folder_name(path: &str) -> &str {
+    let separators = ['/', '\\'];
+    path.trim_end_matches(separators).rsplit(separators).next().filter(|n| !n.is_empty()).unwrap_or(path)
+}
+
 fn waiting_of(known: &Known) -> Waiting {
     let r = &known.entry;
-    let folder = || r.cwd.trim_end_matches(['/', '\\']).rsplit(['/', '\\']).next().unwrap_or("").to_string();
     Waiting {
         id: r.id.clone(),
         title: r.title.clone(),
-        name: r.name.clone().unwrap_or_else(folder),
+        name: r.name.clone().unwrap_or_else(|| folder_name(&r.cwd).to_string()),
         sent_at: r.sent_at,
         opened: r.opened,
         read: known.read,
@@ -1262,14 +1269,18 @@ fn outlived_its_session(id: &str) -> bool {
 }
 
 /// Closes the report window once no report is left on its list (R21: the window holds every report), unless the app
-/// shows something else in it. Looked at and
-/// closed in one turn of the main thread, where windows open too: a window opened between the map's close and the hiding
-/// would find no kept panel, and the two panels would then take each other's place as the kept one
+/// shows something else in it
 fn close_window_if_empty(app: &AppHandle, why: &str) {
+    close_window_unless(app, why, report_host::get().keeps_window);
+}
+
+/// Looked at and closed in one turn of the main thread, where windows open too: a window opened between the map's close
+/// and the hiding would find no kept panel, and the two panels would then take each other's place as the kept one
+fn close_window_unless(app: &AppHandle, why: &str, kept: fn() -> bool) {
     let handle = app.clone();
     let why = why.to_string();
     app.run_on_main_thread(move || {
-        if (report_host::get().keeps_window)() {
+        if kept() {
             return;
         }
         let closing = STATE.lock().unwrap().as_mut().filter(|s| s.reports.is_empty()).and_then(|s| s.windows.close());
@@ -1393,7 +1404,8 @@ pub(crate) async fn reports_discard_all(app: AppHandle, ids: Vec<String>) {
     if let Some(list) = forget_many_in_state(&gone) {
         emit_list(&app, list);
     }
-    close_window_if_empty(&app, "every report was closed");
+    // What else the app shows in it doesn't keep a window the user closes
+    close_window_unless(&app, "every report was closed", || false);
 }
 
 /// Ends each report as a close does; the ones this ended (not one a send beside it had already ended)

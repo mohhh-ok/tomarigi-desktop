@@ -9,8 +9,7 @@ use crate::{append_log, reports, settings_file};
 use report_core::now_ms;
 
 const LOOK_EVERY: Duration = Duration::from_secs(1);
-/// AUTO_OPEN_WAIT_FOR_SESSIONS_MS in src/lib/reports.ts: the page waits as long for the session's name
-const PAGE_FIRST: Duration = Duration::from_secs(5);
+const PAGE_FIRST: Duration = Duration::from_millis(answers::PAGE_FIRST_MS);
 
 /// Each report on the list: since when its window is waited for, None once that is settled
 #[derive(Default)]

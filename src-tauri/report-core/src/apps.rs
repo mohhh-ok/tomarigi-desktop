@@ -13,6 +13,8 @@ pub struct App {
     /// The report command's file name, without `.exe`
     pub program: &'static str,
     pub log_folder: &'static str,
+    /// What starts its dev build in this repo
+    pub dev_command: &'static str,
 }
 
 pub const APPS: &[App] = &[
@@ -23,6 +25,7 @@ pub const APPS: &[App] = &[
         receiver: "tomarigi",
         program: "tomarigi-report-send",
         log_folder: "tomarigi-desktop",
+        dev_command: "bun run dev",
     },
     App {
         identifier: "net.mohtech.hatobumi",
@@ -31,6 +34,7 @@ pub const APPS: &[App] = &[
         receiver: "hatobumi",
         program: "hatobumi-report-send",
         log_folder: "hatobumi",
+        dev_command: "bun run dev:hatobumi",
     },
 ];
 

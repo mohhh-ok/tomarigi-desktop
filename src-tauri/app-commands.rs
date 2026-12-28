@@ -230,6 +230,11 @@ pub const REPORT_WINDOW_COMMANDS: &[&str] = &[
     // 「このセッションを開く」 (R22): asks the main window, which has the birds, to go; and 「システム設定を開く」 by its line
     "reports_go_to_session",
     "reports_open_automation_settings",
+];
+
+/// What Hatobumi's report window may call besides (the set `hatobumi-report-window`): the answers to close requests,
+/// which Tomarigi tells in its floating window, and what shows with no report
+pub const HATOBUMI_REPORT_WINDOW_COMMANDS: &[&str] = &[
     "reports_answers",
     "reports_answers_seen",
     "reports_answer_press",

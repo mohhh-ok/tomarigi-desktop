@@ -29,6 +29,7 @@ pub(crate) fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Erro
         sessions_page: sessions_page::LABEL,
         in_background: || true,
         keeps_window: answers::any,
+        window_permission: Some("hatobumi-report-window"),
     });
     #[cfg(target_os = "macos")]
     {

@@ -9,6 +9,8 @@ pub(crate) struct ReportHost {
     pub in_background: fn() -> bool,
     /// Whether something besides reports is shown in the report window, which then stays when its last report ends
     pub keeps_window: fn() -> bool,
+    /// The set of app-commands.rs that its report window may call besides `report-window`
+    pub window_permission: Option<&'static str>,
 }
 
 static HOST: OnceLock<ReportHost> = OnceLock::new();

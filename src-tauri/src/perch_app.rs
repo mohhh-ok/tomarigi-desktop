@@ -22,6 +22,7 @@ pub(crate) fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Erro
         sessions_page: "main",
         in_background: || current_mode() == WindowMode::Floating,
         keeps_window: || false,
+        window_permission: None,
     });
     // Decide the BYOK key store from the identifier (docs/design/byok-api-keys.md "BYOK API keys")
     init_key_store(&app.config().identifier);

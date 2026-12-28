@@ -334,9 +334,9 @@ Rust does it, in `arrivals.rs`; the page only makes it better.
 - Under the list are the sessions asked whether they can be closed, each with its answer, "Show the terminal", "Close the session" and "Dismiss notice", whose tooltip says that the session keeps running. An icon in a colour of its own at the row's start tells the four states apart. One that can be closed but has no "Close the session" says to close it in its terminal
 - The reports and the answers scroll as one, so a low window doesn't leave either a strip; the heading and "Settings" stay. An answer counts as shown once half of its row has been on screen. One that comes below the list's end is scrolled to, unless the pointer or the keys are in the list
 - In a narrow window they are in the list's drawer: it opens by itself when no report is there and an answer hasn't been on screen. The button that opens it counts them: "Report list (2), answers: 1"
-- These rows' states are worked out by the page that isn't shown, which has the transcripts. It hands Rust the lines at each scan (`reports_answers_set`), the window reads them (`reports_answers`, `reports-answers-changed`), and a press on one line of the list (`reports_answer_press`) goes back as an event (`report-answer-press`: go or close), as `report-go` does today; what didn't work comes back on the line. Taking the notice away needs nothing of the session, so Rust does it. A request that changed and that the page hasn't told of is listed from its file, without the two buttons, so an answer shows also while the page is stopped. So the window can't name a pane or a file, and closing still passes `close_requests_pane`'s checks
+- These rows' states are worked out by the page that isn't shown, which has the transcripts. It hands Rust the lines at each scan (`reports_answers_set`), the window reads them (`reports_answers`, `reports-answers-changed`), and a press on one line of the list (`reports_answer_press`) goes back as an event (`report-answer-press`: go or close), as `report-go` does today; what didn't work comes back on the line. Taking the notice away needs nothing of the session, so Rust does it. A request that changed and that the page hasn't told of is listed from its file, without the two buttons, so an answer shows also while the page is stopped. So the window can't name a pane or a file, and closing still passes `close_requests_pane`'s checks. Only Hatobumi's report window may call these commands (`HATOBUMI_REPORT_WINDOW_COMMANDS`, given through `ReportHost.window_permission`)
 - At the bottom left "Settings" always shows, also with reports waiting (`reports_open_settings`)
-- When the last report ends, the window closes as in Tomarigi, unless an answer is still shown in it: then it shows what it shows with nothing waiting, and the next report that comes
+- When the last report ends, the window closes as in Tomarigi, unless an answer is still shown in it: then it shows what it shows with nothing waiting, and the next report that comes. Closed by the user (its close button or ⇧⌘W, after the dialog), it closes with answers in it too: they are kept, and are there the next time it opens
 - With nothing waiting ⌘W and ⇧⌘W close the window, which has no report to close
 - In Tomarigi's window none of this shows: the concierge has it
 
@@ -378,7 +378,7 @@ Starting at login isn't in the file: the system holds it, and a copy could say o
 
 - `tauri-plugin-autostart`, with the entry named `Hatobumi`: a LaunchAgent on macOS, the user's `Run` key on Windows (which the uninstaller removes, as it is named like the product), `~/.config/autostart` on Linux, where an AppImage is registered by its own path
 - The entry starts the app with `--at-login`: no window opens then, and waiting reports are noticed as usual. Started any other way the window opens
-- The switch shows what the system has, read when the section shows. At each launch an entry that is on but names another path (the app was moved) is written again
+- The switch shows what the system has, read when the section shows. At each launch an entry that is on is written again for the app that runs, if the program it names is gone (the app was moved). While that program is there it stays, so another copy opened once doesn't take it. An app that runs from a disk image or from where macOS keeps a quarantined app (`/Volumes`, `AppTranslocation`) never takes it
 - Known limit: on macOS an entry turned off in System Settings still counts as on, since the plugin only looks for the file. The note under the switch says where macOS lists it
 - Shown in the everyday build only: a dev or verify build would leave an entry for a file that goes away
 
@@ -502,6 +502,15 @@ With Hatobumi's verify build, after commits 6 and 8:
 4. An answer to a close request with the window closed: going to the pane, closing it, taking the notice away
 5. Beside a Tomarigi from before the split: each takes the skill from the other, both restarted, then the receiving one removed
 6. Log out and in with starting at login on: no window, and a report arrives. Turning it on writes the LaunchAgent only: launchd knows it from the next login, so without logging out it has to be loaded with `launchctl bootstrap` first
+
+### To put right after the first release
+
+None changes what the apps do, but for the first:
+- In a narrow case the settings and the report window with no report name a different button for the same row
+- What depends on a skill's state and on `is_hatobumi()` is spread over branches: one table of each
+- The tests in `reports.rs` go into a file of their own
+- `settings_file::SettingsApp` needs a name that says what it holds
+- The two settings folders' READMEs (`settings-file/`) are copies of each other for the most part
 
 ## Not in it
 

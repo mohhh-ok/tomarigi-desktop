@@ -468,7 +468,7 @@ mod app_commands {
 
     #[test]
     fn a_report_window_reaches_only_its_report_and_the_log() {
-        for c in REPORT_WINDOW_COMMANDS {
+        for c in REPORT_WINDOW_COMMANDS.iter().chain(HATOBUMI_REPORT_WINDOW_COMMANDS) {
             assert!(APP_COMMANDS.contains(c), "{c} isn't an app command");
             assert!(*c == "log" || c.starts_with("reports_"), "{c} isn't a report command");
         }
@@ -482,7 +482,7 @@ mod app_commands {
             "reports_went",
             "reports_focus_waiter",
         ] {
-            assert!(!REPORT_WINDOW_COMMANDS.contains(&c), "a report window must not call {c}");
+            assert!(!REPORT_WINDOW_COMMANDS.contains(&c) && !HATOBUMI_REPORT_WINDOW_COMMANDS.contains(&c), "a report window must not call {c}");
         }
     }
 
@@ -528,7 +528,7 @@ mod app_commands {
             callback: tauri::ipc::CallbackFn(0),
             error: tauri::ipc::CallbackFn(1),
             url: "tauri://localhost".parse().unwrap(),
-            body: tauri::ipc::InvokeBody::Json(serde_json::json!({ "line": "" })),
+            body: tauri::ipc::InvokeBody::Json(serde_json::json!({ "line": "", "answers": [] })),
             headers: Default::default(),
             invoke_key: tauri::test::INVOKE_KEY.into(),
         };
@@ -541,10 +541,10 @@ mod app_commands {
     fn a_report_window_is_refused_what_the_other_windows_may_call() {
         use tauri::Manager;
         let app = tauri::test::mock_builder()
-            .invoke_handler(tauri::generate_handler![crate::log, crate::window::get_window_mode])
+            .invoke_handler(tauri::generate_handler![crate::log, crate::window::get_window_mode, crate::hatobumi::answers::reports_answers_seen])
             .build(crate::context())
             .unwrap();
-        app.add_capability(crate::reports::window_capability()).unwrap();
+        app.add_capability(crate::reports::window_capability(None)).unwrap();
         let main = tauri::WebviewWindowBuilder::new(&app, "main", Default::default()).build().unwrap();
         let settings = tauri::WebviewWindowBuilder::new(&app, "settings", Default::default()).build().unwrap();
         let report = tauri::WebviewWindowBuilder::new(&app, "report-20261203-120000-0123abcd", Default::default()).build().unwrap();
@@ -553,6 +553,9 @@ mod app_commands {
         assert_eq!(ask(&main, "log"), Ok(()));
         assert_eq!(ask(&report, "log"), Ok(()));
         assert!(ask(&report, "get_window_mode").is_err(), "a report window must be refused the other windows' commands");
+        assert!(ask(&report, "reports_answers_seen").is_err(), "Tomarigi's report window must be refused Hatobumi's commands");
+        app.add_capability(crate::reports::window_capability(Some("hatobumi-report-window"))).unwrap();
+        assert_eq!(ask(&report, "reports_answers_seen"), Ok(()));
     }
 }
 

@@ -5225,7 +5225,9 @@ dependencies = [
  "tokio",
  "tomarigi-report-core",
  "tomarigi-test-dir",
+ "unicode-segmentation",
  "windows 0.62.2",
+ "windows-registry",
  "x11rb",
  "zbus",
 ]

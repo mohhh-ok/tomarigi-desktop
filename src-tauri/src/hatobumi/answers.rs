@@ -4,12 +4,14 @@
 use report_core::now_ms;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::cmp::Reverse;
 use std::collections::HashSet;
 use std::sync::Mutex;
 use tauri::{AppHandle, Emitter};
+use unicode_segmentation::UnicodeSegmentation;
 
 use super::sessions_page;
-use crate::{append_log, close_requests, settings_window};
+use crate::{append_log, close_requests, reports, settings_window};
 
 /// `CloseRequestLine` in src/lib/close-requests.ts, with what can be done as flags in place of functions
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -54,10 +56,11 @@ static TOLD: Mutex<Option<Told>> = Mutex::new(None);
 static SEEN: Mutex<Option<HashSet<(String, u64)>>> = Mutex::new(None);
 static SENT: Mutex<Vec<Line>> = Mutex::new(Vec::new());
 
-/// How long the page has to tell of a request that changed. AUTO_OPEN_WAIT_FOR_SESSIONS_MS in src/lib/reports.ts
+/// How long the page has to tell of a request that changed, or to ask for a report's window (arrivals.rs).
+/// AUTO_OPEN_WAIT_FOR_SESSIONS_MS in src/lib/reports.ts: it waits as long for the session's name
 pub(super) const PAGE_FIRST_MS: u64 = 5_000;
 
-/// The page's lines in its order, for the requests that stand as it told of them, then the others from their files.
+/// The page's lines, for the requests that stand as it told of them, and the others from their files, in the page's order.
 /// One the page left out for longer than it has to tell of a change is one it hides, as its session is being closed
 fn merged(told: &Told, requests: &[Value]) -> Vec<Line> {
     let of_file: Vec<Line> = requests.iter().filter_map(line_of).collect();
@@ -71,17 +74,36 @@ fn merged(told: &Told, requests: &[Value]) -> Vec<Line> {
         }
         lines.push(Line { name: before.map_or(f.name.clone(), |b| b.name.clone()), ..f });
     }
+    lines.sort_by_key(|l| (state_order(&l.state), Reverse(l.changed_at)));
     lines
+}
+
+/// STATE_ORDER in src/lib/close-requests.ts
+fn state_order(state: &str) -> usize {
+    ["closable", "not-yet", "no-answer", "checking"].iter().position(|s| *s == state).unwrap_or(usize::MAX)
+}
+
+/// `cutReason` in src/lib/close-requests.ts
+fn cut_reason(reason: &str) -> String {
+    const MAX: usize = 80;
+    // What JavaScript's \s and trim take
+    let space = |c: char| c == '\u{feff}' || (c.is_whitespace() && c != '\u{85}');
+    let words: Vec<&str> = reason.split(space).filter(|w| !w.is_empty()).collect();
+    let joined = words.join(" ");
+    let text = joined.trim_end_matches(['.', '。', '．', '।']);
+    match text.grapheme_indices(true).nth(MAX) {
+        Some((end, _)) => format!("{}…", text[..end].trim_end()),
+        None => text.to_string(),
+    }
 }
 
 fn line_of(r: &Value) -> Option<Line> {
     let text = |k: &str| r[k].as_str().map(str::to_string);
-    let folder = |cwd: String| cwd.trim_end_matches(['/', '\\']).rsplit(['/', '\\']).next().filter(|n| !n.is_empty()).map(str::to_string);
     let state = text("state")?;
     Some(Line {
         key: format!("{}-{}", text("agent")?, text("sessionId")?),
-        name: text("cwd").and_then(folder).unwrap_or_else(|| text("decider").unwrap_or_default().chars().take(8).collect()),
-        reason: text("reason").filter(|_| state == "not-yet"),
+        name: r["cwd"].as_str().filter(|c| !c.is_empty()).map(|c| reports::folder_name(c).to_string()).unwrap_or_else(|| text("decider").unwrap_or_default().chars().take(8).collect()),
+        reason: r["reason"].as_str().filter(|_| state == "not-yet").map(cut_reason),
         state,
         changed_at: r["answeredAt"].as_u64().or(r["requestedAt"].as_u64())?,
         can_go: false,
@@ -190,6 +212,24 @@ mod tests {
         let hidden = Told { lines: Vec::new(), at: 100 + PAGE_FIRST_MS };
         assert!(merged(&hidden, &[request("a", "closable", 100)]).is_empty());
         assert_eq!(merged(&hidden, &[request("a", "closable", 101)]).len(), 1, "it may not have heard of it yet");
+    }
+
+    // The page's side of the same file: tests/close-requests.test.ts
+    #[test]
+    fn a_line_from_its_file_is_the_pages() {
+        let cases: Value = serde_json::from_str(include_str!("../../../tests/fixtures/close-request-lines.json")).unwrap();
+        let lines = merged(&Told::default(), cases["requests"].as_array().unwrap());
+        let shown: Vec<Value> = lines
+            .iter()
+            .map(|l| {
+                let mut line = json!({ "key": l.key, "state": l.state, "name": l.name, "changedAt": l.changed_at });
+                if let Some(reason) = &l.reason {
+                    line["reason"] = json!(reason);
+                }
+                line
+            })
+            .collect();
+        assert_eq!(json!(shown), cases["lines"]);
     }
 
     #[test]

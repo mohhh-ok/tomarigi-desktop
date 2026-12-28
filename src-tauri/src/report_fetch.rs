@@ -22,7 +22,9 @@ use tauri::{AppHandle, Emitter};
 const MAX_REDIRECTS: usize = 10;
 // Some servers refuse a request without one (upload.wikimedia.org answers 403). The app and its version only: nothing
 // about the user or the computer
-const USER_AGENT: &str = concat!("Tomarigi/", env!("CARGO_PKG_VERSION"));
+fn user_agent() -> String {
+    format!("{}/{}", crate::this_app::get().app.name, env!("CARGO_PKG_VERSION"))
+}
 const RESOLVE_LIMIT: Duration = Duration::from_secs(2);
 // How often a fetch waiting on the network looks at its stop flag: deleting a report's folder waits about this long
 const STOP_CHECK: Duration = Duration::from_millis(250);
@@ -332,7 +334,7 @@ fn without_credentials(mut url: Url) -> Url {
 /// can't be built: then nothing is fetched, rather than a client without the pins
 fn client(pins: &HashMap<String, Result<Vec<IpAddr>, (Failure, bool)>>) -> Option<reqwest::Client> {
     let mut b =
-        reqwest::Client::builder().no_proxy().redirect(reqwest::redirect::Policy::none()).user_agent(USER_AGENT);
+        reqwest::Client::builder().no_proxy().redirect(reqwest::redirect::Policy::none()).user_agent(user_agent());
     for (host, got) in pins {
         if let Ok(ips) = got {
             // The port here is ignored: the address's own port is used

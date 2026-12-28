@@ -230,7 +230,10 @@ fn refuse(reports: &Path, id: &str, why: &str, waiter: Option<Waiter>, now: u64)
     let result = json!({
         "status": "error",
         "reason": "refused",
-        "message": format!("Tomarigi couldn't take the report ({why}). Tell the user so in one line, and write the reply in the conversation."),
+        "message": format!(
+            "{} couldn't take the report ({why}). Tell the user so in one line, and write the reply in the conversation.",
+            crate::this_app::get().app.name
+        ),
     });
     let mut meta = json!({ "handover": true, "refusedAt": now });
     if let Some(w) = waiter {

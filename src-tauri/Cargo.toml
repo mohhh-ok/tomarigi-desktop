@@ -53,6 +53,8 @@ tokio = { version = "1", features = ["time", "sync"] }
 rusqlite = { version = "0.44", features = ["bundled"] }
 # The local time of a report in Hatobumi's menu (hatobumi/menu.rs)
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
+# Characters as the user sees them, for cutting a session's reason as the page does (hatobumi/answers.rs)
+unicode-segmentation = "1"
 # What the report command and the app agree on: the media kinds, the folders, a process's start time (reports.rs)
 report_core = { package = "tomarigi-report-core", path = "report-core" }
 # Processes: a process's start time on every OS, and on Windows (no `ps` / `lsof`) liveness, parents, command lines,
@@ -146,6 +148,8 @@ windows = { version = "0.62", features = [
   # Replacing a file with its permissions kept (ReplaceFileW in secret_write.rs)
   "Win32_Storage_FileSystem",
 ] }
+# The program Hatobumi's login entry starts (hatobumi/login.rs). The 0.6 that tauri-plugin-autostart already links
+windows-registry = "0.6"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 # The folder picker uses GTK on Linux (tauri already links GTK 3)

@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { HATOBUMI_FILE, HATOBUMI_SETTINGS } from "../src/hatobumi/settings-file-hatobumi";
 import { AGENTS } from "../src/lib/agents";
+import { AUTO_OPEN_WAIT_FOR_SESSIONS_MS } from "../src/lib/reports";
 import { SRC } from "./helpers/files";
 import { reachedFrom } from "./helpers/import-graph";
 
@@ -92,12 +93,17 @@ describe("Hatobumi's build", () => {
 
   test("each command its pages call is allowed to one of its windows", () => {
     const text = [...reached.keys()].map((f) => readFileSync(join(SRC, f), "utf8")).join("\n");
-    const allowed = [...listOf("HATOBUMI_COMMANDS"), ...listOf("REPORT_WINDOW_COMMANDS")];
+    const allowed = [...listOf("HATOBUMI_COMMANDS"), ...listOf("REPORT_WINDOW_COMMANDS"), ...listOf("HATOBUMI_REPORT_WINDOW_COMMANDS")];
     // The scan has the code of every agent; Hatobumi watches none of these
     const otherAgents = /^(opencode|sakana)_/;
     const called = listOf("APP_COMMANDS").filter((c) => text.includes(`"${c}"`));
     expect(called.length).toBeGreaterThan(50);
     expect(called.filter((c) => !allowed.includes(c) && !otherAgents.test(c))).toEqual([]);
+  });
+
+  test("the app waits for the page as long as the page waits for a session's name", () => {
+    const ms = tauri("src/hatobumi/answers.rs").match(/PAGE_FIRST_MS: u64 = ([\d_]+);/)![1];
+    expect(Number(ms.replaceAll("_", ""))).toBe(AUTO_OPEN_WAIT_FOR_SESSIONS_MS);
   });
 
   test("the configuration builds Hatobumi's page and command, for its own update file", () => {
