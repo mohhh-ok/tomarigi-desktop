@@ -34,6 +34,11 @@ pub const APPS: &[App] = &[
     },
 ];
 
+/// The app that a skill's mark names as the one the reports go to. A mark without it is from before there were two apps
+pub fn app_receiving(receiver: Option<&str>) -> Option<&'static App> {
+    APPS.iter().find(|app| app.receiver == receiver.unwrap_or(APPS[0].receiver))
+}
+
 /// The app of an identifier and the build's name after it: "" for the everyday build, `dev`, `verify` or another name of
 /// letters, digits and `-`. None for any other identifier, never another app's. `const`, so the command can refuse to be
 /// built for one

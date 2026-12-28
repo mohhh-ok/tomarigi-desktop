@@ -1346,6 +1346,14 @@
   "reportsSkillOtherBuild": {
     "message": "Raporty trafiają do innej wersji Tomarigi zainstalowanej na tym komputerze. Naciśnij „Zastąp”, aby przychodziły do tej aplikacji."
   },
+  "reportsSkillOtherApp": {
+    "message": "Raporty trafiają do aplikacji $APP$ zainstalowanej na tym komputerze. Naciśnij „Zastąp”, aby przychodziły do tej aplikacji.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Ustawienia raportów są nieaktualne, więc raporty nie przychodzą. Naciśnij „Włącz”, aby to naprawić."
   },

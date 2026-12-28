@@ -1346,6 +1346,14 @@
   "reportsSkillOtherBuild": {
     "message": "このコンピュータに入っている別の版の Tomarigi に、報告が届いています。「置き換える」を押すと、このアプリに届くようになります。"
   },
+  "reportsSkillOtherApp": {
+    "message": "このコンピュータに入っている $APP$ に、報告が届いています。「置き換える」を押すと、このアプリに届くようになります。",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "報告の設定が古くなっていて、届きません。「使えるようにする」を押すと直ります。"
   },

@@ -1346,6 +1346,14 @@
   "reportsSkillOtherBuild": {
     "message": "Berichte gehen an eine andere auf diesem Computer installierte Version von Tomarigi. Drücken Sie „Ersetzen“, damit sie in diese App kommen."
   },
+  "reportsSkillOtherApp": {
+    "message": "Berichte gehen an die auf diesem Computer installierte App $APP$. Drücken Sie „Ersetzen“, damit sie in diese App kommen.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Die Einrichtung für Berichte ist veraltet, daher kommen keine an. Drücken Sie „Aktivieren“, um es zu beheben."
   },

@@ -1346,6 +1346,14 @@
   "reportsSkillOtherBuild": {
     "message": "Les rapports arrivent dans une autre version de Tomarigi installée sur cet ordinateur. Appuyez sur « Remplacer » pour qu'ils arrivent dans cette app."
   },
+  "reportsSkillOtherApp": {
+    "message": "Les rapports arrivent dans $APP$, installée sur cet ordinateur. Appuyez sur « Remplacer » pour qu'ils arrivent dans cette app.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "La configuration des rapports est obsolète, donc ils n'arrivent pas. Appuyez sur « Activer » pour corriger."
   },

@@ -1346,6 +1346,14 @@
   "reportsSkillOtherBuild": {
     "message": "Poročila gredo v drugo različico Tomarigija, nameščeno v tem računalniku. Pritisnite »Zamenjaj«, da bodo prihajala v to aplikacijo."
   },
+  "reportsSkillOtherApp": {
+    "message": "Poročila gredo v aplikacijo $APP$, nameščeno v tem računalniku. Pritisnite »Zamenjaj«, da bodo prihajala v to aplikacijo.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Nastavitev poročil je zastarela, zato ne prihajajo. Za popravilo pritisnite »Vklopi«."
   },

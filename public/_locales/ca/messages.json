@@ -1346,6 +1346,14 @@
   "reportsSkillOtherBuild": {
     "message": "Els informes van a una altra versió de Tomarigi instal·lada en aquest ordinador. Prem «Reemplaça» perquè arribin a aquesta app."
   },
+  "reportsSkillOtherApp": {
+    "message": "Els informes van a $APP$, instal·lada en aquest ordinador. Prem «Reemplaça» perquè arribin a aquesta app.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "La configuració dels informes està desfasada, així que no arriben. Prem «Activa» per arreglar-ho."
   },

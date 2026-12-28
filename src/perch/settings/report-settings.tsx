@@ -20,7 +20,7 @@ const reveal = (path: string) => {
   if (path) void import("@tauri-apps/plugin-opener").then((m) => m.revealItemInDir(path)).catch(() => {});
 };
 
-export type SkillStateName = "missing" | "ours" | "other-build" | "other-checkout" | "broken" | "foreign";
+export type SkillStateName = "missing" | "ours" | "other-app" | "other-build" | "other-checkout" | "broken" | "foreign";
 
 export interface SkillRow {
   id: string;
@@ -28,6 +28,8 @@ export interface SkillRow {
   folder: string;
   installed: boolean;
   state: SkillStateName;
+  /** With other-app: that app's name */
+  app?: string | null;
   path: string;
   absolute: string;
 }
@@ -44,6 +46,7 @@ export function mockSkillRows(param: string | null): SkillRow[] {
     folder,
     installed: state !== "none",
     state: (state === "none" ? "missing" : state) as SkillStateName,
+    app: state === "other-app" ? "Hatobumi" : null,
     path: `${skills}/tomarigi-report`,
     absolute: `${skills.replace(/^~/, MOCK_HOME)}/tomarigi-report`,
   });
@@ -78,7 +81,7 @@ function isRegistered(row: SkillRow): boolean {
  * none where it is on already, the agent isn't installed, or something not Tomarigi's is at the place */
 export function registerButton(row: SkillRow): RegisterButton | null {
   if (!row.installed || isRegistered(row) || row.state === "foreign") return null;
-  return row.state === "other-build" || row.state === "other-checkout" ? "reportsSkillReplace" : "reportsSkillRegister";
+  return row.state.startsWith("other-") ? "reportsSkillReplace" : "reportsSkillRegister";
 }
 
 function RegisterButtonOf({ row, onPress }: { row: SkillRow; onPress: () => void }) {
@@ -150,6 +153,8 @@ function stateText(row: SkillRow, justRegistered: boolean): string {
       return t("reportsSkillMissing");
     case "ours":
       return justRegistered ? t("reportsSkillJustRegistered") : t("reportsSkillOurs");
+    case "other-app":
+      return t("reportsSkillOtherApp", row.app ?? "");
     // A development copy reads the same: either way another Tomarigi gets the reports
     case "other-build":
     case "other-checkout":

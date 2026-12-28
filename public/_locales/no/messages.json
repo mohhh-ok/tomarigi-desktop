@@ -1346,6 +1346,14 @@
   "reportsSkillOtherBuild": {
     "message": "Rapportene går til en annen versjon av Tomarigi som er installert på denne datamaskinen. Trykk på «Erstatt» for å få dem til denne appen."
   },
+  "reportsSkillOtherApp": {
+    "message": "Rapportene går til $APP$, som er installert på denne datamaskinen. Trykk på «Erstatt» for å få dem til denne appen.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Oppsettet for rapporter er utdatert, så de kommer ikke fram. Trykk på «Slå på» for å rette det."
   },

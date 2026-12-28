@@ -27,6 +27,7 @@ const REPORT_SCENES = [
   ["registered", "ours,ours"],
   ["registered-now", "missing,missing"],
   ["other-build", "other-build,other-checkout"],
+  ["other-app", "other-app,ours"],
   ["foreign", "foreign,missing"],
   ["broken", "broken,missing"],
   ["not-installed", "missing,none"],

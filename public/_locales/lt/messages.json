@@ -1346,6 +1346,14 @@
   "reportsSkillOtherBuild": {
     "message": "Ataskaitos keliauja į kitą šiame kompiuteryje įdiegtą Tomarigi versiją. Paspauskite „Pakeisti“, kad jos ateitų į šią programą."
   },
+  "reportsSkillOtherApp": {
+    "message": "Ataskaitos keliauja į šiame kompiuteryje įdiegtą programą $APP$. Paspauskite „Pakeisti“, kad jos ateitų į šią programą.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Ataskaitų nustatymas pasenęs, todėl jos neateina. Paspauskite „Įjungti“, kad pataisytumėte."
   },

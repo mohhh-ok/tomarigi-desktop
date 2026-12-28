@@ -1346,6 +1346,14 @@
   "reportsSkillOtherBuild": {
     "message": "Ziņojumi nonāk citā šajā datorā instalētā Tomarigi versijā. Nospiediet “Aizstāt”, lai tie nonāktu šajā lietotnē."
   },
+  "reportsSkillOtherApp": {
+    "message": "Ziņojumi nonāk šajā datorā instalētajā lietotnē $APP$. Nospiediet “Aizstāt”, lai tie nonāktu šajā lietotnē.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Ziņojumu iestatījums ir novecojis, tāpēc tie nepienāk. Nospiediet “Ieslēgt”, lai to salabotu."
   },

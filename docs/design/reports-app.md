@@ -233,7 +233,7 @@ Each is a commit that works by itself, with the typecheck and the tests of what 
 
 ## Detailed design of the reports app
 
-Step 2 of "Order of the work". Claude's own decisions; may be changed. Built so far: 1 and 2 of "Order of step 2". "Tomarigi" below is today's app, "Hatobumi" the reports app.
+Step 2 of "Order of the work". Claude's own decisions; may be changed. Built so far: 1 to 3 of "Order of step 2". "Tomarigi" below is today's app, "Hatobumi" the reports app.
 
 ### Found before designing it
 
@@ -392,7 +392,7 @@ The mark, `tomarigi-app.json`:
 
 - `app` stays Tomarigi's identifier in Hatobumi's too: that is what a Tomarigi from before the split looks at. It then takes Hatobumi's for another build of its own, offers "Replace" and can take the reports back. Its words, "another version of Tomarigi", can't be changed any more
 - `receiver` is new. Without it the mark is Tomarigi's
-- `program` is new and in copies only (Windows, AppImage: the AppImage file). When that file is gone, the copy is broken, as a link to a removed app is. A copy from before the split has none and shows as registered until it is replaced; one press on "Replace" works all the same
+- `program` is new and in copies only (Windows, AppImage: the AppImage file). When that file is gone, the copy is broken, as a link to a removed app is; the build that made it refreshes it at its next launch instead, for then the app was only moved. A copy from before the split has none and shows as registered until it is replaced; one press on "Replace" works all the same
 
 | At the skill's place | State | The row says | Button |
 | --- | --- | --- | --- |

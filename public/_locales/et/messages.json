@@ -1346,6 +1346,14 @@
   "reportsSkillOtherBuild": {
     "message": "Aruanded lähevad selles arvutis olevasse teise Tomarigi versiooni. Vajuta „Asenda”, et need jõuaksid sellesse rakendusse."
   },
+  "reportsSkillOtherApp": {
+    "message": "Aruanded lähevad selles arvutis olevasse rakendusse $APP$. Vajuta „Asenda”, et need jõuaksid sellesse rakendusse.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Aruannete seadistus on aegunud, nii et need ei jõua kohale. Parandamiseks vajuta „Lülita sisse”."
   },

@@ -1346,6 +1346,14 @@
   "reportsSkillOtherBuild": {
     "message": "Báo cáo đang được gửi đến một phiên bản Tomarigi khác cài trên máy tính này. Nhấn “Thay thế” để báo cáo đến ứng dụng này."
   },
+  "reportsSkillOtherApp": {
+    "message": "Báo cáo đang được gửi đến $APP$ cài trên máy tính này. Nhấn “Thay thế” để báo cáo đến ứng dụng này.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Thiết lập báo cáo đã cũ nên báo cáo không đến. Nhấn “Bật” để sửa."
   },

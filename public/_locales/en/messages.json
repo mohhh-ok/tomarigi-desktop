@@ -1346,6 +1346,14 @@
   "reportsSkillOtherBuild": {
     "message": "Reports are going to another version of Tomarigi installed on this computer. Press “Replace” to have them come to this app."
   },
+  "reportsSkillOtherApp": {
+    "message": "Reports are going to $APP$, installed on this computer. Press “Replace” to have them come to this app.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "The report setup is out of date, so reports don't come. Press “Turn on” to fix it."
   },

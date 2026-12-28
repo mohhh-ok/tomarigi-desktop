@@ -1346,6 +1346,14 @@
   "reportsSkillOtherBuild": {
     "message": "報告正送到這台電腦上安裝的另一個版本的 Tomarigi。按「取代」後，報告就會送到這個應用程式。"
   },
+  "reportsSkillOtherApp": {
+    "message": "報告正送到這台電腦上安裝的 $APP$。按「取代」後，報告就會送到這個應用程式。",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "報告的設定已過期，所以收不到報告。按「啟用」即可修復。"
   },

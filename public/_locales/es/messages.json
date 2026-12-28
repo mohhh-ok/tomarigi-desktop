@@ -1346,6 +1346,14 @@
   "reportsSkillOtherBuild": {
     "message": "Los informes están llegando a otra versión de Tomarigi instalada en este ordenador. Pulsa «Reemplazar» para que lleguen a esta app."
   },
+  "reportsSkillOtherApp": {
+    "message": "Los informes están llegando a $APP$, instalada en este ordenador. Pulsa «Reemplazar» para que lleguen a esta app.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "La configuración de los informes está desactualizada, así que no llegan. Pulsa «Activar» para arreglarlo."
   },

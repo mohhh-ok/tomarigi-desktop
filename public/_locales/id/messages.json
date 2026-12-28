@@ -1346,6 +1346,14 @@
   "reportsSkillOtherBuild": {
     "message": "Laporan sedang masuk ke versi lain Tomarigi yang terpasang di komputer ini. Tekan “Ganti” agar laporan datang ke aplikasi ini."
   },
+  "reportsSkillOtherApp": {
+    "message": "Laporan sedang masuk ke $APP$ yang terpasang di komputer ini. Tekan “Ganti” agar laporan datang ke aplikasi ini.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Pengaturan laporan sudah usang, jadi laporan tidak datang. Tekan “Aktifkan” untuk memperbaikinya."
   },

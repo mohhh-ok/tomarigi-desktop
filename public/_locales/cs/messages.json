@@ -1346,6 +1346,14 @@
   "reportsSkillOtherBuild": {
     "message": "Zprávy chodí do jiné verze Tomarigi nainstalované na tomto počítači. Stiskněte „Nahradit“, aby chodily do této aplikace."
   },
+  "reportsSkillOtherApp": {
+    "message": "Zprávy chodí do aplikace $APP$ nainstalované na tomto počítači. Stiskněte „Nahradit“, aby chodily do této aplikace.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Nastavení zpráv je zastaralé, takže nechodí. Stiskněte „Zapnout“ a opraví se to."
   },

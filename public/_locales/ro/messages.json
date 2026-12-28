@@ -1346,6 +1346,14 @@
   "reportsSkillOtherBuild": {
     "message": "Rapoartele ajung la o altă versiune de Tomarigi instalată pe acest computer. Apăsați „Înlocuiește” ca să vină în această aplicație."
   },
+  "reportsSkillOtherApp": {
+    "message": "Rapoartele ajung la aplicația $APP$ instalată pe acest computer. Apăsați „Înlocuiește” ca să vină în această aplicație.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Configurarea rapoartelor este învechită, așa că nu ajung. Apăsați „Activează” ca să reparați."
   },

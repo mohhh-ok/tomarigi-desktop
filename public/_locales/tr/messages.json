@@ -1346,6 +1346,14 @@
   "reportsSkillOtherBuild": {
     "message": "Raporlar bu bilgisayarda kurulu başka bir Tomarigi sürümüne gidiyor. Bu uygulamaya gelmeleri için “Değiştir”e basın."
   },
+  "reportsSkillOtherApp": {
+    "message": "Raporlar bu bilgisayarda kurulu $APP$ uygulamasına gidiyor. Bu uygulamaya gelmeleri için “Değiştir”e basın.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Rapor ayarı eskimiş, bu yüzden raporlar gelmiyor. Düzeltmek için “Etkinleştir”e basın."
   },

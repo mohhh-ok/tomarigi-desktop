@@ -1346,6 +1346,14 @@
   "reportsSkillOtherBuild": {
     "message": "Raportit menevät toiseen tälle tietokoneelle asennettuun Tomarigin versioon. Paina ”Korvaa”, niin ne tulevat tähän sovellukseen."
   },
+  "reportsSkillOtherApp": {
+    "message": "Raportit menevät tälle tietokoneelle asennettuun $APP$-sovellukseen. Paina ”Korvaa”, niin ne tulevat tähän sovellukseen.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Raporttien asetus on vanhentunut, joten ne eivät tule perille. Korjaa se painamalla ”Ota käyttöön”."
   },

@@ -1346,6 +1346,14 @@
   "reportsSkillOtherBuild": {
     "message": "Správy chodia do inej verzie Tomarigi nainštalovanej na tomto počítači. Stlačte „Nahradiť“, aby chodili do tejto aplikácie."
   },
+  "reportsSkillOtherApp": {
+    "message": "Správy chodia do aplikácie $APP$ nainštalovanej na tomto počítači. Stlačte „Nahradiť“, aby chodili do tejto aplikácie.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Nastavenie správ je zastarané, takže nechodia. Stlačte „Zapnúť“ a opraví sa to."
   },

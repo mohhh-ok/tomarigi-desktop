@@ -5,6 +5,7 @@
 use crate::private_fs::remove_entry;
 use crate::settings_file::display_path;
 use crate::{append_log, expand, home, this_app};
+use report_core::apps::{app_receiving, App};
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::fs;
@@ -12,8 +13,9 @@ use std::path::{Path, PathBuf};
 use tauri::{AppHandle, Manager};
 
 const SKILL_NAME: &str = report_core::SKILL_NAME;
-// The mark in the skill folder that it is this app's: `{ "app" }` in the bundled folder and the checkout, with
-// `identifier` and `version` in a copy
+// The mark in the skill folder that it is of an app of this repo: `{ "app" }` in the bundled folder and the checkout, with
+// `identifier`, `version` and `program` in a copy. `app` is Tomarigi's identifier in every app's, as a Tomarigi from
+// before there were two looks for that; `receiver` says which app's it is (docs/design/reports-app.md "Which app receives (A9, A10)")
 const MARK: &str = "tomarigi-app.json";
 // R19's text, which the lines the user pasted point at (R27; `pasteFileName` in src/lib/report-paste-text.ts), so a
 // copy refreshed at launch carries the new text
@@ -23,6 +25,8 @@ const TEXT_FILES: [&str; 2] = ["reply-as-report.ja.md", "reply-as-report.en.md"]
 pub(crate) enum SkillState {
     Missing,
     Ours,
+    /// Another app's link or copy, with that app's name
+    OtherApp(&'static str),
     /// Another build's link or copy; `checkout` when it is a checkout of this repo (a dev run's)
     OtherBuild { checkout: bool },
     Broken,
@@ -39,21 +43,37 @@ pub(crate) enum Own {
 #[derive(Debug, Default)]
 struct Mark {
     app: String,
+    receiver: Option<String>,
     identifier: Option<String>,
     version: Option<String>,
+    program: Option<String>,
 }
 
 fn mark_of(folder: &Path) -> Option<Mark> {
     let v = crate::private_fs::read_json(&folder.join(MARK))?;
+    let text = |key: &str| v[key].as_str().map(str::to_string);
     Some(Mark {
-        app: v["app"].as_str()?.to_string(),
-        identifier: v["identifier"].as_str().map(str::to_string),
-        version: v["version"].as_str().map(str::to_string),
+        app: text("app")?,
+        receiver: text("receiver"),
+        identifier: text("identifier"),
+        version: text("version"),
+        program: text("program"),
     })
 }
 
-fn is_this_app(folder: &Path) -> bool {
+fn is_of_these_apps(folder: &Path) -> bool {
     mark_of(folder).is_some_and(|m| m.app == report_core::APP_IDENTIFIER)
+}
+
+/// The app another than `this` that the mark names
+fn other_app(mark: &Mark, this: &App) -> Option<SkillState> {
+    let app = app_receiving(mark.receiver.as_deref())?;
+    (app != this).then_some(SkillState::OtherApp(app.name))
+}
+
+/// The file whose going tells that the app is gone: the AppImage, else the app's program
+fn app_file() -> Option<PathBuf> {
+    std::env::var_os("APPIMAGE").filter(|_| is_appimage()).map(PathBuf::from).or_else(|| std::env::current_exe().ok())
 }
 
 /// A checkout of this repo's skill folder, also from before the mark was added
@@ -70,6 +90,10 @@ fn same_place(a: &Path, b: &Path) -> bool {
 
 /// What `<skills folder>/tomarigi-report` is, for this build
 pub(crate) fn skill_state(path: &Path, own: &Own) -> SkillState {
+    skill_state_for(path, own, this_app::get().app)
+}
+
+fn skill_state_for(path: &Path, own: &Own, this: &App) -> SkillState {
     let Ok(meta) = fs::symlink_metadata(path) else { return SkillState::Missing };
     if meta.file_type().is_symlink() {
         let Ok(to) = fs::read_link(path) else { return SkillState::Foreign };
@@ -82,10 +106,15 @@ pub(crate) fn skill_state(path: &Path, own: &Own) -> SkillState {
         if !path.exists() {
             return SkillState::Broken;
         }
+        let mark = mark_of(&to).filter(|m| m.app == report_core::APP_IDENTIFIER);
+        // Before the checkout: a Tomarigi dev run takes back what another checkout has, never what another app has
+        if let Some(other) = mark.as_ref().and_then(|m| other_app(m, this)) {
+            return other;
+        }
         if is_checkout_skill(&to) {
             return SkillState::OtherBuild { checkout: true };
         }
-        return if is_this_app(&to) { SkillState::OtherBuild { checkout: false } } else { SkillState::Foreign };
+        return if mark.is_some() { SkillState::OtherBuild { checkout: false } } else { SkillState::Foreign };
     }
     if !meta.is_dir() {
         return SkillState::Foreign;
@@ -93,7 +122,8 @@ pub(crate) fn skill_state(path: &Path, own: &Own) -> SkillState {
     match mark_of(path) {
         Some(m) if m.app == report_core::APP_IDENTIFIER => match (own, &m.identifier) {
             (Own::Copy { identifier, .. }, Some(id)) if id == identifier => SkillState::Ours,
-            _ => SkillState::OtherBuild { checkout: false },
+            _ if m.program.as_ref().is_some_and(|p| !Path::new(p).exists()) => SkillState::Broken,
+            _ => other_app(&m, this).unwrap_or(SkillState::OtherBuild { checkout: false }),
         },
         _ => SkillState::Foreign,
     }
@@ -208,7 +238,13 @@ fn write_copy(path: &Path, skill: &Path, program: &Path, identifier: &str, versi
     fs::create_dir_all(&tmp)?;
     let written = (|| {
         // The mark first, so a copy left half-written by a crash already says it is this app's and the next launch deletes it
-        let mark = json!({ "app": report_core::APP_IDENTIFIER, "identifier": identifier, "version": version });
+        let mark = json!({
+            "app": report_core::APP_IDENTIFIER,
+            "receiver": this_app::get().app.receiver,
+            "identifier": identifier,
+            "version": version,
+            "program": app_file(),
+        });
         fs::write(tmp.join(MARK), mark.to_string())?;
         fs::copy(skill.join("SKILL.md"), tmp.join("SKILL.md"))?;
         for name in TEXT_FILES {
@@ -288,11 +324,11 @@ fn clean_leftovers_with(skills: &Path, running: impl Fn(u32) -> bool) {
             continue;
         }
         let ours = if name.starts_with(&format!("{SKILL_NAME}.old-")) {
-            is_this_app(&path)
+            is_of_these_apps(&path)
         } else if let Some(pid) = name.strip_prefix(&format!("{SKILL_NAME}.tmp-")) {
             let Ok(pid) = pid.parse::<u32>() else { continue };
             let empty = fs::read_dir(&path).is_ok_and(|mut d| d.next().is_none());
-            !running(pid) && (empty || is_this_app(&path))
+            !running(pid) && (empty || is_of_these_apps(&path))
         } else {
             false
         };
@@ -391,7 +427,11 @@ pub(crate) fn at_launch(app: &AppHandle) {
         let path = folder.skills.join(SKILL_NAME);
         let state = skill_state(&path, &own);
         if let Own::Copy { version, .. } = &own {
-            let stale = state == SkillState::Ours && mark_of(&path).and_then(|m| m.version).as_deref() != Some(version);
+            // Of the version before, or saying the place the app was at before it was moved
+            let stale = state == SkillState::Ours
+                && mark_of(&path).is_none_or(|m| {
+                    m.version.as_deref() != Some(version) || m.program.map(PathBuf::from) != app_file()
+                });
             if stale {
                 if let Err(e) = refresh(&path, &own, &skill) {
                     append_log(&format!("[reports] {e}"));
@@ -412,6 +452,7 @@ pub(crate) fn at_launch(app: &AppHandle) {
             SkillState::OtherBuild { checkout: false } => {
                 append_log(&format!("[reports] left {shown}: registered by an installed Tomarigi"))
             }
+            SkillState::OtherApp(name) => append_log(&format!("[reports] left {shown}: registered by {name}")),
             SkillState::Foreign => append_log(&format!("[reports] left {shown}: not this app's skill")),
         }
     }
@@ -435,8 +476,10 @@ pub(crate) struct SkillRow {
     /// The agent's folder as the user knows it (`~/.claude`), told apart when there are several
     folder: String,
     installed: bool,
-    /// missing | ours | other-build | other-checkout | broken | foreign
+    /// missing | ours | other-app | other-build | other-checkout | broken | foreign
     state: &'static str,
+    /// The other app's name, with other-app
+    app: Option<&'static str>,
     /// Where the skill is (`~/.claude/skills/tomarigi-report`), for the row's words
     path: String,
     /// The same place in full, for showing it in the file manager
@@ -447,6 +490,7 @@ fn state_name(state: &SkillState) -> &'static str {
     match state {
         SkillState::Missing => "missing",
         SkillState::Ours => "ours",
+        SkillState::OtherApp(_) => "other-app",
         SkillState::OtherBuild { checkout: false } => "other-build",
         SkillState::OtherBuild { checkout: true } => "other-checkout",
         SkillState::Broken => "broken",
@@ -461,8 +505,10 @@ fn rows(app: &AppHandle) -> Vec<SkillRow> {
         .into_iter()
         .map(|f| {
             let path = f.skills.join(SKILL_NAME);
+            let state = skill_state(&path, &own);
             SkillRow {
-                state: state_name(&skill_state(&path, &own)),
+                state: state_name(&state),
+                app: if let SkillState::OtherApp(name) = state { Some(name) } else { None },
                 installed: f.home.is_dir(),
                 folder: display_path(&home, &f.home),
                 path: display_path(&home, &path),
@@ -570,6 +616,52 @@ mod tests {
 
     #[cfg(unix)]
     #[test]
+    fn the_other_apps_skill_is_told_apart_from_another_build() {
+        use std::os::unix::fs::symlink;
+        let [tomarigi, hatobumi] = report_core::apps::APPS else { panic!("two apps") };
+        let dir = tmp("other-app");
+        let mark = |more: Value| {
+            let mut m = json!({ "app": report_core::APP_IDENTIFIER });
+            m.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+            Some(m)
+        };
+        let repo = dir.join("repo");
+        fs::create_dir_all(repo.join("src-tauri")).unwrap();
+        fs::write(repo.join("src-tauri/tauri.conf.json"), r#"{"identifier": "net.mohtech.tomarigi-desktop"}"#).unwrap();
+        fs::write(dir.join("program"), "x").unwrap();
+        let (here, gone) = (dir.join("program"), dir.join("removed"));
+        let link = |name: &str, to: &Path| {
+            let at = dir.join("skills").join(name).join(SKILL_NAME);
+            fs::create_dir_all(at.parent().unwrap()).unwrap();
+            symlink(to, &at).unwrap();
+        };
+        let at = |name: &str| dir.join("skills").join(name).join(SKILL_NAME);
+        link("tomarigi", &skill_folder(&dir.join("T.app/skills/tomarigi-report"), mark(json!({}))));
+        link("hatobumi", &skill_folder(&dir.join("H.app/skills/tomarigi-report"), mark(json!({ "receiver": "hatobumi" }))));
+        link("hatobumi-checkout", &skill_folder(&repo.join("skills/tomarigi-report"), mark(json!({ "receiver": "hatobumi" }))));
+        skill_folder(&at("copy-before-the-split"), mark(json!({ "identifier": "net.mohtech.tomarigi-desktop" })));
+        skill_folder(&at("copy-here"), mark(json!({ "receiver": "hatobumi", "identifier": "net.mohtech.hatobumi", "program": here })));
+        skill_folder(&at("copy-gone"), mark(json!({ "receiver": "hatobumi", "identifier": "net.mohtech.hatobumi", "program": gone })));
+
+        let own = |identifier: &str| Own::Copy { identifier: identifier.into(), version: "1".into() };
+        let (own_t, own_h) = (own(tomarigi.identifier), own(hatobumi.identifier));
+        let other = |app: &App| SkillState::OtherApp(if app == tomarigi { "Tomarigi" } else { "Hatobumi" });
+        for (name, for_tomarigi, for_hatobumi) in [
+            ("tomarigi", SkillState::OtherBuild { checkout: false }, other(tomarigi)),
+            ("hatobumi", other(hatobumi), SkillState::OtherBuild { checkout: false }),
+            ("hatobumi-checkout", other(hatobumi), SkillState::OtherBuild { checkout: true }),
+            ("copy-before-the-split", SkillState::Ours, other(tomarigi)),
+            ("copy-here", other(hatobumi), SkillState::Ours),
+            // Its own app moved: refreshed at launch, not broken
+            ("copy-gone", SkillState::Broken, SkillState::Ours),
+        ] {
+            assert_eq!(skill_state_for(&at(name), &own_t, tomarigi), for_tomarigi, "{name}");
+            assert_eq!(skill_state_for(&at(name), &own_h, hatobumi), for_hatobumi, "{name}");
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
     fn registering_replaces_only_this_apps_things_and_unregistering_removes_only_ours() {
         use std::os::unix::fs::symlink;
         let dir = tmp("register");
@@ -612,7 +704,9 @@ mod tests {
         write_copy(&path, &skill, &program, "net.mohtech.tomarigi-desktop", "0.9.0").unwrap();
         assert_eq!(skill_state(&path, &own), SkillState::Ours);
         assert_eq!(fs::read_to_string(path.join(copy_program_name())).unwrap(), "binary");
-        assert_eq!(mark_of(&path).unwrap().version.as_deref(), Some("0.9.0"));
+        let mark = mark_of(&path).unwrap();
+        assert_eq!((mark.version.as_deref(), mark.receiver.as_deref()), (Some("0.9.0"), Some("tomarigi")));
+        assert_eq!(mark.program.map(PathBuf::from), std::env::current_exe().ok());
         for name in TEXT_FILES {
             assert_eq!(fs::read_to_string(path.join(name)).unwrap(), format!("text {name}"), "the copy carries {name}");
         }
@@ -691,7 +785,7 @@ mod tests {
         assert!(!tried.contains(&MARK.to_string()), "the mark isn't touched while something is left");
         assert!(old.join(MARK).is_file() && old.join("send.exe").is_file());
         assert!(!old.join("SKILL.md").exists() && !old.join("z").exists());
-        assert!(is_this_app(&old));
+        assert!(is_of_these_apps(&old));
 
         clean_leftovers_with(&dir, |_| false);
         assert!(!old.exists());
@@ -725,7 +819,7 @@ mod tests {
         listed.push(Err(std::io::Error::other("unreadable")));
         assert!(remove_marked_with(&old, listed, remove_entry).is_err());
         assert!(old.join(MARK).is_file() && !old.join("SKILL.md").exists());
-        assert!(is_this_app(&old));
+        assert!(is_of_these_apps(&old));
     }
 
     #[test]

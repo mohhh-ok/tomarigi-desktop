@@ -1346,6 +1346,14 @@
   "reportsSkillOtherBuild": {
     "message": "Napupunta ang mga ulat sa ibang bersyon ng Tomarigi na naka-install sa computer na ito. Pindutin ang “Palitan” para dumating ang mga ito sa app na ito."
   },
+  "reportsSkillOtherApp": {
+    "message": "Napupunta ang mga ulat sa $APP$ na naka-install sa computer na ito. Pindutin ang “Palitan” para dumating ang mga ito sa app na ito.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Luma na ang setup ng mga ulat, kaya hindi dumarating ang mga ito. Pindutin ang “I-on” para maayos ito."
   },
