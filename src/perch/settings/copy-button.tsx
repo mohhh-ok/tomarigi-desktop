@@ -48,6 +48,10 @@ export function CopyBox({
       <p className="copy-failed" role="status">
         {said === "failed" && t("reportBoxCopyFailed")}
       </p>
+      {/* A screen reader isn't told that the button's words changed */}
+      <span className="copy-told" role="status">
+        {copied && t("settingsFileCopied")}
+      </span>
     </>
   );
 }

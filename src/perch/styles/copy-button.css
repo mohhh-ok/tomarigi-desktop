@@ -34,6 +34,16 @@
   margin: -6px 0 12px;
 }
 
+/* Only for a screen reader */
+.copy-told {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* What to say to an agent */
 .copy-request {
   display: flex;
