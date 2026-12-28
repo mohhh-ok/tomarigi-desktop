@@ -5,7 +5,7 @@ A second app built from this repo, for people who want reports from their agents
 Status: step 1 of "Order of the work" is built ("Detailed design of the border"). Step 2 is being built ("Detailed design of the reports app").
 
 Decided by the user (2026-12-29):
-- Its name is Hatobumi (鳩 + 文, a letter a pigeon carries; "the reports app" below), chosen over Hatobue, Fumibako, Tomarigi Reports, Buncho, Tsubamebin, Karigane and Torifumi. Looked up the same day: no GitHub repository, npm package or App Store app (Japan) of that name, and hatobumi.com and hatobumi.app not registered. Trademarks: only a web search, which found none; J-PlatPat is still to be looked up before the release
+- Its name is Hatobumi (鳩 + 文, a letter a pigeon carries; "the reports app" below), chosen over Hatobue, Fumibako, Tomarigi Reports, Buncho, Tsubamebin, Karigane and Torifumi. Looked up the same day: no GitHub repository, npm package or App Store app (Japan) of that name, and hatobumi.com and hatobumi.app not registered. Trademarks: "The trademark search" below
 - It is for people who want only the reports (chosen among the reasons for splitting reports from Tomarigi)
 - One repo, two builds, an introduction page for each (「repoはひとつで、紹介ページを分けることを考えてる。ビルドも2つ生成する感じ。どう？」)
 - The shape Claude then proposed and the user approved: the same code, differing in name, icon, identifier and whether the birds are in; one version number, released together; no bird window, the app lives in the menu bar; a report's window opens by itself from the start (the switch is off from the start in Tomarigi); the first launch shows the settings' "Reports"
@@ -83,6 +83,14 @@ To put right while building (left from the reviews of the samples; the user was 
 2. The reports app as a second build: identifier, icon, data folder, window and menu, settings, updates, release
 3. Its introduction page and Tomarigi's link to it, once there is an app to take pictures of
 4. The trademark search, before the first release
+
+## The trademark search
+
+Searched on 2026-12-29 in WIPO's Global Brand Database (https://branddb.wipo.int ), which had the Japan Patent Office's marks up to 2026-12-22. It is a look by eye, not a legal opinion.
+
+- Name: no mark contains "hatobumi", and none is exactly 鳩文, ハトブミ or はとぶみ. None of the 90 closest spellings is the same word
+- Icon: compared as a picture ("Conceptual similarity") with Japanese marks in class 9 and class 42, the first 60 of each looked at. No folded-paper pigeon like it. The closest are flat white pigeons facing left with a raised wing, in a square, some with green; they have smooth outlines and no folds
+- Not done: J-PlatPat's search by how a name sounds (it shows a maintenance page to an automated browser), and a patent attorney's view
 
 ## To check before the detailed design
 
