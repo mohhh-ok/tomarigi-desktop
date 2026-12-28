@@ -160,8 +160,24 @@ fn put_top(app: &AppHandle, menu: &Menu<Wry>, shown: &Shown) -> tauri::Result<us
     Ok(items.len())
 }
 
+/// No list of windows has the icon, and other apps' icons move it, so a check from a shell reads here where to press
+/// (tools/ui-drive-build.sh menu-icon): its centre in points, again each time it moves
+#[cfg(debug_assertions)]
+fn log_place(app: &AppHandle) {
+    static LAST: Mutex<Option<(i64, i64)>> = Mutex::new(None);
+    let Some(Ok(Some(rect))) = app.tray_by_id(TRAY).map(|t| t.rect()) else { return };
+    let scale = app.primary_monitor().ok().flatten().map_or(1.0, |m| m.scale_factor());
+    let (at, size) = (rect.position.to_logical::<f64>(scale), rect.size.to_logical::<f64>(scale));
+    let centre = ((at.x + size.width / 2.0) as i64, (at.y + size.height / 2.0) as i64);
+    if LAST.lock().unwrap().replace(centre) != Some(centre) {
+        append_log(&format!("[menu] icon of {} at x={} y={}", std::process::id(), centre.0, centre.1));
+    }
+}
+
 /// Called every second: touches the menu only when what it shows has changed, so one that is open stays as it is
 pub(super) fn show(app: &AppHandle, waiting: &[Waiting]) {
+    #[cfg(debug_assertions)]
+    log_place(app);
     let next = shown_of(waiting, &Local::now(), tray::is_japanese());
     if app.state::<ReportsMenu>().shown.lock().unwrap().0 == next {
         return;
@@ -191,9 +207,6 @@ fn put(app: &AppHandle, next: Shown) -> tauri::Result<()> {
         if before.marked != next.marked {
             tray.set_icon_with_as_template(Some(icon(next.marked)?), true)?;
         }
-        // No list of windows has it, and a check from a shell has to know where to press
-        #[cfg(debug_assertions)]
-        append_log(&format!("[menu] icon at {:?}", tray.rect()));
     }
     append_log(&format!("[menu] {} report(s), marked={}", next.lines.len(), next.marked));
     *before = next;

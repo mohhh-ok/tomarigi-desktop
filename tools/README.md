@@ -276,7 +276,7 @@ came up over the user's work again and again. On the user's Mac, take what can b
 mock in headless WebKit or Chromium. How the M2 is set up: `/tmp/tomarigi-desktop/m2-check-prompt.md` on the M2 and
 issue #66. Ghostty is installed there too (`brew install --cask ghostty`, 1.4.0, 2026-12-20; R22's check of a press
 going to a Ghostty pane, the parent's decision), besides Terminal.app; `open -na /Applications/Ghostty.app --args
---command=<script>` opens a window whose pane runs the script, and ⌘D (`ui-drive-build.sh run key 2 cmd`) splits it
+--command=<script>` opens a window whose pane runs the script, and ⌘D (`ui-drive-build.sh run --on <Ghostty's pid> key 2 cmd`) splits it
 (the new pane runs the same script). Its first launch asked the person at the M2 to confirm opening an app from the
 Internet, and a build's first press on a Ghostty pane asks for the permission to control Ghostty. macOS's
 notifications can stay at the top right (window-spaces: a 「通知センター」 window, layer 23, the whole screen): a press
@@ -397,7 +397,7 @@ swift tools/window-spaces.swift <pid>
 bounds; the process's own marked `<-`), to see whether a report window went behind another app's window that was
 pressed (R17, "never kept above other apps' windows").
 
-## ui-drive.swift, ui-drive-build.sh
+## ui-drive.swift, ui-drive-build.sh, ui-target.swift
 
 Presses, drags and keys on the check machine from `ssh`, without computer use, whose app approval lasts one session
 (the user found approving it each session too much, 2026-12-20, and chose this). It posts mouse and key events to the
@@ -410,14 +410,33 @@ which `open` starts as its own process and which holds the permission itself:
 sh tools/ui-drive-build.sh build             # ~/check-tools/UIDrive.app; once, then only when ui-drive.swift changes
 sh tools/ui-drive-build.sh run trust         # lists it for the permission; the user turns it on, once, on that Mac
 sh tools/ui-drive-build.sh run pos           # where the pointer is
-sh tools/ui-drive-build.sh run drag 580 214 680 314
-sh tools/ui-drive-build.sh run click 400 300
-sh tools/ui-drive-build.sh run key 13 cmd    # ⌘W
-sh tools/ui-drive-build.sh run key 13 cmd+shift   # ⇧⌘W (cmd, shift, alt, ctrl, joined by +)
-sh tools/ui-drive-build.sh run key 48        # Tab (36 Return, 53 Esc)
+sh tools/ui-drive-build.sh run --on <pid> drag 580 214 680 314
+sh tools/ui-drive-build.sh run --on <pid> click 400 300
+sh tools/ui-drive-build.sh run --on <pid> key 13 cmd    # ⌘W
+sh tools/ui-drive-build.sh run --on <pid> key 13 cmd+shift   # ⇧⌘W (cmd, shift, alt, ctrl, joined by +)
+sh tools/ui-drive-build.sh run --on <pid> key 48        # Tab (36 Return, 53 Esc)
+sh tools/ui-drive-build.sh menu-icon <pid> <log>        # Hatobumi's menu bar icon, in a debug build
 sh tools/ui-drive-build.sh run front net.mohtech.tomarigi-desktop.shot   # brings that app to the front
 sh tools/ui-drive-build.sh run ax <pid>      # its focused window's close button (centre) and the focused element
 ```
+
+`--on <pid>` names the process the press or key is for, and without it nothing is sent. Right before sending,
+`ui-target.swift` reads the window list, and when another process would take it, nothing is sent, the exit status is 1
+and what is there is printed:
+
+- `click`, `drag`: the window on top at the point (at both ends of a drag), open menus included
+- `key`: the open menu if there is one, whichever app is in front; else the app in front. So the keys that move in a menu
+  are given with the pid of the menu's app
+- `menu-icon`: a menu bar icon is in no list of windows, so its app writes its place to its log each time it moves (a debug
+  build of Hatobumi, `[menu] icon of <pid> at …`). When the press doesn't open that app's menu the exit status is 1, and
+  whatever opened instead is printed and closed with Esc. When nothing opened no Esc is sent, as the app in front
+  would take it
+
+Read what one press did before sending the next: no two at once (a second one is refused while one is being sent) and
+none joined to another in one command. Windows and icons move meanwhile, and keys sent after a press that
+missed go into whatever it opened.
+
+`ui-target.swift` is compiled again by itself when it changes, and needs no permission.
 
 Full screen from `ssh` (seen on the M2, 2026-12-20): pressing a window's green button (`click`, at the close button's x
 + 40) enters full screen; ⌃⌘F (`key 3 ctrl+cmd`) did nothing, and the green button pressed in full screen didn't leave

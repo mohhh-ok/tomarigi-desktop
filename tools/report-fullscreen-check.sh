@@ -35,12 +35,12 @@ case "${1:-}" in
     # 40 points right of the close button
     at=$(drive ax "$(pid)" | sed -n 's/^close x=\([0-9]*\) y=\([0-9]*\)$/\1 \2/p')
     [ -n "$at" ] || { echo "report-fullscreen-check: no window" >&2; exit 1; }
-    drive click $((${at% *} + 40)) "${at#* }"
+    drive --on "$(pid)" click $((${at% *} + 40)) "${at#* }"
     ;;
-  leave) drive key 3 cmd+ctrl ;;
+  leave) drive --on "$(pid)" key 3 cmd+ctrl ;;
   desktop) open -a Finder "$HOME" ;;
   line) touch "$work/open" ;;
-  close) drive key 13 cmd ;;
+  close) drive --on "$(pid)" key 13 cmd ;;
   next) send full-two ;;
   quit)
     pkill -f "$app/Contents/MacOS"

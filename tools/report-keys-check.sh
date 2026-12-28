@@ -17,6 +17,8 @@ mkdir -p "$work"
 
 pid() { pgrep -f "$app/Contents/MacOS" | tail -1; }
 drive() { sh "$root/tools/ui-drive-build.sh" run "$@" >/dev/null; }
+# A press or a key for the app alone. One refused ends the check, as the next would go to a window not as expected
+to_app() { drive --on "$(pid)" "$@" || exit 1; }
 # x y w h of the app's window whose layer is $1 (25 the floating window, 0 or -1 a report)
 place() {
   swift "$root/tools/window-spaces.swift" "$(pid)" |
@@ -48,7 +50,7 @@ case "${1:-}" in
     end=$(($2 + $4))
     while [ "$y" -lt "$end" ]; do
       from=$(wc -l <"$log")
-      drive click "$x" "$y"
+      to_app click "$x" "$y"
       sleep 0.4
       if tail -n +$((from + 1)) "$log" | grep -a -q "front app before opening"; then
         echo "$x $y"
@@ -68,16 +70,16 @@ case "${1:-}" in
     # The press on the line, a click on the report's field (300 and 180 px in from the corner of a 1200 x 720 window), the keys
     bring_and_type() {
       was=$(typed)
-      drive click "$x" "$y"
+      to_app click "$x" "$y"
       sleep 1.6
       set -- $(place 0)
-      drive click $(($1 + 300)) $(($2 + 180))
+      to_app click $(($1 + 300)) $(($2 + 180))
       sleep 0.5
       case "$what" in
-        letters) drive key 0; drive key 0 ;;
+        letters) to_app key 0; to_app key 0 ;;
         # The kana key, a, Return, a, Return, the eisu key
-        kana) drive key 104; drive key 0; drive key 36; drive key 0; drive key 36; drive key 102 ;;
-        paste) drive key 9 cmd ;;
+        kana) to_app key 104; to_app key 0; to_app key 36; to_app key 0; to_app key 36; to_app key 102 ;;
+        paste) to_app key 9 cmd ;;
       esac
       sleep 0.9
       echo "$what: [$was] -> [$(typed)]"
