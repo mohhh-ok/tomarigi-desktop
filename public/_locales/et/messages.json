@@ -1371,6 +1371,22 @@
   "reportsSkillComesHere": {
     "message": "Aruanded jõuavad Tomarigisse"
   },
+  "reportsSkillOffNote": {
+    "message": "Kui vajutad „$BUTTON$”, ei jõua aruanded kumbagi rakendusse.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillNeither": {
+    "message": "Aruanded ei jõua ei Tomarigisse ega rakendusse $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Aruannete seadistus on aegunud, nii et need ei jõua kohale. Parandamiseks vajuta „Lülita sisse”."
   },

@@ -1371,6 +1371,22 @@
   "reportsSkillComesHere": {
     "message": "Els informes arriben a Tomarigi"
   },
+  "reportsSkillOffNote": {
+    "message": "Si prems «$BUTTON$», els informes no arribaran a cap de les dues aplicacions.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillNeither": {
+    "message": "Els informes no arriben ni a Tomarigi ni a $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "La configuració dels informes està desfasada, així que no arriben. Prem «Activa» per arreglar-ho."
   },

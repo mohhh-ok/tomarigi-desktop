@@ -1371,6 +1371,22 @@
   "reportsSkillComesHere": {
     "message": "A jelentések a Tomarigibe érkeznek"
   },
+  "reportsSkillOffNote": {
+    "message": "Ha megnyomja a „$BUTTON$” gombot, a jelentések egyik alkalmazásba sem érkeznek.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillNeither": {
+    "message": "A jelentések sem a Tomarigibe, sem ide nem érkeznek: $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "A jelentések beállítása elavult, ezért nem érkeznek. A javításhoz nyomja meg a „Bekapcsolás” gombot."
   },

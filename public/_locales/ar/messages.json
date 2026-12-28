@@ -1371,6 +1371,22 @@
   "reportsSkillComesHere": {
     "message": "تصل التقارير إلى Tomarigi"
   },
+  "reportsSkillOffNote": {
+    "message": "إذا ضغطت «$BUTTON$» فلن تصل التقارير إلى أيّ من التطبيقين.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillNeither": {
+    "message": "لا تصل التقارير إلى Tomarigi ولا إلى $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "إعداد التقارير قديم، لذلك لا تصل. اضغط «تفعيل» لإصلاحه."
   },

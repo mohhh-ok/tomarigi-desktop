@@ -1371,6 +1371,22 @@
   "reportsSkillComesHere": {
     "message": "Raporty przychodzą do Tomarigi"
   },
+  "reportsSkillOffNote": {
+    "message": "Po naciśnięciu „$BUTTON$” raporty nie będą przychodzić do żadnej z tych dwóch aplikacji.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillNeither": {
+    "message": "Raporty nie przychodzą ani do Tomarigi, ani do aplikacji $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Ustawienia raportów są nieaktualne, więc raporty nie przychodzą. Naciśnij „Włącz”, aby to naprawić."
   },

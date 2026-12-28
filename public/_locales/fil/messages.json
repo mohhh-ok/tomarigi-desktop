@@ -1371,6 +1371,22 @@
   "reportsSkillComesHere": {
     "message": "Sa Tomarigi dumarating ang mga ulat"
   },
+  "reportsSkillOffNote": {
+    "message": "Kapag pinindot mo ang “$BUTTON$”, hindi na darating ang mga ulat sa alinman sa dalawang app.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillNeither": {
+    "message": "Hindi dumarating ang mga ulat sa Tomarigi o sa $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Luma na ang setup ng mga ulat, kaya hindi dumarating ang mga ito. Pindutin ang “I-on” para maayos ito."
   },

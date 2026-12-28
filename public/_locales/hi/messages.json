@@ -1371,6 +1371,22 @@
   "reportsSkillComesHere": {
     "message": "रिपोर्टें Tomarigi में आती हैं"
   },
+  "reportsSkillOffNote": {
+    "message": "“$BUTTON$” दबाने पर रिपोर्टें दोनों में से किसी भी ऐप में नहीं आएँगी।",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillNeither": {
+    "message": "रिपोर्टें न Tomarigi में आती हैं, न $APP$ में।",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "रिपोर्ट की सेटिंग पुरानी हो गई है, इसलिए रिपोर्टें नहीं आतीं। ठीक करने के लिए “चालू करें” दबाएँ।"
   },

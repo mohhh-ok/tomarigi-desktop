@@ -1371,6 +1371,22 @@
   "reportsSkillComesHere": {
     "message": "Báo cáo đến Tomarigi"
   },
+  "reportsSkillOffNote": {
+    "message": "Nếu nhấn “$BUTTON$”, báo cáo sẽ không đến ứng dụng nào trong hai ứng dụng.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillNeither": {
+    "message": "Báo cáo không đến Tomarigi cũng không đến $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Thiết lập báo cáo đã cũ nên báo cáo không đến. Nhấn “Bật” để sửa."
   },

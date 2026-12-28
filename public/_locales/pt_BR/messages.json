@@ -1371,6 +1371,22 @@
   "reportsSkillComesHere": {
     "message": "Os relatórios vêm para o Tomarigi"
   },
+  "reportsSkillOffNote": {
+    "message": "Se você clicar em “$BUTTON$”, os relatórios não irão para nenhum dos dois aplicativos.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillNeither": {
+    "message": "Os relatórios não vão nem para o Tomarigi nem para o $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "A configuração dos relatórios está desatualizada, então eles não chegam. Clique em “Ativar” para corrigir."
   },

@@ -1371,6 +1371,22 @@
   "reportsSkillComesHere": {
     "message": "Laporan datang ke Tomarigi"
   },
+  "reportsSkillOffNote": {
+    "message": "Jika anda menekan “$BUTTON$”, laporan tidak datang ke mana-mana antara dua aplikasi ini.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillNeither": {
+    "message": "Laporan tidak datang ke Tomarigi mahupun ke $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Tetapan laporan sudah lapuk, jadi laporan tidak tiba. Tekan “Aktifkan” untuk membetulkannya."
   },

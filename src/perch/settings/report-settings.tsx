@@ -3,7 +3,7 @@
 // Rust makes the rows and names them by id, so the page never sends a path
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { t, uiLanguage } from "@/lib/i18n";
+import { t, uiLanguage, type MessageName } from "@/lib/i18n";
 import { pasteLanguage } from "@/lib/report-paste-text";
 import { claudeLine, codexHook } from "@/lib/report-paste-lines";
 import { isWindowsPath } from "@/lib/paths";
@@ -60,13 +60,13 @@ export function mockSkillRows(param: string | null): SkillRow[] {
 /** What each listed agent folder gets to paste and where (R27): Claude Code an `@` line at the end of
  * `<root>/CLAUDE.md`, Codex a SessionStart hook at the end of `~/.codex/config.toml`; from the rows Rust made, so a
  * watched second root of Claude Code is listed too, each naming its own skill folder */
-export function pasteLines(rows: SkillRow[], lang: string): { id: string; agent: SkillRow["agent"]; folder: string; text: string; file: string; installed: boolean; registered: boolean; button: RegisterButton | null }[] {
+export function pasteLines(rows: SkillRow[], lang: string, otherApp?: string): { id: string; agent: SkillRow["agent"]; folder: string; text: string; file: string; installed: boolean; registered: boolean; button: RegisterButton | null }[] {
   const l = pasteLanguage(lang);
   return rows.map((r) => {
     const [text, fileName] = r.agent === "codex"
       ? [codexHook(r.absolute, l, isWindowsPath(r.absolute)), "config.toml"]
       : [claudeLine(r.absolute, l), "CLAUDE.md"];
-    return { id: r.id, agent: r.agent, folder: r.folder, installed: r.installed, registered: isRegistered(r), button: registerButton(r), text, file: `${r.folder}/${fileName}` };
+    return { id: r.id, agent: r.agent, folder: r.folder, installed: r.installed, registered: isRegistered(r), button: registerButton(r, otherApp), text, file: `${r.folder}/${fileName}` };
   });
 }
 
@@ -78,15 +78,15 @@ function isRegistered(row: SkillRow): boolean {
 }
 
 /** The button that turns the row's skill on, named by the row and by the note in place of its line to paste (R27);
- * none where it is on already, the agent isn't installed, or something not Tomarigi's is at the place */
-export function registerButton(row: SkillRow): RegisterButton | null {
+ * none where it is on already, the agent isn't installed, or something not Tomarigi's is at the place. `otherApp`: see
+ * otherAppSeen */
+export function registerButton(row: SkillRow, otherApp?: string): RegisterButton | null {
   if (!row.installed || isRegistered(row) || row.state === "foreign") return null;
-  if (row.state === "other-app") return "reportsSkillReceive";
+  if (row.state === "other-app" || (row.state === "missing" && otherApp !== undefined)) return "reportsSkillReceive";
   return row.state.startsWith("other-") ? "reportsSkillReplace" : "reportsSkillRegister";
 }
 
-function RegisterButtonOf({ row, onPress }: { row: SkillRow; onPress: () => void }) {
-  const button = registerButton(row);
+function RegisterButtonOf({ button, onPress }: { button: RegisterButton | null; onPress: () => void }) {
   if (!button) return null;
   return (
     <button className="small report-skill-button report-skill-register" onClick={onPress}>
@@ -96,8 +96,8 @@ function RegisterButtonOf({ row, onPress }: { row: SkillRow; onPress: () => void
 }
 
 /** The lines to paste into the agents' files, with where each goes (R19, R27) */
-function PasteLines({ rows }: { rows: SkillRow[] }) {
-  const items = pasteLines(rows, uiLanguage());
+function PasteLines({ rows, otherApp }: { rows: SkillRow[]; otherApp?: string }) {
+  const items = pasteLines(rows, uiLanguage(), otherApp);
   const cjk = /^(ja|zh)/i.test(uiLanguage());
   return (
     <div className="report-paste">
@@ -153,35 +153,49 @@ function PasteLines({ rows }: { rows: SkillRow[] }) {
   );
 }
 
-/** `takenFrom`: the other app that got the row's reports until the button was pressed here. `bothApps`: another row or
- * a press has shown that the other app is on this computer, so "Ready" wouldn't say which of the two gets the reports */
-function stateText(row: SkillRow, justRegistered: boolean, takenFrom: string | undefined, bothApps: boolean): string {
-  if (!row.installed) return t("reportsSkillNotInstalled");
+/** The other app's name once a row has shown that it is on this computer, for as long as the window is open: when its last
+ * row is taken or turned off here nothing else tells, and the texts would go back to those for one app alone */
+let otherAppSeen: string | undefined;
+
+/** A message with its words; a word that is a message's key is that message (a button's name) */
+type StateLine = [key: MessageName, ...words: string[]];
+
+const BUTTON_NAMES: string[] = ["reportsSkillReceive", "reportsSkillUnregister"] satisfies MessageName[];
+const wordOf = (word: string) => (BUTTON_NAMES.includes(word) ? t(word as MessageName) : word);
+
+/** What a row says, a line each. `takenFrom`: the other app that got its reports until the button was pressed here */
+export function stateLines(
+  row: SkillRow,
+  { otherApp, takenFrom, justRegistered = false }: { otherApp?: string; takenFrom?: string; justRegistered?: boolean },
+): StateLine[] {
+  if (!row.installed) return [["reportsSkillNotInstalled"]];
   switch (row.state) {
     case "missing":
-      return t("reportsSkillMissing");
-    case "ours":
-      if (takenFrom !== undefined) return t("reportsSkillJustReceived", takenFrom);
-      if (justRegistered) return t("reportsSkillJustRegistered");
-      return t(bothApps ? "reportsSkillComesHere" : "reportsSkillOurs");
+      return [otherApp === undefined ? ["reportsSkillMissing"] : ["reportsSkillNeither", otherApp]];
+    case "ours": {
+      if (otherApp === undefined) return [[justRegistered ? "reportsSkillJustRegistered" : "reportsSkillOurs"]];
+      const offNote: StateLine = ["reportsSkillOffNote", "reportsSkillUnregister"];
+      if (takenFrom !== undefined) return [["reportsSkillJustReceived", takenFrom], offNote];
+      return [["reportsSkillComesHere"], ...(justRegistered ? [["reportsSkillJustRegistered"] satisfies StateLine] : []), offNote];
+    }
     case "other-app":
-      return t("reportsSkillOtherApp", [row.app ?? "", t("reportsSkillReceive")]);
+      return [["reportsSkillOtherApp", row.app ?? "", "reportsSkillReceive"]];
     // A development copy reads the same: either way another Tomarigi gets the reports
     case "other-build":
     case "other-checkout":
-      return t("reportsSkillOtherBuild");
+      return [["reportsSkillOtherBuild"]];
     case "broken":
-      return t("reportsSkillBroken");
+      return [["reportsSkillBroken"]];
     case "foreign":
-      return t("reportsSkillForeign");
+      return [["reportsSkillForeign"]];
   }
 }
 
 /** Where the button goes beside a long state line (settings.css) */
-function rowLayout(row: SkillRow): string {
+function rowLayout(row: SkillRow, otherApp: string | undefined): string {
   if (!row.installed) return "";
   if (row.state === "foreign") return "stacked";
-  return row.state === "other-app" ? "receive" : "";
+  return registerButton(row, otherApp) === "reportsSkillReceive" ? "receive" : "";
 }
 
 /** The state line's color: registered, something to look at (left as it is, or no longer working), or plain */
@@ -245,8 +259,10 @@ export function ReportSettings({ mock }: { mock: string | null }) {
     });
   };
 
-  const receiving = rows?.some((r) => r.installed && r.state === "other-app") ?? false;
-  const bothApps = receiving || Object.keys(taken).length > 0;
+  const otherApp = rows?.find((r) => r.state === "other-app")?.app ?? otherAppSeen;
+  useEffect(() => {
+    otherAppSeen = otherApp;
+  }, [otherApp]);
 
   const clear = async () => {
     try {
@@ -265,16 +281,18 @@ export function ReportSettings({ mock }: { mock: string | null }) {
         <Phrase text={t("reportsSettingsAbout")} />
       </p>
       <p className="settings-note">
-        <Phrase text={t(receiving ? "reportsSettingsReceiveHint" : "reportsSettingsRegisterHint")} />
+        <Phrase text={t(otherApp !== undefined ? "reportsSettingsReceiveHint" : "reportsSettingsRegisterHint")} />
       </p>
       {rows && (
         <ul className="root-list report-skill-list">
           {rows.map((row) => (
-            <li key={row.id} className={`root-row report-skill-row ${rowLayout(row)}`}>
+            <li key={row.id} className={`root-row report-skill-row ${rowLayout(row, otherApp)}`}>
               <span className="root-label">
                 {REPORT_AGENT_NAMES[row.agent]}
                 <span className="root-path" title={row.path}>{row.path}</span>
-                <Phrase className={`report-skill-state ${stateTone(row)}`} text={stateText(row, justRegistered.has(row.id), taken[row.id], bothApps)} />
+                {stateLines(row, { otherApp, takenFrom: taken[row.id], justRegistered: justRegistered.has(row.id) }).map(([key, ...words]) => (
+                  <Phrase key={key} className={`report-skill-state ${key === "reportsSkillOffNote" ? "" : stateTone(row)}`} text={t(key, words.map(wordOf))} />
+                ))}
                 {failed === row.id && <span className="report-skill-failed">{t("reportsSkillFailed")}</span>}
               </span>
               {isRegistered(row) && (
@@ -282,7 +300,7 @@ export function ReportSettings({ mock }: { mock: string | null }) {
                   {t("reportsSkillUnregister")}
                 </button>
               )}
-              <RegisterButtonOf row={row} onPress={() => void set(row, true)} />
+              <RegisterButtonOf button={registerButton(row, otherApp)} onPress={() => void set(row, true)} />
               {row.installed && row.state === "foreign" && (
                 <button className="small report-skill-button" onClick={() => reveal(row.absolute)}>
                   <MdFolderOpen size={14} aria-hidden="true" />
@@ -296,7 +314,7 @@ export function ReportSettings({ mock }: { mock: string | null }) {
       <p className="settings-note">
         <Phrase text={t("reportsSettingsHowToAsk")} />
       </p>
-      {rows && <PasteLines rows={rows} />}
+      {rows && <PasteLines rows={rows} otherApp={otherApp} />}
       <div className="report-auto-open">
         <label className="voice-enable-row report-auto-open-row">
           <input type="checkbox" checked={autoOpen} onChange={(e) => toggleAutoOpen(e.target.checked)} />

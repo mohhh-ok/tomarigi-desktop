@@ -1371,6 +1371,22 @@
   "reportsSkillComesHere": {
     "message": "Отчёты приходят в Tomarigi"
   },
+  "reportsSkillOffNote": {
+    "message": "Если нажать «$BUTTON$», отчёты не будут приходить ни в одно из двух приложений.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillNeither": {
+    "message": "Отчёты не приходят ни в Tomarigi, ни в $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Настройка отчётов устарела, поэтому они не приходят. Нажмите «Включить», чтобы исправить."
   },

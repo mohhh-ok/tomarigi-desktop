@@ -1371,6 +1371,22 @@
   "reportsSkillComesHere": {
     "message": "報告は Tomarigi に届きます"
   },
+  "reportsSkillOffNote": {
+    "message": "「$BUTTON$」を押すと、どちらのアプリにも届かなくなります。",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillNeither": {
+    "message": "報告は、Tomarigi にも $APP$ にも届きません。",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "報告の設定が古くなっていて、届きません。「使えるようにする」を押すと直ります。"
   },

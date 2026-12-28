@@ -1371,6 +1371,22 @@
   "reportsSkillComesHere": {
     "message": "הדוחות מגיעים אל Tomarigi"
   },
+  "reportsSkillOffNote": {
+    "message": "לחיצה על „$BUTTON$” תגרום לכך שהדוחות לא יגיעו לאף אחת משתי האפליקציות.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillNeither": {
+    "message": "הדוחות לא מגיעים אל Tomarigi וגם לא אל $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "הגדרת הדוחות מיושנת, ולכן דוחות לא מגיעים. לחץ על „הפעלה” כדי לתקן."
   },

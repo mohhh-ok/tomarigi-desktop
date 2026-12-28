@@ -1371,6 +1371,22 @@
   "reportsSkillComesHere": {
     "message": "Raportit tulevat Tomarigiin"
   },
+  "reportsSkillOffNote": {
+    "message": "Jos painat ”$BUTTON$”, raportit eivät tule kumpaankaan sovellukseen.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillNeither": {
+    "message": "Raportit eivät tule Tomarigiin eivätkä $APP$-sovellukseen.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Raporttien asetus on vanhentunut, joten ne eivät tule perille. Korjaa se painamalla ”Ota käyttöön”."
   },

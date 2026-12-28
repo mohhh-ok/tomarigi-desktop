@@ -1371,6 +1371,22 @@
   "reportsSkillComesHere": {
     "message": "Звіти надходять до Tomarigi"
   },
+  "reportsSkillOffNote": {
+    "message": "Якщо натиснути «$BUTTON$», звіти не надходитимуть до жодної з двох програм.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillNeither": {
+    "message": "Звіти не надходять ні до Tomarigi, ні до $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Налаштування звітів застаріло, тому вони не надходять. Натисніть «Увімкнути», щоб виправити."
   },

@@ -1371,6 +1371,22 @@
   "reportsSkillComesHere": {
     "message": "報告會送到 Tomarigi"
   },
+  "reportsSkillOffNote": {
+    "message": "按「$BUTTON$」後，報告不會送到任何一個應用程式。",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillNeither": {
+    "message": "報告既不會送到 Tomarigi，也不會送到 $APP$。",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "報告的設定已過期，所以收不到報告。按「啟用」即可修復。"
   },

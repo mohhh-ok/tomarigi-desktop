@@ -1371,6 +1371,22 @@
   "reportsSkillComesHere": {
     "message": "Zprávy chodí do Tomarigi"
   },
+  "reportsSkillOffNote": {
+    "message": "Když stisknete „$BUTTON$“, zprávy nebudou chodit ani do jedné z obou aplikací.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillNeither": {
+    "message": "Zprávy nechodí do Tomarigi ani do aplikace $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Nastavení zpráv je zastaralé, takže nechodí. Stiskněte „Zapnout“ a opraví se to."
   },

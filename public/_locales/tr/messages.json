@@ -1371,6 +1371,22 @@
   "reportsSkillComesHere": {
     "message": "Raporlar Tomarigi'ye geliyor"
   },
+  "reportsSkillOffNote": {
+    "message": "“$BUTTON$” düğmesine basarsanız raporlar iki uygulamaya da gelmez.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillNeither": {
+    "message": "Raporlar ne Tomarigi'ye ne de $APP$ uygulamasına geliyor.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Rapor ayarı eskimiş, bu yüzden raporlar gelmiyor. Düzeltmek için “Etkinleştir”e basın."
   },

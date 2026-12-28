@@ -1371,6 +1371,22 @@
   "reportsSkillComesHere": {
     "message": "Rapporterne kommer til Tomarigi"
   },
+  "reportsSkillOffNote": {
+    "message": "Hvis du trykker på “$BUTTON$”, kommer rapporterne ikke til nogen af de to apps.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillNeither": {
+    "message": "Rapporterne kommer hverken til Tomarigi eller til $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Opsætningen af rapporter er forældet, så de kommer ikke frem. Tryk på “Slå til” for at rette det."
   },

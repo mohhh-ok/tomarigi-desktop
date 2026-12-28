@@ -1371,6 +1371,22 @@
   "reportsSkillComesHere": {
     "message": "Οι αναφορές έρχονται στο Tomarigi"
   },
+  "reportsSkillOffNote": {
+    "message": "Αν πατήσετε «$BUTTON$», οι αναφορές δεν θα έρχονται σε καμία από τις δύο εφαρμογές.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillNeither": {
+    "message": "Οι αναφορές δεν έρχονται ούτε στο Tomarigi ούτε στο $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Η ρύθμιση των αναφορών είναι παλιά, οπότε δεν έρχονται. Πατήστε «Ενεργοποίηση» για να διορθωθεί."
   },

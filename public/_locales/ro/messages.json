@@ -1371,6 +1371,22 @@
   "reportsSkillComesHere": {
     "message": "Rapoartele ajung în Tomarigi"
   },
+  "reportsSkillOffNote": {
+    "message": "Dacă apăsați „$BUTTON$”, rapoartele nu vor mai ajunge în niciuna dintre cele două aplicații.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillNeither": {
+    "message": "Rapoartele nu ajung nici în Tomarigi, nici în $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Configurarea rapoartelor este învechită, așa că nu ajung. Apăsați „Activează” ca să reparați."
   },

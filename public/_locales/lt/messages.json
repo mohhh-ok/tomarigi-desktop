@@ -1371,6 +1371,22 @@
   "reportsSkillComesHere": {
     "message": "Ataskaitos ateina į Tomarigi"
   },
+  "reportsSkillOffNote": {
+    "message": "Paspaudus „$BUTTON$“, ataskaitos neateis nė į vieną iš dviejų programų.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillNeither": {
+    "message": "Ataskaitos neateina nei į Tomarigi, nei į programą $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Ataskaitų nustatymas pasenęs, todėl jos neateina. Paspauskite „Įjungti“, kad pataisytumėte."
   },

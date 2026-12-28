@@ -1371,6 +1371,22 @@
   "reportsSkillComesHere": {
     "message": "রিপোর্টগুলো Tomarigi-তে আসে"
   },
+  "reportsSkillOffNote": {
+    "message": "“$BUTTON$” চাপলে রিপোর্ট দুটি অ্যাপের কোনোটিতেই আসবে না।",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillNeither": {
+    "message": "রিপোর্ট Tomarigi-তেও আসে না, $APP$ অ্যাপেও আসে না।",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "রিপোর্টের সেটিং পুরোনো হয়ে গেছে, তাই রিপোর্ট আসে না। ঠিক করতে “চালু করুন” চাপুন।"
   },

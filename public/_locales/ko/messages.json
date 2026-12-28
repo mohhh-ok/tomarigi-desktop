@@ -1371,6 +1371,22 @@
   "reportsSkillComesHere": {
     "message": "보고서가 Tomarigi로 와요"
   },
+  "reportsSkillOffNote": {
+    "message": "‘$BUTTON$’를 누르면 두 앱 모두로 오지 않게 돼요.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillNeither": {
+    "message": "보고서가 Tomarigi로도 $APP$ 앱으로도 오지 않아요.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "보고서 설정이 오래되어 보고서가 오지 않아요. ‘사용하기’를 누르면 고쳐져요."
   },

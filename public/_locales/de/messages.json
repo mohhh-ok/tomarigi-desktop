@@ -1371,6 +1371,22 @@
   "reportsSkillComesHere": {
     "message": "Berichte kommen in Tomarigi an"
   },
+  "reportsSkillOffNote": {
+    "message": "Wenn Sie „$BUTTON$“ drücken, kommen die Berichte in keiner der beiden Apps mehr an.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillNeither": {
+    "message": "Berichte kommen weder in Tomarigi noch in $APP$ an.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Die Einrichtung für Berichte ist veraltet, daher kommen keine an. Drücken Sie „Aktivieren“, um es zu beheben."
   },

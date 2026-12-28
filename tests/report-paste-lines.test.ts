@@ -1,7 +1,7 @@
 // The lines the user pastes for R27 (docs/design/reports.md "What the user pastes (R27)")
 import { describe, expect, test } from "bun:test";
 import { claudeLine, codexCommand, codexHook } from "../src/lib/report-paste-lines";
-import { pasteLines, mockSkillRows } from "../src/perch/settings/report-settings";
+import { pasteLines, mockSkillRows, registerButton, stateLines } from "../src/perch/settings/report-settings";
 
 describe("claudeLine", () => {
   test("names the text's file in the root's own skill folder", () => {
@@ -58,5 +58,31 @@ describe("pasteLines", () => {
 
   test("the note names the button the row shows, and is left out where the row has none", () => {
     expect(STATES.map((s) => firstRowOf(s).button)).toEqual([null, "reportsSkillRegister", "reportsSkillReplace", "reportsSkillReplace", "reportsSkillRegister", null, null, "reportsSkillReceive"]);
+  });
+});
+
+// Whether the other app is known to be on this computer changes every row, not only the one it was seen on
+describe("a row's words and button", () => {
+  const rowOf = (state: string) => mockSkillRows(state)[0];
+  const OFF = ["reportsSkillOffNote", "reportsSkillUnregister"];
+  const TABLE: [state: string, otherApp: string | undefined, pressed: { takenFrom?: string; justRegistered?: boolean }, lines: string[][], button: string | null][] = [
+    ["ours", undefined, {}, [["reportsSkillOurs"]], null],
+    ["ours", undefined, { justRegistered: true }, [["reportsSkillJustRegistered"]], null],
+    ["ours", "Hatobumi", {}, [["reportsSkillComesHere"], OFF], null],
+    ["ours", "Hatobumi", { justRegistered: true }, [["reportsSkillComesHere"], ["reportsSkillJustRegistered"], OFF], null],
+    ["ours", "Hatobumi", { justRegistered: true, takenFrom: "Hatobumi" }, [["reportsSkillJustReceived", "Hatobumi"], OFF], null],
+    ["missing", undefined, {}, [["reportsSkillMissing"]], "reportsSkillRegister"],
+    ["missing", "Hatobumi", {}, [["reportsSkillNeither", "Hatobumi"]], "reportsSkillReceive"],
+    // Seeing this row is what makes the other app known, so there is no case without it
+    ["other-app", "Hatobumi", {}, [["reportsSkillOtherApp", "Hatobumi", "reportsSkillReceive"]], "reportsSkillReceive"],
+    ["other-build", "Hatobumi", {}, [["reportsSkillOtherBuild"]], "reportsSkillReplace"],
+    ["broken", "Hatobumi", {}, [["reportsSkillBroken"]], "reportsSkillRegister"],
+    ["foreign", "Hatobumi", {}, [["reportsSkillForeign"]], null],
+    ["none", "Hatobumi", {}, [["reportsSkillNotInstalled"]], null],
+  ];
+  test.each(TABLE)("%s, the other app %p, %p", (state, otherApp, pressed, lines, button) => {
+    expect<unknown>(stateLines(rowOf(state), { otherApp, ...pressed })).toEqual(lines);
+    expect<unknown>(registerButton(rowOf(state), otherApp)).toBe(button);
+    expect<unknown>(pasteLines([rowOf(state)], "en", otherApp)[0].button).toBe(button);
   });
 });

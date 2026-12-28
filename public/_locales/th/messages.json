@@ -1371,6 +1371,22 @@
   "reportsSkillComesHere": {
     "message": "รายงานมาที่ Tomarigi"
   },
+  "reportsSkillOffNote": {
+    "message": "หากกด “$BUTTON$” รายงานจะไม่มาที่แอปใดเลยทั้งสองแอป",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillNeither": {
+    "message": "รายงานไม่มาที่ Tomarigi และไม่ไปที่ $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "การตั้งค่ารายงานเก่าแล้ว รายงานจึงไม่มา กด “เปิดใช้” เพื่อแก้"
   },

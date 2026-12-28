@@ -1371,6 +1371,22 @@
   "reportsSkillComesHere": {
     "message": "Rapporterna kommer till Tomarigi"
   },
+  "reportsSkillOffNote": {
+    "message": "Om du trycker på ”$BUTTON$” kommer rapporterna inte till någon av de två apparna.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillNeither": {
+    "message": "Rapporterna kommer varken till Tomarigi eller till $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Inställningen för rapporter är inaktuell, så de kommer inte fram. Tryck på ”Aktivera” för att åtgärda det."
   },

@@ -1371,6 +1371,22 @@
   "reportsSkillComesHere": {
     "message": "Докладите идват в Tomarigi"
   },
+  "reportsSkillOffNote": {
+    "message": "Ако натиснете „$BUTTON$“, докладите няма да идват в нито едно от двете приложения.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillNeither": {
+    "message": "Докладите не идват нито в Tomarigi, нито в $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "Настройката на докладите е остаряла, затова не идват. Натиснете „Включи“, за да се оправи."
   },

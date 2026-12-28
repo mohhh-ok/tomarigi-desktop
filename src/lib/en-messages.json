@@ -1371,6 +1371,22 @@
   "reportsSkillComesHere": {
     "message": "Reports come to Tomarigi"
   },
+  "reportsSkillOffNote": {
+    "message": "If you press “$BUTTON$”, reports come to neither app.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillNeither": {
+    "message": "Reports come to neither Tomarigi nor $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "The report setup is out of date, so reports don't come. Press “Turn on” to fix it."
   },

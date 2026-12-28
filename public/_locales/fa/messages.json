@@ -1371,6 +1371,22 @@
   "reportsSkillComesHere": {
     "message": "گزارش‌ها به Tomarigi می‌رسند"
   },
+  "reportsSkillOffNote": {
+    "message": "اگر «$BUTTON$» را بزنید، گزارش‌ها به هیچ‌یک از دو برنامه نمی‌رسند.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillNeither": {
+    "message": "گزارش‌ها نه به Tomarigi می‌رسند و نه به $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillBroken": {
     "message": "تنظیم گزارش‌ها قدیمی شده و برای همین گزارش‌ها نمی‌رسند. برای درست کردنش «فعال‌سازی» را بزنید."
   },
