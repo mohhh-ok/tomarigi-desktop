@@ -3,7 +3,8 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { initI18n } from "../src/lib/i18n.ts";
 import { closeRequestText } from "../src/lib/close-requests.ts";
-import { closeRequestSpeech, isReadAloudType, speakDoneEvent, speakEvent, speakSuggestions } from "../src/lib/voice.ts";
+import { closeRequestSpeech } from "../src/lib/report-readout.ts";
+import { isReadAloudType, speakDoneEvent, speakEvent, speakSuggestions } from "../src/lib/voice.ts";
 import type { SessionEvent } from "../src/lib/session-types.ts";
 
 const g = globalThis as Record<string, unknown>;

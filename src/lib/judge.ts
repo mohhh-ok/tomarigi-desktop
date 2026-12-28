@@ -9,11 +9,9 @@
 // the worst that happens is "one verdict goes wrong". That is the design.
 
 import { invoke } from "@tauri-apps/api/core";
+import type { HttpReply, JudgeErrorKind } from "./http-reply";
 
-export interface HttpReply {
-  status: number;
-  body: string;
-}
+export type { HttpReply, JudgeErrorKind } from "./http-reply";
 
 /**
  * How a request reaches an API. The app's is Rust (TAURI_TRANSPORT): only Rust holds the keys. The LLM regression test
@@ -99,7 +97,6 @@ export interface JudgeTaskDefinition {
   maxTokens?: number;
 }
 
-export type JudgeErrorKind = "auth" | "rate_limit" | "server" | "network" | "malformed";
 
 /** Token counts the API returned for one request. input includes the cached part */
 export interface JudgeUsage {

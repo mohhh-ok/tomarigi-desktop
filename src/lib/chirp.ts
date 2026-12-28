@@ -1,6 +1,6 @@
 // Signals state transitions with bird chirps. No sound files; Web Audio synthesis only.
-// Because of the browser autoplay policy, the AudioContext is created and resumed only inside
-// a user gesture (primeAudio). Calls from anywhere else are silently ignored.
+// Calls before the AudioContext runs (audio-context.ts) are silently ignored.
+import { audioContext } from "./audio-context";
 
 // Double chirp signaling that input is needed (waiting)
 const ATTENTION_FREQ_FROM = 3400; // Hz, start frequency of each note
@@ -20,45 +20,34 @@ const DONE_TYPE: OscillatorType = "sine";
 const ATTACK_MS = 8; // fast attack
 const FLOOR_GAIN = 0.0001; // floor, because exponentialRampToValueAtTime doesn't allow 0
 
-let ctx: AudioContext | undefined;
 // Master volume stage. Each note's GainNode (for the envelope) stays separate and isn't connected straight to destination;
 // they are gathered here and then sent to destination. An independent setting equivalent to a game's "SE volume",
-// like voiceVolume in lib/voice.ts (a separate axis from readout volume). masterGain has to be created when primeAudio
-// creates ctx, so creation lives in primeAudio (keeping this module's AudioContext lifecycle
-// in one place).
+// like voiceVolume in lib/readout.ts (a separate axis from readout volume). Made at the first chirp
 let masterGain: GainNode | undefined;
-// In case setChirpVolume is called before primeAudio (the startup load in App.tsx can run
-// before primeAudio), the latest value is kept here and applied when masterGain is created
+// The latest volume, for a masterGain not made yet
 let pendingVolume = 1;
 
-/** Needs a user action. Creates the AudioContext and resumes it if suspended */
-export function primeAudio(): void {
-  if (typeof AudioContext === "undefined") return;
-  if (!ctx) {
-    ctx = new AudioContext();
-    masterGain = ctx.createGain();
-    masterGain.gain.value = pendingVolume;
-    masterGain.connect(ctx.destination);
-  }
-  if (ctx.state === "suspended") void ctx.resume();
-}
-
-/** The AudioContext once a user action has created it (primeAudio). The readout plays a local TTS server's audio on
- * it, through its own gain, not masterGain (lib/voice.ts) */
-export function audioContext(): AudioContext | undefined {
-  return ctx;
-}
-
 /**
- * Chirp volume. Same module-variable approach as setVoiceVolume in lib/voice.ts (see the comment
+ * Chirp volume. Same module-variable approach as setVoiceVolume in lib/readout.ts (see the comment
  * there). Kept as a simple setting that just writes masterGain.gain.value directly (each note's
  * envelope (exponentialRamp) stays in playTone — the master stage is just a volume knob,
- * not part of the decay curve). If called before primeAudio, the value is stashed in pendingVolume
- * and applied when masterGain is created.
+ * not part of the decay curve). Set before the first chirp, the value waits in pendingVolume.
  */
 export function setChirpVolume(volume: number): void {
   pendingVolume = volume;
   if (masterGain) masterGain.gain.value = volume;
+}
+
+/** Undefined until the AudioContext runs */
+function output(): { ctx: AudioContext; masterGain: GainNode } | undefined {
+  const ctx = audioContext();
+  if (!ctx || ctx.state !== "running") return undefined;
+  if (!masterGain) {
+    masterGain = ctx.createGain();
+    masterGain.gain.value = pendingVolume;
+    masterGain.connect(ctx.destination);
+  }
+  return { ctx, masterGain };
 }
 
 /** Plays one short sweep */
@@ -90,9 +79,9 @@ function playTone(
 
 /** When the state changes to "input needed (waiting)" */
 export function chirpWaiting(): void {
-  // masterGain is created together with ctx in primeAudio, so it should exist if ctx is running.
-  // Guard just in case for the types (do nothing if missing = same as the previous "silently ignore" behavior)
-  if (!ctx || !masterGain || ctx.state !== "running") return;
+  const out = output();
+  if (!out) return;
+  const { ctx, masterGain } = out;
   const now = ctx.currentTime;
   const noteSec = ATTENTION_NOTE_MS / 1000;
   const gapSec = ATTENTION_GAP_MS / 1000;
@@ -120,6 +109,8 @@ export function chirpWaiting(): void {
 
 /** When the state changes to "finished a job" */
 export function chirpDone(): void {
-  if (!ctx || !masterGain || ctx.state !== "running") return;
+  const out = output();
+  if (!out) return;
+  const { ctx, masterGain } = out;
   playTone(ctx, masterGain, ctx.currentTime, DONE_DURATION_MS, DONE_FREQ_FROM, DONE_FREQ_TO, DONE_GAIN, DONE_TYPE);
 }

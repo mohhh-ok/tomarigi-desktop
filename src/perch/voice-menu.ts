@@ -3,7 +3,7 @@
 // item, and a click on the item comes back as the "voice-enabled" event with the new value
 import { invoke } from "@tauri-apps/api/core";
 import { listenHere } from "@/lib/window-events";
-import { readoutAvailable } from "@/lib/voice";
+import { readoutAvailable } from "@/lib/readout";
 
 /** Puts the readout setting on the menu item. Without anything that can read (no speech engine and no local TTS
  * server) the item is disabled and unchecked, as the settings checkbox is */

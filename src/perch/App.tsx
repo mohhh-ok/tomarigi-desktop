@@ -3,7 +3,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { startWindowMove } from "./window-move";
 import { MdBugReport, MdChecklist, MdClose, MdNotifications, MdNotificationsOff, MdSettings } from "react-icons/md";
 import { t } from "@/lib/i18n";
-import { chirpDone, chirpWaiting, primeAudio } from "@/lib/chirp";
+import { primeAudio } from "@/lib/audio-context";
+import { chirpDone, chirpWaiting } from "@/lib/chirp";
 import { focusSession, focusTargetOf } from "@/lib/terminal-focus";
 import type { FocusResult } from "@/lib/focus-result";
 import { isAngry } from "@/lib/turn-verdict";
@@ -44,7 +45,8 @@ import {
   type Tab,
 } from "./concierge-tab";
 import { ConciergeTabView } from "./concierge-tab-view";
-import { loadOpenTab, saveOpenTab, type RootEntry } from "@/lib/settings-store";
+import { loadOpenTab, saveOpenTab } from "@/lib/perch-store";
+import type { RootEntry } from "@/lib/settings-store";
 import { recordJump } from "@/lib/concierge";
 import { reportLines } from "@/lib/reports";
 import { sharedLimit } from "@/lib/close-requests";

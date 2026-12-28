@@ -1,7 +1,7 @@
 // Calls to a local TTS server through Rust (src-tauri/src/tts.rs) and what is read from its answers (docs/design/readout-voice.md
 // "Readout voice (local TTS server)")
 import { invoke } from "@tauri-apps/api/core";
-import type { HttpReply } from "./judge";
+import type { HttpReply } from "./http-reply";
 import type { LocalTtsConfig, TtsKind } from "./readout-voice";
 import type { SynthesisResult } from "./readout-queue";
 

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { t } from "@/lib/i18n";
 import { hostPlatform } from "@/lib/host-platform";
-import { primeAudio } from "@/lib/chirp";
+import { primeAudio } from "@/lib/audio-context";
 import type { RootEntry } from "@/lib/settings-store";
 import { ConciergeSettings } from "./concierge-image-settings";
 import type { PerchSource } from "./source";

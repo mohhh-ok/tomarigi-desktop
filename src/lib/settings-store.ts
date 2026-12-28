@@ -6,15 +6,10 @@ import { isReadableDir, NativeDirectoryHandle } from "./native-fs";
 import { AGENTS, agentOf, type AgentKind } from "./agents";
 import { pathKey } from "./paths";
 import { checkNewRoot, MAX_VOLUME, type VolumeKind } from "./settings-checks";
-import { CONCIERGE_LOOKS, DEFAULT_CONCIERGE_LOOK, type ConciergeLook } from "./concierge-look";
 
 export const KEY_ROOTS = "roots";
-export const KEY_MUTED = "muted";
 export const KEY_VOICE_ENABLED = "voiceEnabled";
 export const KEY_VOICE_VOLUME = "voiceVolume";
-export const KEY_CHIRP_VOLUME = "chirpVolume";
-export const KEY_CONCIERGE_LOOK = "conciergeLook";
-const KEY_OPEN_TAB = "openTab";
 
 // The store itself (and kvDelete) is lib/kv.ts; re-exported for the callers that read settings from here
 export { kvDelete, kvGet, kvPut } from "./kv";
@@ -136,15 +131,6 @@ export async function queryRead(root: RootEntry): Promise<PermissionState> {
   return (await isReadableDir(root.path)) ? "granted" : "denied";
 }
 
-/** Mute setting for chirps. Sound is on by default */
-export async function loadMuted(): Promise<boolean> {
-  return (await kvGet(KEY_MUTED)) === true;
-}
-
-export async function saveMuted(muted: boolean): Promise<void> {
-  await kvPut(KEY_MUTED, muted);
-}
-
 /** Opt-in setting for event readout (speechSynthesis). Fully off by default (same off-by-default pattern as loadMuted) */
 export async function loadVoiceEnabled(): Promise<boolean> {
   return (await kvGet(KEY_VOICE_ENABLED)) === true;
@@ -154,26 +140,6 @@ export async function saveVoiceEnabled(enabled: boolean): Promise<void> {
   await kvPut(KEY_VOICE_ENABLED, enabled);
 }
 
-/** The concierge's look (docs/design/concierge.md "Concierge"). A saved value that isn't one of the looks falls back to the default */
-export async function loadConciergeLook(): Promise<ConciergeLook> {
-  const saved = await kvGet(KEY_CONCIERGE_LOOK);
-  return CONCIERGE_LOOKS.includes(saved as ConciergeLook) ? (saved as ConciergeLook) : DEFAULT_CONCIERGE_LOOK;
-}
-
-export async function saveConciergeLook(look: ConciergeLook): Promise<void> {
-  await kvPut(KEY_CONCIERGE_LOOK, look);
-}
-
-/** The open tab (docs/design/concierge.md "Concierge"), opened again after a relaunch. What was saved, as is: the caller reads it
- * (tabOf in perch/concierge-tab.ts) */
-export async function loadOpenTab(): Promise<unknown> {
-  return kvGet(KEY_OPEN_TAB);
-}
-
-export async function saveOpenTab(tab: string): Promise<void> {
-  await kvPut(KEY_OPEN_TAB, tab);
-}
-
 /**
  * Volume of event readout (equivalent to SpeechSynthesisUtterance.volume) and of chirps (WebAudio synthesis in
  * lib/chirp.ts). The two are separate, independent settings, the same idea as separate SE/BGM volumes in games.
@@ -181,7 +147,7 @@ export async function saveOpenTab(tab: string): Promise<void> {
  * as before; unlike loadMuted/loadVoiceEnabled this defaults to on instead of off). A saved value that is not a
  * number, is NaN, or is out of range (below 0 or above MAX_VOLUME[kind]) is treated as broken and falls back to 1.
  */
-async function loadVolume(key: string, kind: VolumeKind): Promise<number> {
+export async function loadVolume(key: string, kind: VolumeKind): Promise<number> {
   const saved = await kvGet(key);
   if (typeof saved !== "number" || Number.isNaN(saved) || saved < 0 || saved > MAX_VOLUME[kind]) return 1;
   return saved;
@@ -189,8 +155,6 @@ async function loadVolume(key: string, kind: VolumeKind): Promise<number> {
 
 export const loadVoiceVolume = () => loadVolume(KEY_VOICE_VOLUME, "voice");
 export const saveVoiceVolume = (volume: number) => kvPut(KEY_VOICE_VOLUME, volume);
-export const loadChirpVolume = () => loadVolume(KEY_CHIRP_VOLUME, "chirp");
-export const saveChirpVolume = (volume: number) => kvPut(KEY_CHIRP_VOLUME, volume);
 
 // History of fired event decisions (for debugging). A persistent log viewed in the debug log screen.
 // The in-memory sessionEventCache has a 30-minute TTL and at most 30 entries and is lost on reload, so

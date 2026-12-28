@@ -1,7 +1,7 @@
 // Types of the session scan (lib/sessions.ts and the modules it is split into)
 import type { NativeFile } from "./native-fs";
 import type { TailInfo } from "./transcript";
-import type { JudgeErrorKind } from "./judge";
+import type { JudgeErrorKind } from "./http-reply";
 import type { AgentKind } from "./agents";
 
 /**

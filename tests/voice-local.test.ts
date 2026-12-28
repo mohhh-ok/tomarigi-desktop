@@ -32,7 +32,8 @@ g.SpeechSynthesisUtterance = class {
   constructor(public text: string) {}
 };
 
-const { setReadoutVoice, speakSuggestions, speakEvent } = await import("../src/lib/voice.ts");
+const { setReadoutVoice } = await import("../src/lib/readout.ts");
+const { speakSuggestions, speakEvent } = await import("../src/lib/voice.ts");
 
 const settle = () => new Promise((r) => setTimeout(r, 20));
 

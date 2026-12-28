@@ -3,7 +3,7 @@
 // sample can be pressed, and one note per card
 import { useEffect, useRef, useState } from "react";
 import { t, uiLanguage } from "@/lib/i18n";
-import { primeAudio } from "@/lib/chirp";
+import { primeAudio } from "@/lib/audio-context";
 import { pickLocalModel } from "@/lib/local-judge";
 import { checkLocalTts, isValidBaseUrl, TTS_TEST_FAILURE_MESSAGE } from "@/lib/settings-checks";
 import {
@@ -23,7 +23,7 @@ import {
   type TtsTestFailure,
   type TtsVoiceOption,
 } from "@/lib/tts-server";
-import { speechAvailable, type ReadoutTestResult } from "@/lib/voice";
+import { speechAvailable, type ReadoutTestResult } from "@/lib/readout";
 import { BusyButton } from "./busy-button";
 import { CancelEditButton, CardNote } from "./card-parts";
 

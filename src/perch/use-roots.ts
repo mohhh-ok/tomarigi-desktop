@@ -16,11 +16,20 @@ import {
   type RootEntry,
   type RootKind,
 } from "@/lib/settings-store";
-import type { PerchSource } from "./source";
+
+/** Where the folders come from: the mocks have their own */
+export interface RootsSource {
+  /** Whether to use the roots/permission subsystem. If false, the setup screen, watched folder settings, and
+   * permission checks are all skipped (for mock) */
+  usesRoots: boolean;
+  /** For a source that doesn't scan folders (mock): watched folders shown in settings only, so the folder list and
+   * the add-folder dialog can be checked in a browser. Nothing is read from them, saved, or picked */
+  displayRoots?: RootEntry[];
+}
 
 /** The watched folders: their state, read permission, and the settings screen's operations (docs/design/watched-folders.md "Watched
  * folders"). Each operation reads the latest list from a ref, so two calls in a row don't work on a stale copy */
-export function useRoots(source: PerchSource) {
+export function useRoots(source: RootsSource) {
   const [roots, setRootsState] = useState<RootEntry[]>([]);
   const [perms, setPerms] = useState<Record<string, PermissionState>>({});
   const [addMessage, setAddMessage] = useState<string | null>(null);

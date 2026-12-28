@@ -7,7 +7,7 @@ import { scanState } from "@/lib/session-store";
 import type { SessionView } from "@/lib/sessions";
 import { sessionsForReports } from "@/lib/sessions-for-reports";
 import type { RootEntry } from "@/lib/settings-store";
-import { speakCloseRequest, speakReportCame } from "@/lib/voice";
+import { speakCloseRequest, speakReportCame } from "@/lib/report-readout";
 import { deciderKey } from "@/lib/watched-deciders";
 
 export function useReportHost({

@@ -5,18 +5,20 @@ import {
   KEY_CHIRP_VOLUME,
   KEY_CONCIERGE_LOOK,
   KEY_MUTED,
+  loadChirpVolume,
+  loadConciergeLook,
+  loadMuted,
+  saveChirpVolume,
+  saveConciergeLook,
+  saveMuted,
+} from "@/lib/perch-store";
+import {
   KEY_VOICE_ENABLED,
   KEY_VOICE_VOLUME,
-  loadChirpVolume,
-  loadMuted,
   loadVoiceEnabled,
   loadVoiceVolume,
-  saveChirpVolume,
-  saveMuted,
   saveVoiceEnabled,
   saveVoiceVolume,
-  loadConciergeLook,
-  saveConciergeLook,
 } from "@/lib/settings-store";
 import { DEFAULT_CONCIERGE_LOOK, type ConciergeLook } from "@/lib/concierge-look";
 import {
@@ -60,7 +62,7 @@ import {
   setVoiceVolume,
   testReadoutVoice,
   type ReadoutTestResult,
-} from "@/lib/voice";
+} from "@/lib/readout";
 import {
   KEY_READOUT_VOICE,
   loadReadoutVoice,
@@ -86,7 +88,7 @@ export function useSettings(role: SettingsRole) {
   const [chirpVolume, setChirpVolumeState] = useState(1);
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [voiceVolume, setVoiceVolumeState] = useState(1);
-  // Whether the system voice can go above 100% here (lib/voice.ts initSystemVoiceBoost); undefined until it answers
+  // Whether the system voice can go above 100% here (lib/readout.ts initSystemVoiceBoost); undefined until it answers
   const [systemVoiceBoost, setSystemVoiceBoost] = useState<boolean | undefined>(undefined);
   // API keys are a setting shared by the done readout summary (speakDoneEvent) and the connection test, so the name isn't limited to judge
   // false on a computer without a key store (Linux without Secret Service); the settings say keys can't be saved
@@ -134,7 +136,7 @@ export function useSettings(role: SettingsRole) {
     setChirpVolume(cVolume);
   }, []);
 
-  /** "Read aloud", its volume and the voice. Applied to this window's module values too (lib/voice.ts), so a sample
+  /** "Read aloud", its volume and the voice. Applied to this window's module values too (lib/readout.ts), so a sample
    * played in the settings window uses them. Only the owner reports to the menu bar item and stops speech */
   const loadReadout = useCallback(async () => {
     // The boost answer is set in the same render as the volume, so the slider's top and the 100% note don't flip
@@ -289,7 +291,7 @@ export function useSettings(role: SettingsRole) {
 
   useEffect(() => (role === "owner" ? listenVoiceMenu(changeVoiceEnabled) : undefined), [role, changeVoiceEnabled]);
 
-  // Slider (input shown as 0–100, internal value 0–1). The module variable in lib/voice.ts is read at the
+  // Slider (input shown as 0–100, internal value 0–1). The module variable in lib/readout.ts is read at the
   // "moment" of speaking, so here it is enough to apply it with setVoiceVolume right along with the state
   // update (the volume changes from the next utterance)
   const changeVoiceVolume = useCallback((next: number) => {

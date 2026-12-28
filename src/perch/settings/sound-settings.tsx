@@ -1,8 +1,9 @@
 import { useCallback } from "react";
 import { MdVolumeUp } from "react-icons/md";
 import { t } from "@/lib/i18n";
-import { chirpDone, chirpWaiting, primeAudio } from "@/lib/chirp";
-import { readoutAvailable, speechAvailable, volumeBoostAvailable, type ReadoutTestResult } from "@/lib/voice";
+import { primeAudio } from "@/lib/audio-context";
+import { chirpDone, chirpWaiting } from "@/lib/chirp";
+import { readoutAvailable, speechAvailable, volumeBoostAvailable, type ReadoutTestResult } from "@/lib/readout";
 import { maxVolumePercent } from "@/lib/settings-checks";
 import { speechSynthesisVolume, type LocalTtsConfig, type ReadoutVoice } from "@/lib/readout-voice";
 import { EVENT, EventIcon } from "../event-kind";

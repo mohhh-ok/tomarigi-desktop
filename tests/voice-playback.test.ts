@@ -1,4 +1,4 @@
-// playAudio (lib/voice.ts) on a fake AudioContext: an abort stops that one playback however far along it is, and the
+// playAudio (lib/readout.ts) on a fake AudioContext: an abort stops that one playback however far along it is, and the
 // settings' Test plays under a handle of its own, so a readout's cancel doesn't touch it (docs/design/readout-voice.md "Readout voice
 // (local TTS server)")
 import { beforeEach, describe, expect, mock, test } from "bun:test";
@@ -47,8 +47,8 @@ g.AudioContext = class {
   }
 };
 
-const { limiterCurve, playAudio } = await import("../src/lib/voice.ts");
-const { primeAudio } = await import("../src/lib/chirp.ts");
+const { limiterCurve, playAudio } = await import("../src/lib/readout.ts");
+const { primeAudio } = await import("../src/lib/audio-context.ts");
 primeAudio();
 
 const flush = () => new Promise((r) => setTimeout(r, 0));

@@ -3,6 +3,7 @@ import { scanSessions, type ScanResult, type SessionView } from "@/lib/sessions"
 import type { ConciergeAdvice } from "@/lib/concierge";
 import type { ShownSuggestion } from "@/lib/concierge-status";
 import type { RequestsKept } from "@/lib/requests";
+import type { RootsSource } from "./use-roots";
 
 /**
  * Abstraction of the data source App.tsx uses. The boundary for injecting real data (scanning roots via FileSystemAccess) and
@@ -10,13 +11,7 @@ import type { RequestsKept } from "@/lib/requests";
  * Introduced so that with ?mock=1 we stop maintaining a separate component that duplicates the real App.tsx shell,
  * and instead run App.tsx itself with a swapped source (one source of truth for the shell).
  */
-export interface PerchSource {
-  /** Whether to use the roots/permission subsystem. If false, the setup screen, watched folder settings, and
-   * permission checks are all skipped (for mock) */
-  usesRoots: boolean;
-  /** For a source that doesn't scan folders (mock): watched folders shown in settings only, so the folder list and
-   * the add-folder dialog can be checked in a browser. Nothing is read from them, saved, or picked */
-  displayRoots?: RootEntry[];
+export interface PerchSource extends RootsSource {
   scan(granted: RootEntry[]): Promise<ScanResult>;
   /** For sources that want data changes reflected immediately (mock). Call it to rescan without waiting for
    * App.tsx's polling (3 seconds). Returns unsubscribe. Left undefined because real doesn't use it */
