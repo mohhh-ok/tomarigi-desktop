@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "רשימת הדוחות ($COUNT$), תשובות: $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "הסרת ההודעה"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "סגרו אותו בטרמינל שלו"
+  },
+  "reportNotReadyHeading": {
+    "message": "עדיין לא מוכן לקבלת דוחות"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "כדי לקבל דוחות, עברו אל ”$SECTION$” בהגדרות ולחצו על ”$BUTTON$” ליד הסוכן שבו אתם משתמשים.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "הדוחות מגיעים כעת אל $APP$. כדי לקבל אותם כאן, עברו אל ”$SECTION$” בהגדרות ולחצו על ”$BUTTON$”.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "לא נמצאו Claude Code או Codex במחשב הזה. התקינו אחד מהם כדי לקבל דוחות."
+  },
+  "reportNotReadyOpen": {
+    "message": "פתיחת ההגדרות"
   }
 }

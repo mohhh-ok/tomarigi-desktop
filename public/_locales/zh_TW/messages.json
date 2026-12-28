@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "報告列表（$COUNT$ 份，答覆 $ANSWERS$ 則）",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "移除通知"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "請在終端機中關閉"
+  },
+  "reportNotReadyHeading": {
+    "message": "尚未準備好接收報告"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "在設定的「$SECTION$」中，為你使用的代理按「$BUTTON$」，即可接收報告。",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "報告目前傳送到 $APP$。要在這裡接收，請在設定的「$SECTION$」中按「$BUTTON$」。",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "在這台電腦上找不到 Claude Code 或 Codex。安裝其中一個即可接收報告。"
+  },
+  "reportNotReadyOpen": {
+    "message": "開啟設定"
   }
 }

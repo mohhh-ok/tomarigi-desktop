@@ -14,25 +14,12 @@ import { REVEAL } from "./reveal";
 import { MdFolderOpen } from "react-icons/md";
 import { KEY_REPORTS_AUTO_OPEN, loadReportsAutoOpen, saveReportsAutoOpen } from "@/lib/report-auto-open";
 import { onSettingsChanged } from "@/lib/settings-sync";
+import { isRegistered, registerButton, type RegisterButton, type SkillRow, type SkillStateName } from "@/lib/report-skill";
 
 /** Shows what is at the place in the file manager, so the user can move it aside (the browser mock: nothing) */
 const reveal = (path: string) => {
   if (path) void import("@tauri-apps/plugin-opener").then((m) => m.revealItemInDir(path)).catch(() => {});
 };
-
-export type SkillStateName = "missing" | "ours" | "other-app" | "other-build" | "other-checkout" | "broken" | "foreign";
-
-export interface SkillRow {
-  id: string;
-  agent: "claude" | "codex";
-  folder: string;
-  installed: boolean;
-  state: SkillStateName;
-  /** With other-app: that app's name */
-  app?: string | null;
-  path: string;
-  absolute: string;
-}
 
 const MOCK_HOME = "/Users/you";
 
@@ -68,22 +55,6 @@ export function pasteLines(rows: SkillRow[], lang: string, otherApp?: string): {
       : [claudeLine(r.absolute, l), "CLAUDE.md"];
     return { id: r.id, agent: r.agent, folder: r.folder, installed: r.installed, registered: isRegistered(r), button: registerButton(r, otherApp), text, file: `${r.folder}/${fileName}` };
   });
-}
-
-type RegisterButton = "reportsSkillRegister" | "reportsSkillReplace" | "reportsSkillReceive";
-
-/** This build's skill is on for the row: it has Turn off, and its line to paste shows */
-function isRegistered(row: SkillRow): boolean {
-  return row.installed && row.state === "ours";
-}
-
-/** The button that turns the row's skill on, named by the row and by the note in place of its line to paste (R27);
- * none where it is on already, the agent isn't installed, or something not Tomarigi's is at the place. `otherApp`: see
- * otherAppSeen */
-export function registerButton(row: SkillRow, otherApp?: string): RegisterButton | null {
-  if (!row.installed || isRegistered(row) || row.state === "foreign") return null;
-  if (row.state === "other-app" || (row.state === "missing" && otherApp !== undefined)) return "reportsSkillReceive";
-  return row.state.startsWith("other-") ? "reportsSkillReplace" : "reportsSkillRegister";
 }
 
 function RegisterButtonOf({ button, onPress }: { button: RegisterButton | null; onPress: () => void }) {

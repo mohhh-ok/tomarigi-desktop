@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "Rapportlista ($COUNT$), svar: $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "Ta bort meddelandet"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "Stäng den i dess terminal"
+  },
+  "reportNotReadyHeading": {
+    "message": "Inte redo att ta emot rapporter än"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "För att ta emot rapporter går du till ”$SECTION$” i inställningarna och trycker på ”$BUTTON$” för agenten du använder.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "Rapporterna går till $APP$ just nu. För att ta emot dem här går du till ”$SECTION$” i inställningarna och trycker på ”$BUTTON$”.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "Varken Claude Code eller Codex hittades på den här datorn. Installera en av dem för att ta emot rapporter."
+  },
+  "reportNotReadyOpen": {
+    "message": "Öppna inställningarna"
   }
 }

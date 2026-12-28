@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "Lista de relatórios ($COUNT$), respostas: $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "Remover aviso"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "Feche-a no respetivo terminal"
+  },
+  "reportNotReadyHeading": {
+    "message": "Ainda não está pronto para receber relatórios"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "Para receber relatórios, vá a “$SECTION$” nas definições e prima “$BUTTON$” no agente que utiliza.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "Os relatórios estão a ir para o $APP$. Para os receber aqui, vá a “$SECTION$” nas definições e prima “$BUTTON$”.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "Não foram encontrados o Claude Code nem o Codex neste computador. Instale um deles para receber relatórios."
+  },
+  "reportNotReadyOpen": {
+    "message": "Abrir as definições"
   }
 }

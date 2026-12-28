@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "Ziņojumu saraksts ($COUNT$), atbildes: $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "Noņemt paziņojumu"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "Aizveriet to tās terminālī"
+  },
+  "reportNotReadyHeading": {
+    "message": "Vēl nav gatavs saņemt ziņojumus"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "Lai saņemtu ziņojumus, iestatījumos atveriet “$SECTION$” un pie izmantotā aģenta nospiediet “$BUTTON$”.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "Ziņojumi tagad nonāk lietotnē $APP$. Lai saņemtu tos šeit, iestatījumos atveriet “$SECTION$” un nospiediet “$BUTTON$”.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "Šajā datorā nav atrasts ne Claude Code, ne Codex. Instalējiet vienu no tiem, lai saņemtu ziņojumus."
+  },
+  "reportNotReadyOpen": {
+    "message": "Atvērt iestatījumus"
   }
 }

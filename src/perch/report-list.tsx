@@ -15,11 +15,14 @@ export function ReportList({
   focusShown,
   onClose,
   held,
+  answers,
   foot,
 }: {
   // A dialog is open in the window: the rows and their close buttons can't be pressed or reached meanwhile (R24)
   held?: boolean;
-  // Under the rows: the answers and "Settings" (report-answers.tsx)
+  // Under the rows, scrolled with them (report-answers.tsx)
+  answers?: ReactNode;
+  // At the bottom, always in sight
   foot?: ReactNode;
   rows: ReportRow[];
   shown: string;
@@ -64,6 +67,55 @@ export function ReportList({
     e.preventDefault();
     next.focus();
   };
+  const list = (
+    <ol className="report-list-rows" ref={listRef} onKeyDown={onKeyDown}>
+      {rows.map((r) => {
+        const current = r.entry.id === shown;
+        return (
+          // Two controls side by side: the row, and its close button, which is not inside the row's button (R24)
+          <li key={r.entry.id} className={`report-list-item${current ? " current" : ""}`} data-report={r.entry.id}>
+            <button
+              type="button"
+              className={`report-list-row${current ? " current" : ""}${r.entry.withdrawn ? " withdrawn" : ""}`}
+              aria-current={current ? "true" : undefined}
+              onClick={() => onShow(r.entry.id)}
+            >
+              <span className="report-list-top">
+                <span className="report-list-name">{r.name}</span>
+                <time className="report-list-time" dateTime={new Date(r.entry.sentAt).toISOString()} title={rowTimeFull(r.entry.sentAt, locale)}>
+                  {rowTime(r.entry.sentAt, now, locale)}
+                </time>
+              </span>
+              <Phrase text={r.entry.title} className="report-list-title" />
+              {r.entry.withdrawn ? (
+                <span className="report-list-state">
+                  <MdOutlineHourglassDisabled aria-hidden />
+                  {t("reportListWithdrawn")}
+                </span>
+              ) : (
+                isUnsent(r.written) && (
+                  <span className="report-list-state writing">
+                    <MdOutlineEditNote aria-hidden />
+                    {t("reportListWriting")}
+                  </span>
+                )
+              )}
+            </button>
+            <button
+              type="button"
+              className="report-list-row-close"
+              aria-label={t("reportRowClose", shortTitle(r.entry.title))}
+              title={t("reportRowClose", shortTitle(r.entry.title))}
+              disabled={closing?.has(r.entry.id)}
+              onClick={() => onCloseRow(r.entry.id)}
+            >
+              <MdClose aria-hidden />
+            </button>
+          </li>
+        );
+      })}
+    </ol>
+  );
   return (
     <nav className={`report-list${keyed ? " keyed" : ""}${foot ? " with-foot" : ""}`} inert={held || undefined} aria-label={t("reportListHeading", String(rows.length))}>
       <div className="report-list-head">
@@ -76,53 +128,14 @@ export function ReportList({
           </button>
         )}
       </div>
-      <ol className="report-list-rows" ref={listRef} onKeyDown={onKeyDown}>
-        {rows.map((r) => {
-          const current = r.entry.id === shown;
-          return (
-            // Two controls side by side: the row, and its close button, which is not inside the row's button (R24)
-            <li key={r.entry.id} className={`report-list-item${current ? " current" : ""}`} data-report={r.entry.id}>
-              <button
-                type="button"
-                className={`report-list-row${current ? " current" : ""}${r.entry.withdrawn ? " withdrawn" : ""}`}
-                aria-current={current ? "true" : undefined}
-                onClick={() => onShow(r.entry.id)}
-              >
-                <span className="report-list-top">
-                  <span className="report-list-name">{r.name}</span>
-                  <time className="report-list-time" dateTime={new Date(r.entry.sentAt).toISOString()} title={rowTimeFull(r.entry.sentAt, locale)}>
-                    {rowTime(r.entry.sentAt, now, locale)}
-                  </time>
-                </span>
-                <Phrase text={r.entry.title} className="report-list-title" />
-                {r.entry.withdrawn ? (
-                  <span className="report-list-state">
-                    <MdOutlineHourglassDisabled aria-hidden />
-                    {t("reportListWithdrawn")}
-                  </span>
-                ) : (
-                  isUnsent(r.written) && (
-                    <span className="report-list-state writing">
-                      <MdOutlineEditNote aria-hidden />
-                      {t("reportListWriting")}
-                    </span>
-                  )
-                )}
-              </button>
-              <button
-                type="button"
-                className="report-list-row-close"
-                aria-label={t("reportRowClose", shortTitle(r.entry.title))}
-                title={t("reportRowClose", shortTitle(r.entry.title))}
-                disabled={closing?.has(r.entry.id)}
-                onClick={() => onCloseRow(r.entry.id)}
-              >
-                <MdClose aria-hidden />
-              </button>
-            </li>
-          );
-        })}
-      </ol>
+      {foot ? (
+        <div className="report-list-scroll">
+          {list}
+          {answers}
+        </div>
+      ) : (
+        list
+      )}
       {foot}
     </nav>
   );

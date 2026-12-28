@@ -347,6 +347,7 @@ pub fn run() {
             report_fetch::reports_fetch,
             report_fetch::reports_fetch_stop,
             report_skill::reports_skill_state,
+            report_skill::reports_not_ready,
             report_skill::reports_skill_set,
             report_attach::reports_attachments_clear,
             report_attach::reports_attach,

@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "Llista d'informes ($COUNT$), respostes: $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "Treu l'avís"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "Tanqueu-la al seu terminal"
+  },
+  "reportNotReadyHeading": {
+    "message": "Encara no està a punt per rebre informes"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "Per rebre informes, aneu a «$SECTION$» a la configuració i premeu «$BUTTON$» a l'agent que feu servir.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "Ara els informes arriben a $APP$. Per rebre'ls aquí, aneu a «$SECTION$» a la configuració i premeu «$BUTTON$».",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "No s'ha trobat ni Claude Code ni Codex en aquest ordinador. Instal·leu-ne un per rebre informes."
+  },
+  "reportNotReadyOpen": {
+    "message": "Obre la configuració"
   }
 }

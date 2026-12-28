@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "Список отчётов ($COUNT$), ответов: $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "Убрать уведомление"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "Закройте её в её терминале"
+  },
+  "reportNotReadyHeading": {
+    "message": "Приём отчётов ещё не настроен"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "Чтобы получать отчёты, откройте в настройках раздел «$SECTION$» и нажмите «$BUTTON$» у агента, которым пользуетесь.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "Сейчас отчёты приходят в $APP$. Чтобы получать их здесь, откройте в настройках раздел «$SECTION$» и нажмите «$BUTTON$».",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "На этом компьютере не найдены ни Claude Code, ни Codex. Установите один из них, чтобы получать отчёты."
+  },
+  "reportNotReadyOpen": {
+    "message": "Открыть настройки"
   }
 }

@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "Списък с доклади ($COUNT$), отговори: $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "Премахни известието"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "Затворете я в нейния терминал"
+  },
+  "reportNotReadyHeading": {
+    "message": "Още не е готово за получаване на доклади"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "За да получавате доклади, отворете „$SECTION$“ в настройките и натиснете „$BUTTON$“ при агента, който използвате.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "В момента докладите отиват в $APP$. За да ги получавате тук, отворете „$SECTION$“ в настройките и натиснете „$BUTTON$“.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "На този компютър не са намерени нито Claude Code, нито Codex. Инсталирайте един от тях, за да получавате доклади."
+  },
+  "reportNotReadyOpen": {
+    "message": "Отвори настройките"
   }
 }

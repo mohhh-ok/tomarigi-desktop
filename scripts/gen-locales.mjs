@@ -488,6 +488,14 @@ export const KEYS = [
   "reportEmptyRequest",
   "reportEmptyNotComing",
   "reportEmptySettings",
+  "reportListOpenAnswers",
+  "reportAnswerDismiss",
+  "reportAnswerCloseYourself",
+  "reportNotReadyHeading",
+  "reportNotReadyTurnOn",
+  "reportNotReadyElsewhere",
+  "reportNotReadyNoAgent",
+  "reportNotReadyOpen",
 ];
 
 // Consistency check between KEYS and the group files (error immediately if a key is missing on either side).
@@ -577,6 +585,9 @@ export const PLACEHOLDERS = {
   reportAnswerNotYet: { reason: "$1" },
   reportEmptyNotComing: { settings: "$1" },
   reportEmptySettings: { section: "$1" },
+  reportListOpenAnswers: { count: "$1", answers: "$2" },
+  reportNotReadyTurnOn: { section: "$1", button: "$2" },
+  reportNotReadyElsewhere: { app: "$1", section: "$2", button: "$3" },
 };
 
 // default_locale. English is the fallback for users of unsupported languages.

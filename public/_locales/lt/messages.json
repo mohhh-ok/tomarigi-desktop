@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "Ataskaitų sąrašas ($COUNT$), atsakymai: $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "Pašalinti pranešimą"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "Uždarykite ją jos terminale"
+  },
+  "reportNotReadyHeading": {
+    "message": "Dar neparuošta gauti ataskaitas"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "Norėdami gauti ataskaitas, nustatymuose atverkite „$SECTION$“ ir prie naudojamo agento paspauskite „$BUTTON$“.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "Dabar ataskaitos siunčiamos į $APP$. Norėdami gauti jas čia, nustatymuose atverkite „$SECTION$“ ir paspauskite „$BUTTON$“.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "Šiame kompiuteryje nerasta nei „Claude Code“, nei „Codex“. Įdiekite vieną iš jų, kad gautumėte ataskaitas."
+  },
+  "reportNotReadyOpen": {
+    "message": "Atverti nustatymus"
   }
 }

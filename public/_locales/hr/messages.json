@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "Popis izvješća ($COUNT$), odgovori: $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "Ukloni obavijest"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "Zatvorite je u njezinu terminalu"
+  },
+  "reportNotReadyHeading": {
+    "message": "Još nije spremno za primanje izvješća"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "Za primanje izvješća otvorite „$SECTION$” u postavkama i pritisnite „$BUTTON$” kod agenta kojeg koristite.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "Izvješća sada stižu u $APP$. Da biste ih primali ovdje, otvorite „$SECTION$” u postavkama i pritisnite „$BUTTON$”.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "Na ovom računalu nisu pronađeni ni Claude Code ni Codex. Instalirajte jedan od njih za primanje izvješća."
+  },
+  "reportNotReadyOpen": {
+    "message": "Otvori postavke"
   }
 }

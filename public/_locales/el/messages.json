@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "Λίστα αναφορών ($COUNT$), απαντήσεις: $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "Αφαίρεση ειδοποίησης"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "Κλείστε την στο τερματικό της"
+  },
+  "reportNotReadyHeading": {
+    "message": "Δεν είναι ακόμη έτοιμο να λαμβάνει αναφορές"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "Για να λαμβάνετε αναφορές, ανοίξτε το «$SECTION$» στις ρυθμίσεις και πατήστε «$BUTTON$» στον πράκτορα που χρησιμοποιείτε.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "Οι αναφορές πηγαίνουν τώρα στο $APP$. Για να τις λαμβάνετε εδώ, ανοίξτε το «$SECTION$» στις ρυθμίσεις και πατήστε «$BUTTON$».",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "Δεν βρέθηκε ούτε το Claude Code ούτε το Codex σε αυτόν τον υπολογιστή. Εγκαταστήστε ένα από τα δύο για να λαμβάνετε αναφορές."
+  },
+  "reportNotReadyOpen": {
+    "message": "Άνοιγμα ρυθμίσεων"
   }
 }

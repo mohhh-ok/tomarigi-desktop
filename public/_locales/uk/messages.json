@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "Список звітів ($COUNT$), відповідей: $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "Прибрати сповіщення"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "Закрийте її в її терміналі"
+  },
+  "reportNotReadyHeading": {
+    "message": "Отримання звітів ще не налаштовано"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "Щоб отримувати звіти, відкрийте в налаштуваннях розділ «$SECTION$» і натисніть «$BUTTON$» біля агента, яким користуєтеся.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "Зараз звіти надходять до $APP$. Щоб отримувати їх тут, відкрийте в налаштуваннях розділ «$SECTION$» і натисніть «$BUTTON$».",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "На цьому комп’ютері не знайдено ні Claude Code, ні Codex. Установіть один із них, щоб отримувати звіти."
+  },
+  "reportNotReadyOpen": {
+    "message": "Відкрити налаштування"
   }
 }

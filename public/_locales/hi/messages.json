@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "रिपोर्ट की सूची ($COUNT$), जवाब: $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "सूचना हटाएँ"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "इसे इसके टर्मिनल में बंद करें"
+  },
+  "reportNotReadyHeading": {
+    "message": "रिपोर्ट पाने की तैयारी अभी पूरी नहीं है"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "रिपोर्ट पाने के लिए सेटिंग्स के “$SECTION$” में जाएँ और जिस एजेंट का उपयोग करते हैं उसके लिए “$BUTTON$” दबाएँ।",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "रिपोर्ट अभी $APP$ में आ रही हैं। यहाँ पाने के लिए सेटिंग्स के “$SECTION$” में “$BUTTON$” दबाएँ।",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "इस कंप्यूटर पर न Claude Code मिला, न Codex। रिपोर्ट पाने के लिए इनमें से कोई एक इंस्टॉल करें।"
+  },
+  "reportNotReadyOpen": {
+    "message": "सेटिंग्स खोलें"
   }
 }

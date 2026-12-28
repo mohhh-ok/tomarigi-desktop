@@ -26,6 +26,7 @@ struct Shown {
     more: Option<String>,
     /// Only until the window has shown them: the dot would otherwise be for nothing in the menu
     answers: Vec<String>,
+    answers_heading: &'static str,
     /// One of them hasn't been shown in the window yet
     marked: bool,
 }
@@ -68,7 +69,7 @@ fn answer_line(l: &Line, ja: bool) -> String {
 
 fn shown_of<Z: TimeZone>(waiting: &[Waiting], answers: &[Line], now: &DateTime<Z>, ja: bool) -> Shown {
     let heading = match (waiting.len(), ja) {
-        (0, true) => "待っている報告はありません".into(),
+        (0, true) => "届いている報告はありません".into(),
         (0, false) => "No reports waiting".into(),
         (n, true) => format!("報告 {n} 件"),
         (1, false) => "1 report".into(),
@@ -88,6 +89,8 @@ fn shown_of<Z: TimeZone>(waiting: &[Waiting], answers: &[Line], now: &DateTime<Z
         lines: waiting.iter().take(MOST).map(line).collect(),
         more: (left > 0).then(|| if ja { format!("ほか {left} 件…") } else { format!("{left} more…") }),
         answers: answers.iter().take(MOST).map(|l| answer_line(l, ja)).collect(),
+        // As in the window (`reportAnswersHeading`)
+        answers_heading: if ja { "閉じてよいか聞いたセッション" } else { "Sessions asked if they can close" },
         marked: !answers.is_empty() || waiting.iter().any(|r| !r.read),
     }
 }
@@ -173,6 +176,10 @@ fn put_top(app: &AppHandle, menu: &Menu<Wry>, shown: &Shown) -> tauri::Result<us
     }
     if let Some(more) = &shown.more {
         items.push(Box::new(MenuItem::with_id(app, "more", more, true, None::<&str>)?));
+    }
+    if !shown.answers.is_empty() {
+        items.push(Box::new(PredefinedMenuItem::separator(app)?));
+        items.push(Box::new(MenuItem::with_id(app, "answers", shown.answers_heading, false, None::<&str>)?));
     }
     for line in &shown.answers {
         items.push(Box::new(MenuItem::with_id(app, "answer", line, true, None::<&str>)?));
@@ -276,7 +283,7 @@ mod tests {
         let mixed = shown_of(&list[10..], &[], &now, false);
         assert_eq!([&mixed.lines[0].1, &mixed.lines[1].1], ["t — blog · 1:00", "• t — blog · 1:00"]);
         assert_eq!(shown_of(&list[..1], &[], &now, false).heading, "1 report");
-        assert_eq!(shown_of(&[], &[], &now, false), Shown { heading: "No reports waiting".into(), ..Shown::default() });
+        assert_eq!(shown_of(&[], &[], &now, false), Shown { heading: "No reports waiting".into(), answers_heading: "Sessions asked if they can close", ..Shown::default() });
     }
 
     #[test]
@@ -284,7 +291,7 @@ mod tests {
         let answer = Line { key: "codex-a".into(), state: "closable".into(), name: "a & b".into(), reason: None, changed_at: 1, can_go: true, can_close: true, failed: None };
         let shown = shown_of(&[], &[answer], &at(29, 1, 0), true);
         assert!(shown.marked);
-        assert_eq!((shown.heading.as_str(), shown.answers), ("待っている報告はありません", vec!["• a && b — 閉じて大丈夫です".to_string()]));
+        assert_eq!((shown.heading.as_str(), shown.answers), ("届いている報告はありません", vec!["• a && b — 閉じて大丈夫です".to_string()]));
     }
 
     #[test]

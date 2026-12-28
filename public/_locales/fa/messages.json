@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "فهرست گزارش‌ها ($COUNT$)، پاسخ‌ها: $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "برداشتن اعلان"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "آن را در ترمینال خودش ببندید"
+  },
+  "reportNotReadyHeading": {
+    "message": "هنوز برای دریافت گزارش آماده نیست"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "برای دریافت گزارش، در تنظیمات به «$SECTION$» بروید و برای عاملی که استفاده می‌کنید «$BUTTON$» را بزنید.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "گزارش‌ها اکنون به $APP$ می‌رسند. برای دریافت در اینجا، در تنظیمات به «$SECTION$» بروید و «$BUTTON$» را بزنید.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "Claude Code و Codex در این رایانه پیدا نشدند. برای دریافت گزارش یکی از آن‌ها را نصب کنید."
+  },
+  "reportNotReadyOpen": {
+    "message": "باز کردن تنظیمات"
   }
 }

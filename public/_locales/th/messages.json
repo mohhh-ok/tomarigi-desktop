@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "รายการรายงาน ($COUNT$), คำตอบ: $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "นำการแจ้งออก"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "โปรดปิดในเทอร์มินัลของเซสชัน"
+  },
+  "reportNotReadyHeading": {
+    "message": "ยังไม่พร้อมรับรายงาน"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "หากต้องการรับรายงาน ให้ไปที่ “$SECTION$” ในการตั้งค่า แล้วกด “$BUTTON$” ของเอเจนต์ที่คุณใช้",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "ตอนนี้รายงานส่งไปที่ $APP$ หากต้องการรับที่นี่ ให้ไปที่ “$SECTION$” ในการตั้งค่า แล้วกด “$BUTTON$”",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "ไม่พบ Claude Code หรือ Codex ในคอมพิวเตอร์นี้ ติดตั้งอย่างใดอย่างหนึ่งเพื่อรับรายงาน"
+  },
+  "reportNotReadyOpen": {
+    "message": "เปิดการตั้งค่า"
   }
 }

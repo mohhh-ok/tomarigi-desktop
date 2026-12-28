@@ -2062,7 +2062,7 @@
     "message": "Take this notice away (the session keeps running)"
   },
   "reportEmptyHeading": {
-    "message": "No reports yet"
+    "message": "No reports waiting"
   },
   "reportEmptyHow": {
     "message": "Ask Claude Code or Codex like this, and a report comes."
@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "Report list ($COUNT$), answers: $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "Dismiss notice"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "Close it in its terminal"
+  },
+  "reportNotReadyHeading": {
+    "message": "Not ready to receive reports yet"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "To receive reports, go to “$SECTION$” in the settings and press “$BUTTON$” for the agent you use.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "Reports are going to $APP$ now. To receive them here, go to “$SECTION$” in the settings and press “$BUTTON$”.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "Neither Claude Code nor Codex was found on this computer. Install one of them to receive reports."
+  },
+  "reportNotReadyOpen": {
+    "message": "Open the settings"
   }
 }

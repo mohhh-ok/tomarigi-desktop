@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "قائمة التقارير ($COUNT$)، الردود: $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "إزالة الإشعار"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "أغلقها في الطرفية الخاصة بها"
+  },
+  "reportNotReadyHeading": {
+    "message": "لم يكتمل الإعداد لاستقبال التقارير بعد"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "لاستقبال التقارير، انتقل إلى «$SECTION$» في الإعدادات واضغط «$BUTTON$» للوكيل الذي تستخدمه.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "تصل التقارير الآن إلى $APP$. لاستقبالها هنا، انتقل إلى «$SECTION$» في الإعدادات واضغط «$BUTTON$».",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "لم يُعثر على Claude Code ولا Codex على هذا الكمبيوتر. ثبّت أحدهما لاستقبال التقارير."
+  },
+  "reportNotReadyOpen": {
+    "message": "فتح الإعدادات"
   }
 }

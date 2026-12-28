@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "Seznam poročil ($COUNT$), odgovori: $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "Odstrani obvestilo"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "Zaprite jo v njenem terminalu"
+  },
+  "reportNotReadyHeading": {
+    "message": "Še ni pripravljeno za prejemanje poročil"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "Za prejemanje poročil v nastavitvah odprite »$SECTION$« in pri agentu, ki ga uporabljate, pritisnite »$BUTTON$«.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "Poročila zdaj prihajajo v $APP$. Če jih želite prejemati tukaj, v nastavitvah odprite »$SECTION$« in pritisnite »$BUTTON$«.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "V tem računalniku ni bilo mogoče najti ne Claude Code ne Codex. Namestite enega od njiju za prejemanje poročil."
+  },
+  "reportNotReadyOpen": {
+    "message": "Odpri nastavitve"
   }
 }

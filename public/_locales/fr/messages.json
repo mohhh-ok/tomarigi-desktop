@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "Liste des rapports ($COUNT$), réponses : $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "Retirer l'avis"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "Fermez-la dans son terminal"
+  },
+  "reportNotReadyHeading": {
+    "message": "Pas encore prêt à recevoir des rapports"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "Pour recevoir des rapports, allez dans « $SECTION$ » des paramètres et appuyez sur « $BUTTON$ » pour l'agent que vous utilisez.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "Les rapports arrivent actuellement dans $APP$. Pour les recevoir ici, allez dans « $SECTION$ » des paramètres et appuyez sur « $BUTTON$ ».",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "Ni Claude Code ni Codex n'ont été trouvés sur cet ordinateur. Installez l'un des deux pour recevoir des rapports."
+  },
+  "reportNotReadyOpen": {
+    "message": "Ouvrir les paramètres"
   }
 }

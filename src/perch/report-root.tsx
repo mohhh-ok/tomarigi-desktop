@@ -4,7 +4,7 @@ import React from "react";
 import { FOCUS_LEVELS } from "@/lib/focus-result";
 import { REPORT_REACHES } from "@/lib/reports";
 import { type Mock } from "./report-app";
-import { mockAnswers } from "./mock-reports";
+import { mockAnswers, mockNotReady } from "./mock-reports";
 import { ReportWindow } from "./report-window";
 
 export function reportWindowOf(params: URLSearchParams) {
@@ -35,6 +35,7 @@ export function reportWindowOf(params: URLSearchParams) {
             : undefined
         }
         mockEmpty={isMock && params.get("mockEmpty") === "1"}
+        mockNotReady={mockNotReady(params.get("mockNotReady"))}
         mockAnswers={isMock ? mockAnswers(params.get("mockAnswers")?.split(",").filter(Boolean) ?? []) : undefined}
         mockGo={
           isMock

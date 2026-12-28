@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "Lijst met rapporten ($COUNT$), antwoorden: $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "Melding weghalen"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "Sluit ze in haar terminal"
+  },
+  "reportNotReadyHeading": {
+    "message": "Nog niet klaar om rapporten te ontvangen"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "Ga om rapporten te ontvangen naar „$SECTION$” in de instellingen en druk op „$BUTTON$” bij de agent die je gebruikt.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "Rapporten gaan nu naar $APP$. Ga om ze hier te ontvangen naar „$SECTION$” in de instellingen en druk op „$BUTTON$”.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "Claude Code en Codex zijn niet gevonden op deze computer. Installeer een van de twee om rapporten te ontvangen."
+  },
+  "reportNotReadyOpen": {
+    "message": "Instellingen openen"
   }
 }

@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "報告の一覧（$COUNT$ 件・答え $ANSWERS$ 件）",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "知らせを消す"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "ターミナルで閉じてください"
+  },
+  "reportNotReadyHeading": {
+    "message": "報告を受け取る準備がまだです"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "設定の「$SECTION$」で、使っているエージェントの「$BUTTON$」を押すと、報告が届くようになります。",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "報告は、今は $APP$ に届いています。ここで受け取るには、設定の「$SECTION$」で「$BUTTON$」を押してください。",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "このコンピュータに Claude Code も Codex も見つかりません。どちらかを入れると、報告を受け取れます。"
+  },
+  "reportNotReadyOpen": {
+    "message": "設定を開く"
   }
 }

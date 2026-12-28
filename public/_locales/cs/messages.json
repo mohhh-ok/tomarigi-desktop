@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "Seznam hlášení ($COUNT$), odpovědi: $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "Odebrat oznámení"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "Zavřete ji v jejím terminálu"
+  },
+  "reportNotReadyHeading": {
+    "message": "Příjem hlášení ještě není připraven"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "Chcete-li dostávat hlášení, otevřete v nastavení „$SECTION$“ a u agenta, kterého používáte, stiskněte „$BUTTON$“.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "Hlášení teď chodí do $APP$. Chcete-li je dostávat sem, otevřete v nastavení „$SECTION$“ a stiskněte „$BUTTON$“.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "V tomto počítači nebyl nalezen Claude Code ani Codex. Nainstalujte jeden z nich, abyste mohli dostávat hlášení."
+  },
+  "reportNotReadyOpen": {
+    "message": "Otevřít nastavení"
   }
 }

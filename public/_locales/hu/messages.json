@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "Jelentések listája ($COUNT$), válaszok: $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "Értesítés eltávolítása"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "Zárja be a saját termináljában"
+  },
+  "reportNotReadyHeading": {
+    "message": "Még nem áll készen a jelentések fogadására"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "Jelentések fogadásához nyissa meg a beállítások „$SECTION$” részét, és nyomja meg a „$BUTTON$” gombot a használt ügynöknél.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "A jelentések most ide érkeznek: $APP$. Ha itt szeretné fogadni őket, a beállítások „$SECTION$” részében nyomja meg a „$BUTTON$” gombot.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "Ezen a számítógépen nem található sem a Claude Code, sem a Codex. Telepítse valamelyiket a jelentések fogadásához."
+  },
+  "reportNotReadyOpen": {
+    "message": "Beállítások megnyitása"
   }
 }

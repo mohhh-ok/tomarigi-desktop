@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "Danh sách báo cáo ($COUNT$), trả lời: $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "Bỏ thông báo"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "Hãy đóng trong terminal của phiên"
+  },
+  "reportNotReadyHeading": {
+    "message": "Chưa sẵn sàng nhận báo cáo"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "Để nhận báo cáo, vào “$SECTION$” trong cài đặt và nhấn “$BUTTON$” cho tác nhân bạn dùng.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "Báo cáo hiện đang đến $APP$. Để nhận ở đây, vào “$SECTION$” trong cài đặt và nhấn “$BUTTON$”.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "Không tìm thấy Claude Code hay Codex trên máy tính này. Hãy cài một trong hai để nhận báo cáo."
+  },
+  "reportNotReadyOpen": {
+    "message": "Mở cài đặt"
   }
 }

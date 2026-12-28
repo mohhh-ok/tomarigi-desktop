@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "Listahan ng mga ulat ($COUNT$), sagot: $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "Alisin ang abiso"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "Isara ito sa terminal nito"
+  },
+  "reportNotReadyHeading": {
+    "message": "Hindi pa handang tumanggap ng mga ulat"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "Para makatanggap ng mga ulat, pumunta sa “$SECTION$” sa mga setting at pindutin ang “$BUTTON$” para sa agent na ginagamit mo.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "Sa $APP$ napupunta ang mga ulat ngayon. Para matanggap dito, pumunta sa “$SECTION$” sa mga setting at pindutin ang “$BUTTON$”.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "Walang nakitang Claude Code o Codex sa computer na ito. Mag-install ng isa para makatanggap ng mga ulat."
+  },
+  "reportNotReadyOpen": {
+    "message": "Buksan ang mga setting"
   }
 }

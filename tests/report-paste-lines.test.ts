@@ -1,7 +1,8 @@
 // The lines the user pastes for R27 (docs/design/reports.md "What the user pastes (R27)")
 import { describe, expect, test } from "bun:test";
 import { claudeLine, codexCommand, codexHook } from "../src/lib/report-paste-lines";
-import { pasteLines, mockSkillRows, registerButton, stateLines } from "../src/perch/settings/report-settings";
+import { registerButton } from "../src/lib/report-skill";
+import { pasteLines, mockSkillRows, stateLines } from "../src/perch/settings/report-settings";
 
 describe("claudeLine", () => {
   test("names the text's file in the root's own skill folder", () => {

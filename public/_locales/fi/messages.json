@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "Raporttiluettelo ($COUNT$), vastauksia: $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "Poista ilmoitus"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "Sulje se sen omassa päätteessä"
+  },
+  "reportNotReadyHeading": {
+    "message": "Ei vielä valmis vastaanottamaan raportteja"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "Jos haluat vastaanottaa raportteja, avaa asetuksista ”$SECTION$” ja paina käyttämäsi agentin kohdalla ”$BUTTON$”.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "Raportit menevät nyt sovellukseen $APP$. Jos haluat ne tänne, avaa asetuksista ”$SECTION$” ja paina ”$BUTTON$”.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "Tästä tietokoneesta ei löytynyt Claude Codea eikä Codexia. Asenna jompikumpi, niin voit vastaanottaa raportteja."
+  },
+  "reportNotReadyOpen": {
+    "message": "Avaa asetukset"
   }
 }

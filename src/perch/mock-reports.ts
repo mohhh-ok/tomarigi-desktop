@@ -1,5 +1,6 @@
 // Reports for the browser mock (`?mock=1&reports=<n>`, docs/design/reports.md "dev:web and the mock"): n reports from
 // the sessions on screen, newest from the first, for the screenshots of the concierge's lines and the report window
+import type { NotReady, SkillStateName } from "@/lib/report-skill";
 import type { CloseRequest, CloseRequestState } from "@/lib/close-requests";
 import { uiLanguage } from "@/lib/i18n";
 import type { AnswerLine } from "@/lib/report-answers";
@@ -120,6 +121,13 @@ export function mockAnswers(kinds: string[]): AnswerLine[] {
       ...(kind === "failed" && { failed: "close" as const }),
     };
   });
+}
+
+/** `mockNotReady=<state>`: what keeps reports from coming, `none` for no agent on the computer */
+export function mockNotReady(state: string | null): NotReady | undefined {
+  if (state === null) return undefined;
+  if (state === "none") return { installed: false, state: "missing" };
+  return { installed: true, state: state as SkillStateName, app: state === "other-app" ? "Tomarigi" : null };
 }
 
 const MOCK_TITLES = ["Speed of the session scan", "Which voice to read with", "Cost of the concierge"];

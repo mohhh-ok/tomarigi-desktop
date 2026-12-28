@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "Rapor listesi ($COUNT$), yanıtlar: $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "Bildirimi kaldır"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "Terminalinden kapatın"
+  },
+  "reportNotReadyHeading": {
+    "message": "Henüz rapor almaya hazır değil"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "Rapor almak için ayarlardaki “$SECTION$” bölümüne gidin ve kullandığınız aracı için “$BUTTON$” düğmesine basın.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "Raporlar şu anda $APP$ uygulamasına gidiyor. Burada almak için ayarlardaki “$SECTION$” bölümünde “$BUTTON$” düğmesine basın.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "Bu bilgisayarda Claude Code veya Codex bulunamadı. Rapor almak için birini yükleyin."
+  },
+  "reportNotReadyOpen": {
+    "message": "Ayarları aç"
   }
 }

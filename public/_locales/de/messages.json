@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "Berichtsliste ($COUNT$), Antworten: $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "Hinweis entfernen"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "Schließe sie in ihrem Terminal"
+  },
+  "reportNotReadyHeading": {
+    "message": "Noch nicht bereit, Berichte zu empfangen"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "Um Berichte zu empfangen, öffne „$SECTION$“ in den Einstellungen und drücke beim Agenten, den du nutzt, auf „$BUTTON$“.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "Berichte gehen derzeit an $APP$. Um sie hier zu empfangen, öffne „$SECTION$“ in den Einstellungen und drücke auf „$BUTTON$“.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "Auf diesem Computer wurde weder Claude Code noch Codex gefunden. Installiere eines davon, um Berichte zu empfangen."
+  },
+  "reportNotReadyOpen": {
+    "message": "Einstellungen öffnen"
   }
 }

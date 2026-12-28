@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "Daftar laporan ($COUNT$), jawaban: $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "Hapus pemberitahuan"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "Tutup di terminalnya"
+  },
+  "reportNotReadyHeading": {
+    "message": "Belum siap menerima laporan"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "Untuk menerima laporan, buka “$SECTION$” di pengaturan dan tekan “$BUTTON$” untuk agen yang Anda gunakan.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "Laporan saat ini masuk ke $APP$. Untuk menerimanya di sini, buka “$SECTION$” di pengaturan dan tekan “$BUTTON$”.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "Claude Code maupun Codex tidak ditemukan di komputer ini. Pasang salah satunya untuk menerima laporan."
+  },
+  "reportNotReadyOpen": {
+    "message": "Buka pengaturan"
   }
 }

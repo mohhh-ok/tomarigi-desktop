@@ -1,34 +1,21 @@
 /* Under the reports in the list of the app without the concierge (docs/design/reports-app.md "The report window in
-   Hatobumi"). The reports and the answers scroll each on their own, so neither hides the other, and "Settings" stays */
+   Hatobumi"). The reports and the answers scroll as one, and "Settings" stays */
 .report-list.with-foot {
   overflow: hidden;
 }
 
-.report-list.with-foot > .report-list-rows {
+.report-list-scroll {
   flex: 0 1 auto;
   min-height: 0;
+  margin-bottom: 12px;
   overflow-y: auto;
 }
 
-/* Room for one report and one answer at the least window's height */
-.report-list.with-foot > .report-list-rows:not(:empty) {
-  min-height: 72px;
-}
-
 .report-answers {
-  flex: 0 1 auto;
-  display: flex;
-  flex-direction: column;
-  min-height: 90px;
-  margin: 16px 0 12px;
-}
-
-.report-list-rows:not(:empty) + .report-answers {
-  max-height: 55%;
+  margin-top: 16px;
 }
 
 .report-answers > .report-list-heading {
-  flex: none;
   margin: 0 6px 8px;
 }
 
@@ -36,18 +23,42 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  min-height: 0;
   margin: 0;
   padding: 0;
-  overflow-y: auto;
   list-style: none;
 }
 
 .report-answer {
   position: relative;
-  padding: 8px 10px;
+  padding: 8px 10px 8px 34px;
   border-radius: 8px;
   background: #1e1d19;
+}
+
+/* What the row is at a glance; its shape says it too, not only its colour */
+.report-answer-icon {
+  position: absolute;
+  top: 9px;
+  left: 10px;
+  width: 17px;
+  height: 17px;
+  color: #a39d8f;
+}
+
+.report-answer[data-state="closable"] .report-answer-icon {
+  color: #8fcf8a;
+}
+
+.report-answer[data-state="not-yet"] .report-answer-icon {
+  color: #f0a45d;
+}
+
+.report-answer[data-state="no-answer"] .report-answer-icon {
+  color: #9dbbe0;
+}
+
+.report-answer .report-list-top {
+  padding-right: 0;
 }
 
 .report-answer p {
@@ -62,16 +73,23 @@
   overflow-wrap: anywhere;
 }
 
+.report-answer .report-answer-yourself {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #cfcabe;
+}
+
 .report-answer-buttons {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 8px;
+  /* From under the icon: beside it no two of them fit on a line */
+  margin: 8px 0 0 -24px;
 }
 
 .report-answer-buttons > button,
 .report-list-settings {
-  padding: 4px 10px;
+  padding: 4px 8px;
   border: 1px solid #4a463a;
   border-radius: 6px;
   background: transparent;
@@ -90,6 +108,14 @@
 .report-list-settings:focus-visible {
   outline: 2px solid #e8c27e;
   outline-offset: 1px;
+}
+
+/* Quieter than the buttons that do something to the session */
+.report-answer-buttons > .report-answer-dismiss {
+  padding: 4px 2px;
+  border-color: transparent;
+  color: #a39d8f;
+  text-decoration: underline;
 }
 
 /* Kept in the page while empty so a screen reader hears what is put in it */
@@ -112,13 +138,4 @@
 .report-list-settings svg {
   width: 15px;
   height: 15px;
-}
-
-/* In the narrow bar: an answer in the list hasn't been on screen */
-.report-list-open.unseen::after {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #f26a1b;
 }

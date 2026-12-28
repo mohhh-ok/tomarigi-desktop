@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "Lista rapoartelor ($COUNT$), răspunsuri: $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "Elimină notificarea"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "Închideți-o în terminalul ei"
+  },
+  "reportNotReadyHeading": {
+    "message": "Încă nu este gata să primească rapoarte"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "Pentru a primi rapoarte, deschideți „$SECTION$” din setări și apăsați „$BUTTON$” la agentul pe care îl folosiți.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "Rapoartele ajung acum în $APP$. Pentru a le primi aici, deschideți „$SECTION$” din setări și apăsați „$BUTTON$”.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "Pe acest computer nu s-au găsit nici Claude Code, nici Codex. Instalați unul dintre ele pentru a primi rapoarte."
+  },
+  "reportNotReadyOpen": {
+    "message": "Deschide setările"
   }
 }

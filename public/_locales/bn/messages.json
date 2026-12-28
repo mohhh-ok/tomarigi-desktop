@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "রিপোর্টের তালিকা ($COUNT$), উত্তর: $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "বিজ্ঞপ্তি সরান"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "এটির টার্মিনালে বন্ধ করুন"
+  },
+  "reportNotReadyHeading": {
+    "message": "রিপোর্ট পাওয়ার প্রস্তুতি এখনও হয়নি"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "রিপোর্ট পেতে সেটিংসের “$SECTION$”-এ যান এবং আপনি যে এজেন্ট ব্যবহার করেন তার জন্য “$BUTTON$” চাপুন।",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "রিপোর্ট এখন $APP$-এ আসছে। এখানে পেতে সেটিংসের “$SECTION$”-এ “$BUTTON$” চাপুন।",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "এই কম্পিউটারে Claude Code বা Codex পাওয়া যায়নি। রিপোর্ট পেতে যেকোনো একটি ইনস্টল করুন।"
+  },
+  "reportNotReadyOpen": {
+    "message": "সেটিংস খুলুন"
   }
 }

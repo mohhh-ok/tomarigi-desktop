@@ -2,6 +2,9 @@
 // languages whose text does (tests/hatobumi-border.test.ts checks English and Japanese; the others by reading them).
 // Every other one is Tomarigi's with the name changed (gen-locales.mjs)
 export default {
+  reportsSettingsHeading: {
+    ja: "報告の受け取り",
+  },
   reportListAskedToClose: {
     ja: "「$TITLE$」のセッションを閉じてよいか、AI に聞きました。答えはこの窓に出ます",
   },

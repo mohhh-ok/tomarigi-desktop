@@ -529,6 +529,34 @@ pub(crate) fn reports_skill_state(app: AppHandle) -> Vec<SkillRow> {
     rows(&app)
 }
 
+/// Why no report comes to this app, in the words of the row to look at first
+#[derive(Debug, Serialize, PartialEq)]
+pub(crate) struct NotReady {
+    installed: bool,
+    state: &'static str,
+    app: Option<&'static str>,
+}
+
+fn not_ready(rows: &[SkillRow]) -> Option<NotReady> {
+    if rows.iter().any(|r| r.installed && r.state == "ours") {
+        return None;
+    }
+    let order = |r: &&SkillRow| match (r.installed, r.state) {
+        (false, _) => 3,
+        (true, "other-app") => 0,
+        (true, "foreign") => 2,
+        (true, _) => 1,
+    };
+    let row = rows.iter().min_by_key(order)?;
+    Some(NotReady { installed: row.installed, state: row.state, app: row.app })
+}
+
+/// For the report window, which isn't given the rows: they name the user's folders
+#[tauri::command]
+pub(crate) fn reports_not_ready(app: AppHandle) -> Option<NotReady> {
+    not_ready(&rows(&app))
+}
+
 /// Registers (`on`) or unregisters the skill for one row; the id names a row Rust made, so the page never sends a path
 #[tauri::command]
 pub(crate) fn reports_skill_set(app: AppHandle, id: String, on: bool) -> Result<Vec<SkillRow>, String> {
@@ -833,6 +861,26 @@ mod tests {
         assert!(remove_marked_with(&old, listed, remove_entry).is_err());
         assert!(old.join(MARK).is_file() && !old.join("SKILL.md").exists());
         assert!(is_of_these_apps(&old));
+    }
+
+    #[test]
+    fn reports_come_once_one_agent_has_this_builds_skill_and_else_the_first_thing_to_do_is_told() {
+        let row = |installed, state, app| SkillRow {
+            id: String::new(),
+            agent: "claude",
+            folder: String::new(),
+            installed,
+            state,
+            app,
+            path: String::new(),
+            absolute: String::new(),
+        };
+        let told = |rows: &[SkillRow]| not_ready(rows).map(|n| (n.installed, n.state, n.app));
+        assert_eq!(told(&[row(true, "other-app", Some("Tomarigi")), row(true, "ours", None)]), None);
+        assert_eq!(told(&[row(true, "missing", None), row(true, "other-app", Some("Tomarigi"))]), Some((true, "other-app", Some("Tomarigi"))));
+        assert_eq!(told(&[row(false, "missing", None), row(true, "foreign", None), row(true, "broken", None)]), Some((true, "broken", None)));
+        assert_eq!(told(&[row(false, "missing", None)]), Some((false, "missing", None)));
+        assert_eq!(told(&[]), None, "a build without a skill can't tell");
     }
 
     #[test]

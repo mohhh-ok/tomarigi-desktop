@@ -108,6 +108,7 @@ pub const APP_COMMANDS: &[&str] = &[
     "reports_fetch",
     "reports_fetch_stop",
     "reports_skill_state",
+    "reports_not_ready",
     "reports_skill_set",
     "reports_attachments_clear",
     "reports_attach",
@@ -224,5 +225,6 @@ pub const REPORT_WINDOW_COMMANDS: &[&str] = &[
     "reports_answers",
     "reports_answers_seen",
     "reports_answer_press",
+    "reports_not_ready",
     "reports_open_settings",
 ];

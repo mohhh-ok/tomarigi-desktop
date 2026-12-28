@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "보고 목록 ($COUNT$개, 답변 $ANSWERS$개)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "알림 지우기"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "터미널에서 닫아 주세요"
+  },
+  "reportNotReadyHeading": {
+    "message": "아직 보고서를 받을 준비가 되지 않았어요"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "설정의 '$SECTION$'에서 사용하는 에이전트의 '$BUTTON$' 버튼을 누르면 보고서가 도착합니다.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "보고서는 지금 $APP$에 도착하고 있어요. 여기서 받으려면 설정의 '$SECTION$'에서 '$BUTTON$' 버튼을 누르세요.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "이 컴퓨터에서 Claude Code나 Codex를 찾을 수 없어요. 둘 중 하나를 설치하면 보고서를 받을 수 있습니다."
+  },
+  "reportNotReadyOpen": {
+    "message": "설정 열기"
   }
 }

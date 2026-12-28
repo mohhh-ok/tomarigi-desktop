@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "Aruannete loend ($COUNT$), vastuseid: $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "Eemalda teade"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "Sulge see selle terminalis"
+  },
+  "reportNotReadyHeading": {
+    "message": "Pole veel valmis aruandeid vastu võtma"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "Aruannete saamiseks ava seadetes „$SECTION$” ja vajuta kasutatava agendi juures „$BUTTON$”.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "Aruanded lähevad praegu rakendusse $APP$. Nende siin saamiseks ava seadetes „$SECTION$” ja vajuta „$BUTTON$”.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "Sellest arvutist ei leitud Claude Code'i ega Codexit. Aruannete saamiseks paigalda üks neist."
+  },
+  "reportNotReadyOpen": {
+    "message": "Ava seaded"
   }
 }

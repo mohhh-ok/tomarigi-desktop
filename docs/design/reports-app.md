@@ -73,7 +73,7 @@ The user approved the three samples below for building (2026-12-29). They are pi
 
 To put right while building (left from the reviews of the samples; the user was told):
 - "Watched folders" says what the folders are for
-- The × on an answer says that it takes the notice away, not that it closes the session
+- An answer has no ×: beside "It can be closed" it read as closing the session. "Dismiss notice", in words, stands with the other buttons
 - One word for a session throughout (the first launch says 会話, the other window セッション)
 - The request to try doesn't wrap its last two characters, and the first window's end isn't cut off at the default size
 
@@ -330,7 +330,10 @@ Rust does it, in `arrivals.rs`; the page only makes it better.
 
 - Opening the app (its icon in Finder or the start menu, a second launch, "Open Hatobumi" in the menu) opens the window with the newest waiting report, or with nothing waiting. On macOS this is `RunEvent::Reopen`, since opening a running app there starts no second one; elsewhere the single-instance callback (A7)
 - With nothing waiting it shows `empty.png`: how to ask, the request to try with Copy, and the link to the settings' "Reports"
-- Under the list are the sessions asked whether they can be closed, each with its answer, "Show the terminal", "Close the session", and × , whose name and tooltip say that it takes the notice away and leaves the session running. In a narrow window they are in the list's drawer: it opens by itself when no report is there and an answer hasn't been on screen, and with a report shown the button that opens it has a dot instead. An answer counts as shown once the list with it is
+- While reports can't come yet, it says that instead, since a request would bring nothing: which button to press in the settings, that they go to the other app now, or that no agent is on the computer, and a button that opens the settings. Rust decides it from the rows the settings show (`reports_not_ready`): ready once one agent has this build's skill. The window isn't given the rows, which name the user's folders. Looked at again when the window gets the focus
+- Under the list are the sessions asked whether they can be closed, each with its answer, "Show the terminal", "Close the session" and "Dismiss notice", whose tooltip says that the session keeps running. An icon in a colour of its own at the row's start tells the four states apart. One that can be closed but has no "Close the session" says to close it in its terminal
+- The reports and the answers scroll as one, so a low window doesn't leave either a strip; the heading and "Settings" stay. An answer counts as shown once half of its row has been on screen. One that comes below the list's end is scrolled to, unless the pointer or the keys are in the list
+- In a narrow window they are in the list's drawer: it opens by itself when no report is there and an answer hasn't been on screen. The button that opens it counts them: "Report list (2), answers: 1"
 - These rows' states are worked out by the page that isn't shown, which has the transcripts. It hands Rust the lines at each scan (`reports_answers_set`), the window reads them (`reports_answers`, `reports-answers-changed`), and a press on one line of the list (`reports_answer_press`) goes back as an event (`report-answer-press`: go or close), as `report-go` does today; what didn't work comes back on the line. Taking the notice away needs nothing of the session, so Rust does it. A request that changed and that the page hasn't told of is listed from its file, without the two buttons, so an answer shows also while the page is stopped. So the window can't name a pane or a file, and closing still passes `close_requests_pane`'s checks
 - At the bottom left "Settings" always shows, also with reports waiting (`reports_open_settings`)
 - When the last report ends, the window closes as in Tomarigi, unless an answer is still shown in it: then it shows what it shows with nothing waiting, and the next report that comes
@@ -341,7 +344,7 @@ Rust does it, in `arrivals.rs`; the page only makes it better.
 
 - The menu, made again when the list changes: a line with the count (or that no report waits), the waiting reports newest first, at most 10 and then "N more…", which opens the window; Open Hatobumi, Settings…, the update item, Quit Hatobumi. A click on the icon opens the menu, on every platform
 - Two things differ from `menu.png`, for the system's menus have no such parts: a report is one line, "title — session · 0:37" ("12/28 23:05" for another day's, as in the window's list), with "• " before it until the window has shown it, by the same rule as the icon's mark, the title cut at 40 characters, in place of the session and time at the right edge (both the user's decision, 2026-12-29); and the mark on the icon is a dot in the icon's own colour, since macOS colours a menu bar icon itself, black or white as the bar needs. An orange dot would take a picture in fixed colours, wrong on one of the two bars. Windows and Linux show the app's icon with an orange dot
-- Under the reports, the answers the window hasn't shown yet, "• docs — It can be closed", which open the window: without them the icon's mark would be for nothing the menu has. Once shown they leave the menu, as the window has them
+- Under the reports, parted by a line and under the window's heading for them, the answers the window hasn't shown yet, "• docs — It can be closed", which open the window: without them the icon's mark would be for nothing the menu has. Once shown they leave the menu, as the window has them
 - The icon's tooltip has the count
 - Where no icon shows, nothing depends on it: opening the app reaches the reports, the settings and Quit (A7), and windows open by themselves unless turned off. On Linux the app asks the desktop whether anything shows such icons (`org.kde.StatusNotifierWatcher`, `IsStatusNotifierHostRegistered`); when not, the note under the switch says that with it off nothing tells of a report. macOS doesn't tell an app that its icon is hidden for lack of room, so there the note says what to do: open Hatobumi again
 - The app has no Dock icon, as Tomarigi with the floating window
@@ -476,7 +479,7 @@ Each is a commit that works by itself, and Tomarigi's tests and shots stay as th
 | Screens, nothing waiting | "The report window in Hatobumi" |
 | Screens, the menu | "The icon and the menu", with the two differences |
 | To put right: what the folders are for | "Settings", Watched folders |
-| To put right: the × on an answer | "The report window in Hatobumi" |
+| To put right: taking an answer away | "The report window in Hatobumi" |
 | To put right: one word for a session | "Settings" |
 | To put right: the request's last characters, the first window's end | "Settings": its first size, and the request's layout |
 | To check: a page never shown | "The page that isn't shown"; Windows and Linux are left to CI and to what doesn't need the page |

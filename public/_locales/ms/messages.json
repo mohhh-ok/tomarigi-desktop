@@ -2085,5 +2085,56 @@
         "content": "$1"
       }
     }
+  },
+  "reportListOpenAnswers": {
+    "message": "Senarai laporan ($COUNT$), jawapan: $ANSWERS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "answers": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportAnswerDismiss": {
+    "message": "Buang pemberitahuan"
+  },
+  "reportAnswerCloseYourself": {
+    "message": "Tutup dalam terminalnya"
+  },
+  "reportNotReadyHeading": {
+    "message": "Belum bersedia menerima laporan"
+  },
+  "reportNotReadyTurnOn": {
+    "message": "Untuk menerima laporan, pergi ke “$SECTION$” dalam tetapan dan tekan “$BUTTON$” bagi ejen yang anda gunakan.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportNotReadyElsewhere": {
+    "message": "Laporan kini masuk ke $APP$. Untuk menerimanya di sini, pergi ke “$SECTION$” dalam tetapan dan tekan “$BUTTON$”.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      },
+      "section": {
+        "content": "$2"
+      },
+      "button": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportNotReadyNoAgent": {
+    "message": "Claude Code dan Codex tidak ditemui pada komputer ini. Pasang salah satu untuk menerima laporan."
+  },
+  "reportNotReadyOpen": {
+    "message": "Buka tetapan"
   }
 }

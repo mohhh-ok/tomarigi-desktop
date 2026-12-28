@@ -28,14 +28,16 @@ import { answered as isAnswered, answerMark, type AnswerLine } from "@/lib/repor
 import { APP_NAME, THIS_APP } from "@/lib/this-app";
 import { afterAnswer, afterTimeLimit, GO_ANSWER_MS, type GoLevel, type GoState } from "@/lib/report-go";
 import type { ReportReach } from "@/lib/reports";
+import type { NotReady } from "@/lib/report-skill";
 import { PermissionBand, ReportSessionLine } from "./report-session-line";
 import { MOCK_ROWS, mockGalleryRows } from "./mock-reports";
 import { mockLoaded, mockWithdrawn, ReportApp, type Ended, type Mock } from "./report-app";
-import { ReportAnswers } from "./report-answers";
+import { ReportAnswers, SettingsButton } from "./report-answers";
 import { ReportEmpty } from "./report-empty";
 import { ReportList } from "./report-list";
 import { ReportCloseAll } from "./report-close-all";
 import { useAppList } from "./use-app-list";
+import { useNotReady } from "./use-report-not-ready";
 import { useReportAnswers } from "./use-report-answers";
 import { useNoHistory, useReportKeysOver } from "./use-report-keys";
 import "./styles/report-list.css";
@@ -141,6 +143,7 @@ export function ReportWindow({
   mockList,
   mockGo,
   mockEmpty,
+  mockNotReady,
   mockAnswers,
 }: {
   id: string;
@@ -148,6 +151,7 @@ export function ReportWindow({
   mockList?: MockList;
   mockGo?: MockGo;
   mockEmpty?: boolean;
+  mockNotReady?: NotReady;
   mockAnswers?: AnswerLine[];
 }) {
   const [mockRowsNow, setMockRows] = useState<MockRow[]>(() =>
@@ -432,11 +436,12 @@ export function ReportWindow({
   const [answersSeen, setAnswersSeen] = useState<ReadonlySet<string>>(() => new Set());
   const onAnswersShown = useCallback(
     (lines: AnswerLine[]) => {
-      setAnswersSeen(new Set(lines.map(answerMark)));
+      setAnswersSeen((old) => new Set([...old, ...lines.map(answerMark)]));
       if (!mock) void invoke("reports_answers_seen", { answers: lines.map((l) => [l.key, l.changedAt]) }).catch(() => {});
     },
     [mock],
   );
+  const answersCount = answers.filter(isAnswered).length;
   const answersUnseen = answers.some((l) => isAnswered(l) && !answersSeen.has(answerMark(l)));
   // With no report in a narrow window nothing else would show the answer it opened for
   useEffect(() => {
@@ -449,6 +454,7 @@ export function ReportWindow({
     },
     [mock],
   );
+  const notReady = useNotReady(empty, mock && (mockNotReady ?? null));
   // The report's page has these keys while there is one
   useReportKeysOver(
     empty && !overlay,
@@ -530,7 +536,7 @@ export function ReportWindow({
       />
     );
   const report = empty ? (
-    <ReportEmpty onOpenReportsSettings={() => openAppSettings(true)} />
+    <ReportEmpty notReady={notReady} onOpenReportsSettings={() => openAppSettings(true)} />
   ) : (
     <ReportApp
       key={shown}
@@ -569,11 +575,8 @@ export function ReportWindow({
       focusShown={panel}
       onClose={panel ? closeList : undefined}
       held={dialogOpen}
-      foot={
-        ON_ITS_OWN && (
-          <ReportAnswers answers={answers} onPress={pressAnswer} onShown={onAnswersShown} onOpenSettings={() => openAppSettings(false)} />
-        )
-      }
+      answers={ON_ITS_OWN && <ReportAnswers answers={answers} onPress={pressAnswer} onShown={onAnswersShown} />}
+      foot={ON_ITS_OWN && <SettingsButton onOpen={() => openAppSettings(false)} />}
     />
   );
   return (
@@ -586,12 +589,14 @@ export function ReportWindow({
             <button
               type="button"
               ref={openRef}
-              className={`report-list-open${answersUnseen ? " unseen" : ""}`}
+              className="report-list-open"
               aria-expanded={listOpen}
               onClick={() => setListOpen(true)}
             >
               <MdOutlineViewList aria-hidden />
-              {t("reportListOpen", String(sorted.length))}
+              {answersCount > 0
+                ? t("reportListOpenAnswers", [String(sorted.length), String(answersCount)])
+                : t("reportListOpen", String(sorted.length))}
             </button>
             {sessionLine(true)}
           </div>
