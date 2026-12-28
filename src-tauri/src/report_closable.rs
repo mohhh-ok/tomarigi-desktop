@@ -47,7 +47,7 @@ pub(crate) struct Seen {
     size: u64,
     modified: u64,
     jump_pid: Option<u32>,
-    /// `startedAgainAt` (src/lib/close-requests.ts)
+    /// `startedAgainAt` (src/lib/sessions-for-reports.ts)
     started_again_at: u64,
     said_at: u64,
     wake_pending: bool,

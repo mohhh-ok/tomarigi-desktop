@@ -2,7 +2,7 @@
 
 A second app built from this repo, for people who want reports from their agents ("Reports") without the birds. Tomarigi keeps its reports as they are.
 
-Status: requirements, basic design, and the detailed design of the first step ("Detailed design of the border"); nothing is built.
+Status: requirements, basic design, and the detailed design of the first step ("Detailed design of the border"); step 1 of "Order of the work" is built, the rest is not.
 
 Decided by the user (2026-12-29):
 - Its name is Hatobumi (鳩 + 文, a letter a pigeon carries; "the reports app" below), chosen over Hatobue, Fumibako, Tomarigi Reports, Buncho, Tsubamebin, Karigane and Torifumi. Looked up the same day: no GitHub repository, npm package or App Store app (Japan) of that name, and hatobumi.com and hatobumi.app not registered. Trademarks: only a web search, which found none; J-PlatPat is still to be looked up before the release
@@ -93,7 +93,7 @@ To put right while building (left from the reviews of the samples; the user was 
 
 ## Detailed design of the border
 
-Claude's own decisions; may be changed. Only step 1 of "Order of the work": Tomarigi alone, nothing a user sees changes. "The report code" below is every file named for reports (`report-*`, `reports`, `use-report*`, `open-reports`, `mock-reports`, `mock-secrets`, `mock-attachments`) or close requests (`close-requests`, `use-close-requests`), and `settings/report-settings.tsx`, but not `report-lines.tsx` (below); in Rust `report_*`, `reports`, `close_requests`, `secret_write`, `env_file` and `git_ignored`.
+Claude's own decisions; may be changed. Only step 1 of "Order of the work": Tomarigi alone, nothing a user sees changes. "The report code" below is every file named for reports (`report-*`, `reports`, `use-report*`, `open-reports`, `mock-reports`, `mock-secrets`, `mock-attachments`) or close requests (`close-requests`, `use-close-requests`), and `settings/report-settings.tsx`, but not `report-lines.tsx` nor `use-report-host.ts`, which are Tomarigi's side (below); in Rust `report_*`, `reports`, `close_requests` and `secret_write*`.
 
 ### Checked before designing the border
 
