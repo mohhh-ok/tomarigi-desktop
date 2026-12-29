@@ -89,7 +89,9 @@ To put right while building (left from the reviews of the samples; the user was 
 Searched on 2026-12-29 in WIPO's Global Brand Database (https://branddb.wipo.int ), which had the Japan Patent Office's marks up to 2026-12-22. It is a look by eye, not a legal opinion.
 
 - Name: no mark contains "hatobumi", and none is exactly 鳩文, ハトブミ or はとぶみ. None of the 90 closest spellings is the same word
-- Icon: compared as a picture ("Conceptual similarity") with Japanese marks in class 9 and class 42, the first 60 of each looked at. No folded-paper pigeon like it. The closest are flat white pigeons facing left with a raised wing, in a square, some with green; they have smooth outlines and no folds
+- Icon: compared as a picture ("Conceptual similarity") with Japanese marks in class 9 and class 42, the first 60 of each looked at
+  - The first icon, a white folded pigeon facing left with a raised wing, came near several flat white pigeons in a square with the same pose, some with green. The user had it changed for that
+  - The icon now, a folded pigeon facing right with a letter in its beak: none of those marks is among the first 60 any more. One mark in both classes has the same subject, a bird with an envelope in its beak, drawn in thin lines in a light blue circle and facing left
 - Not done: J-PlatPat's search by how a name sounds (it shows a maintenance page to an automated browser), and a patent attorney's view
 
 ## To check before the detailed design
@@ -356,7 +358,7 @@ Rust does it, in `arrivals.rs`; the page only makes it better.
 - The icon's tooltip has the count
 - Where no icon shows, nothing depends on it: opening the app reaches the reports, the settings and Quit (A7), and windows open by themselves unless turned off. On Linux the app asks the desktop whether anything shows such icons (`org.kde.StatusNotifierWatcher`, `IsStatusNotifierHostRegistered`); when not, the note under the switch says that with it off nothing tells of a report. macOS doesn't tell an app that its icon is hidden for lack of room, so there the note says what to do: open Hatobumi again
 - The app has no Dock icon, as Tomarigi with the floating window
-- The app icon (Finder, the notes macOS shows, the taskbar) and the menu bar's are one picture: a pigeon folded from a letter, its wing raised, in white paper on green; the menu bar has its outline with the wing cut out (the user's decision, 2026-12-29: 「これにしようかぁ。色はみどりがいいかな」). It isn't Tomarigi's bird, which is round and blue. `tools/hatobumi-icons.mjs` has the shapes and the colours and makes every file of `src-tauri/icons/hatobumi/`; up to 32 points it has three faces in place of eight, which run together there
+- The app icon (Finder, the notes macOS shows, the taskbar) and the menu bar's are one picture: a folded-paper pigeon with a letter in its beak, white on green; the menu bar has its outline (the user's decision, 2026-12-29, in place of one with its wing raised: "The trademark search"). It isn't Tomarigi's bird, which is round and blue. `tools/hatobumi-icons.mjs` has the shapes and the colours and makes every file of `src-tauri/icons/hatobumi/`; at 32 points and below, and in the menu bar, the pigeon is shorter and the letter larger, since the large drawing's letter is lost there
 
 ### Settings
 
