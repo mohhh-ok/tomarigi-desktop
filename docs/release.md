@@ -77,6 +77,8 @@ done
 
 The `location` of the first redirect has the new tag (`/releases/download/v<version>/<name>`).
 
+GitHub keeps its answer to `releases/latest/…` for a few minutes, apart for each file and `Accept` header. An app started from the draft before publishing asks for its update file (`Accept: application/json`), and for a few minutes after publishing GitHub still sends that request to the release before: "Check for updates" fails, or finds nothing. To see it as the app does, add `-H 'Accept: application/json'`; wait until the new tag comes, then try the app again.
+
 ## How the jobs are laid out
 
 macOS, Windows, and Linux run at the same time from the start (issue #11). Windows and Linux used to wait for the macOS job only because it created the draft; they take nothing else from it. On v0.21.0 (run 47333279110) that wait put Windows' 12.5 minutes after macOS' 17, for 30 minutes in all; with the three side by side the run is about as long as the slowest of them plus `updater-json`. On v0.22.0 (run 47464076801, the first tag run laid out this way) it took 12.5 minutes: macOS 8.5, Linux 9, Windows 12, then `updater-json` 10 seconds.

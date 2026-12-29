@@ -243,7 +243,7 @@ Each is a commit that works by itself, with the typecheck and the tests of what 
 
 ## Detailed design of the reports app
 
-Step 2 of "Order of the work". Claude's own decisions; may be changed. Built: all of "Order of step 2"; the release workflow hasn't run with both apps yet. "Tomarigi" below is today's app, "Hatobumi" the reports app.
+Step 2 of "Order of the work". Claude's own decisions; may be changed. Built: all of "Order of step 2", and released first in 0.36.0. The released macOS build was started on the check machine: the settings opened first, a report sent to it opened its window by itself, and the update check read `latest-hatobumi.json`. Not tried yet: going from one released version to the next, which needs a second release. "Tomarigi" below is today's app, "Hatobumi" the reports app.
 
 ### Found before designing it
 

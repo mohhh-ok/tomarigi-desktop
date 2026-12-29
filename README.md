@@ -2,6 +2,8 @@
 
 [日本語](README.ja.md)
 
+If you only want the reports, there is [Hatobumi](https://moh-tech.net/en/hatobumi/), built from this same repository: no birds, only the reports Claude Code and Codex send you, to read and comment on.
+
 A desktop app for macOS, Windows, and Linux (the Windows and Linux builds haven't been checked on real machines yet; see below) that watches your AI coding agent sessions (Claude Code, Codex, Qwen Code, GitHub Copilot CLI, Gemini CLI, OpenCode, Cursor CLI, Sakana Code, and ChatGPT dots on macOS) as birds in an always-on-top window. Each session gets its own bird in the Garden, so you can tell at a glance which one is working, which one is waiting for your reply, and which one is done. Click a bird to jump to the terminal pane where that session is running.
 
 | | |
@@ -31,7 +33,7 @@ Open the **[download page](https://moh-tech.net/en/tomarigi/desktop/)** for the 
 - Linux (x64): [Tomarigi-Linux.deb](https://github.com/mohhh-ok/tomarigi-desktop/releases/latest/download/Tomarigi-Linux.deb) (Debian, Ubuntu, and others) or [Tomarigi-Linux.AppImage](https://github.com/mohhh-ok/tomarigi-desktop/releases/latest/download/Tomarigi-Linux.AppImage)
 - The VS Code / Cursor extension (below): [Tomarigi-VSCode.vsix](https://github.com/mohhh-ok/tomarigi-desktop/releases/latest/download/Tomarigi-VSCode.vsix)
 
-[Releases](https://github.com/mohhh-ok/tomarigi-desktop/releases) has the same files under names with the version too. `.sig`, `latest.json`, and `.app.tar.gz` are for the app's updater.
+[Releases](https://github.com/mohhh-ok/tomarigi-desktop/releases) has the same files under names with the version too. `.sig`, `latest.json`, `latest-hatobumi.json`, and `.app.tar.gz` are for the app's updater.
 
 Requirements: macOS 13.3 or later, Windows 10 / 11 (x64), or Linux (x64, X11; on Wayland it runs through Xwayland). The Windows and Linux builds are on Releases from v0.7.0 (v0.6.0 and earlier are macOS only) and haven't been checked on real machines yet.
 

@@ -1,5 +1,7 @@
 # Tomarigi
 
+報告だけを使いたい場合は、同じリポジトリで作っている [Hatobumi](https://moh-tech.net/hatobumi/) があります。鳥は出ず、Claude Code と Codex から届く報告を読んで、コメントを返すアプリです。
+
 AI コーディングエージェント（Claude Code・Codex・Qwen Code・GitHub Copilot CLI・Gemini CLI・OpenCode・Cursor CLI・Sakana Code、macOS では ChatGPT の dot）のセッションを、常に手前に出る窓の中の鳥として見守るデスクトップアプリです（macOS・Windows・Linux 向け。Windows と Linux 向けのビルドはまだ実機で確かめていません。下記参照）。セッションごとに 1 羽の鳥が「にわ」にいて、どれが作業中で、どれがあなたの返事を待っていて、どれが終わったかがひと目で分かります。鳥を押すと、そのセッションが動いているターミナルのペインへ飛びます。
 
 | | |
@@ -29,7 +31,7 @@ AI コーディングエージェント（Claude Code・Codex・Qwen Code・GitH
 - Linux（x64）: [Tomarigi-Linux.deb](https://github.com/mohhh-ok/tomarigi-desktop/releases/latest/download/Tomarigi-Linux.deb)（Debian・Ubuntu など）か [Tomarigi-Linux.AppImage](https://github.com/mohhh-ok/tomarigi-desktop/releases/latest/download/Tomarigi-Linux.AppImage)
 - VS Code・Cursor の拡張（下記）: [Tomarigi-VSCode.vsix](https://github.com/mohhh-ok/tomarigi-desktop/releases/latest/download/Tomarigi-VSCode.vsix)
 
-[Releases](https://github.com/mohhh-ok/tomarigi-desktop/releases) には同じファイルが版付きの名前でもあります。`.sig`・`latest.json`・`.app.tar.gz` はアプリの自動更新が使うファイルです。
+[Releases](https://github.com/mohhh-ok/tomarigi-desktop/releases) には同じファイルが版付きの名前でもあります。`.sig`・`latest.json`・`latest-hatobumi.json`・`.app.tar.gz` はアプリの自動更新が使うファイルです。
 
 動作環境: macOS 13.3 以降、Windows 10 / 11（x64）、Linux（x64、X11。Wayland では Xwayland 経由で動きます）。Windows と Linux 向けのビルドは v0.7.0 から Releases に置いています（v0.6.0 までは macOS 版だけです）。まだ実機では確かめていません。
 
