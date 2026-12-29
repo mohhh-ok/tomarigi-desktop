@@ -1,6 +1,6 @@
 # Tomarigi
 
-報告だけを使いたい場合は、同じリポジトリで作っている [Hatobumi](https://moh-tech.net/hatobumi/) があります。鳥は出ず、Claude Code と Codex から届く報告を読んで、コメントを返すアプリです。
+このリポジトリでは、Tomarigi のほかに [Hatobumi](https://moh-tech.net/hatobumi/) も作っています。Hatobumi は、Claude Code と Codex から届く報告を読んで、コメントを返すことに絞ったアプリです。Tomarigi のように、セッションを鳥の姿で見せることはしません。以下は Tomarigi の説明です。
 
 AI コーディングエージェント（Claude Code・Codex・Qwen Code・GitHub Copilot CLI・Gemini CLI・OpenCode・Cursor CLI・Sakana Code、macOS では ChatGPT の dot）のセッションを、常に手前に出る窓の中の鳥として見守るデスクトップアプリです（macOS・Windows・Linux 向け。Windows と Linux 向けのビルドはまだ実機で確かめていません。下記参照）。セッションごとに 1 羽の鳥が「にわ」にいて、どれが作業中で、どれがあなたの返事を待っていて、どれが終わったかがひと目で分かります。鳥を押すと、そのセッションが動いているターミナルのペインへ飛びます。
 

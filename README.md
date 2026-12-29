@@ -2,7 +2,7 @@
 
 [日本語](README.ja.md)
 
-If you only want the reports, there is [Hatobumi](https://moh-tech.net/en/hatobumi/), built from this same repository: no birds, only the reports Claude Code and Codex send you, to read and comment on.
+This repository also builds [Hatobumi](https://moh-tech.net/en/hatobumi/), an app just for reading the reports Claude Code and Codex send you and commenting on them. Unlike Tomarigi, it does not show your sessions as birds. The rest of this README is about Tomarigi.
 
 A desktop app for macOS, Windows, and Linux (the Windows and Linux builds haven't been checked on real machines yet; see below) that watches your AI coding agent sessions (Claude Code, Codex, Qwen Code, GitHub Copilot CLI, Gemini CLI, OpenCode, Cursor CLI, Sakana Code, and ChatGPT dots on macOS) as birds in an always-on-top window. Each session gets its own bird in the Garden, so you can tell at a glance which one is working, which one is waiting for your reply, and which one is done. Click a bird to jump to the terminal pane where that session is running.
 

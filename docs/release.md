@@ -59,7 +59,7 @@ hdiutil detach "$M"
 
 ## Verifying the fixed-name copies
 
-The download page (https://moh-tech.net/tomarigi/desktop/) links to `releases/latest/download/<name>` with Tomarigi's five names below. Hatobumi has four of its own for a page that links to it. Every release must carry all nine. On the draft:
+The download page (https://moh-tech.net/tomarigi/desktop/) links to `releases/latest/download/<name>` with Tomarigi's five names below. Hatobumi's page (https://moh-tech.net/hatobumi/) links to its four. Every release must carry all nine. On the draft:
 
 ```sh
 gh release view v<version> -R mohhh-ok/tomarigi-desktop --json assets --jq '.assets[].name' | grep -E '^(Tomarigi|Hatobumi)-'
@@ -77,7 +77,11 @@ done
 
 The `location` of the first redirect has the new tag (`/releases/download/v<version>/<name>`).
 
-GitHub keeps its answer to `releases/latest/…` for a few minutes, apart for each file and `Accept` header. An app started from the draft before publishing asks for its update file (`Accept: application/json`), and for a few minutes after publishing GitHub still sends that request to the release before: "Check for updates" fails, or finds nothing. To see it as the app does, add `-H 'Accept: application/json'`; wait until the new tag comes, then try the app again.
+GitHub keeps its answer to `releases/latest/…` for a few minutes, apart for each file and `Accept` header. An app started from the draft before publishing asks for its update file (`Accept: application/json`), and for a few minutes after publishing GitHub still sends that request to the release before: "Check for updates" fails, or finds nothing. Ask as the app does, and try the app again once the new tag comes:
+
+```sh
+curl -sI -H 'Accept: application/json' https://github.com/mohhh-ok/tomarigi-desktop/releases/latest/download/latest-hatobumi.json | grep -i '^location'
+```
 
 ## How the jobs are laid out
 
@@ -151,9 +155,9 @@ Measured from the step times of the macOS job (`release`) and the lines of its t
 
 ### What can still go wrong
 
-- The draft is only created and used on a tag run, so `prep` and the `releaseId` path are first exercised on the next release. If `prep` fails there, nothing has been uploaded; fix and re-run. Check that the draft is the only one for the tag and that both update files have all three platforms (step 3 of "Cutting a release").
+- The draft is only created and used on a tag run, so a run by hand doesn't exercise `prep` and the `releaseId` path. If `prep` fails, nothing has been uploaded; fix and re-run. Check that the draft is the only one for the tag and that both update files have all three platforms (step 3 of "Cutting a release").
 - A manual run makes no release and keeps the bundles as artifacts, as before ("Building without a release").
-- Seven jobs (macOS, Windows and Linux for each app, and `vsix`) start together. The two apps' builds have not run there yet; start the workflow by hand before the first release with both.
+- Seven jobs (macOS, Windows and Linux for each app, and `vsix`) start together, and one may wait for a runner (0.36.0: Hatobumi's macOS job started 5 minutes after the others).
 
 ## Repository secrets
 

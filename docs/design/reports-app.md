@@ -2,7 +2,7 @@
 
 A second app built from this repo, for people who want reports from their agents ("Reports") without the birds. Tomarigi keeps its reports as they are.
 
-Status: step 1 of "Order of the work" is built ("Detailed design of the border"). Step 2 is being built ("Detailed design of the reports app").
+Status: step 1 of "Order of the work" is built ("Detailed design of the border"). Step 2 is built and released since 0.36.0 ("Detailed design of the reports app"), step 3 is published (https://moh-tech.net/hatobumi/ ), and step 4 is done ("The trademark search").
 
 Decided by the user (2026-12-29):
 - Its name is Hatobumi (鳩 + 文, a letter a pigeon carries; "the reports app" below), chosen over Hatobue, Fumibako, Tomarigi Reports, Buncho, Tsubamebin, Karigane and Torifumi. Looked up the same day: no GitHub repository, npm package or App Store app (Japan) of that name, and hatobumi.com and hatobumi.app not registered. Trademarks: "The trademark search" below
@@ -442,7 +442,7 @@ One extension serves both apps, as it is. It writes each window's terminals into
 - `updater-json.ts <tag> <out> --app <name>` takes the bundles whose file name starts with that app's `productName` and `_`, and writes that app's file. A bundle that belongs to neither app, or a missing platform of either, stops the release. A Tomarigi from before the split reads only `latest.json`, in which nothing changes
 - Both files are signed with the same key, which doesn't tell the apps apart; so the script also checks that each address in a file is of its own app
 - `release.yml`: the macOS, Windows and Linux jobs run once for each app (`matrix`), at the same time. Each app has its own fixed names (`Hatobumi-macOS.dmg`, `Hatobumi-Windows-setup.exe`, `Hatobumi-Linux.deb`, `Hatobumi-Linux.AppImage`), and the checks of the bundle and the binary take the app's names. Both apps share one Rust cache, saved by Tomarigi's jobs, since only the app crate differs. The draft is published only with both apps' files on it
-- How much longer: next to nothing in time, for a second macOS job beside the first does the same work in the same 8.5 to 19 minutes (docs/release.md "How long the macOS job takes"). In one job after the other it would add 7 to 12: the app crate for both architectures (4m17s to 9m05s), the command (about 1 minute) and the signing and notarizing (about 2). Runner minutes double for the three platforms. `release.yml` run by hand shows it before the first release
+- How much longer: next to nothing in time, for a second macOS job beside the first does the same work in the same 8.5 to 19 minutes (docs/release.md "How long the macOS job takes"). In one job after the other it would add 7 to 12: the app crate for both architectures (4m17s to 9m05s), the command (about 1 minute) and the signing and notarizing (about 2). Runner minutes double for the three platforms. 0.36.0, the first with both, took 16 minutes: macOS 9.5 for Tomarigi and 10.5 for Hatobumi, whose job started 5 minutes later
 
 ### Permissions in the first minutes
 
