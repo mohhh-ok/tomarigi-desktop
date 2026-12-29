@@ -763,6 +763,8 @@ it. macOS only. Run when a shape or a colour changes, and look at the sheet, whi
 SHEET=/tmp/tomarigi-desktop/hatobumi-icons.png PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/hatobumi-icons.mjs
 ```
 
+`SVG=<file.svg>` also writes the large drawing as an SVG, for a web page.
+
 ## report-hint-measure.mjs
 
 Measures the how-to line shown while a report has no comment, in every locale (WebKit by default), at 420 and 600 px
