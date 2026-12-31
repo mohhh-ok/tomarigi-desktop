@@ -24,8 +24,8 @@ const DONE_GRACE_MS = 30_000;
  * waiting treats a call to AskUserQuestion/ExitPlanMode as a definite wait for the user's answer, and ones
  * already answered are also emitted as history as-is (no timeout estimation). So does a Claude desktop app turn that
  * ends asking (its wrap_up's ask, TailEvent.ask): that turn's closing text is then not a done. Nor is the closing text
- * of a desktop app turn that leaves a proposal card (pendingProposalsOf), or of a turn whose last call auto mode blocked and
- * Claude Code asks about: it is a needs reply.
+ * of a desktop app turn that leaves a proposal card (pendingProposalsOf), or of a turn that ends on a call auto mode
+ * blocked and Claude Code asks about (lastCallsAskedLater): it is a needs reply.
  */
 export function deriveSessionEvents(
   tail: TailInfo,
@@ -68,8 +68,8 @@ export function deriveSessionEvents(
         // A desktop app turn that ends leaving a proposal card waits on the user to start it: a needs reply, like a
         // question tool, not a done (tailWaitOf in lib/bird-state.ts). Whether a card was started later isn't in the
         // tail; the event stays as history, like an answered question. So does a blocked call's
-        const askedLater = lastCallAskedLater(events, i);
-        // The text may still be one before another call, and Claude Code asks only about the turn's last
+        const askedLater = lastCallsAskedLater(events, i);
+        // The text may still be one before another call, and Claude Code asks only about the turn's last response's
         if (askedLater && !next && !tail.turnEnded) continue;
         if (askedLater || turnWaitAt(events, i)?.source === "proposal") {
           result.push(mkSessionEvent(sessionId, project, "waiting", event.at, lastPrompt ?? snippet));
@@ -112,7 +112,7 @@ function turnWaitAt(events: TailInfo["events"], i: number): ReturnType<typeof ta
  * Whether the reply text at i follows a blocked call that Claude Code asks about: one of the turn's last response that
  * made calls. The calls of a response run in parallel, so the block may come before another call's line or result
  */
-function lastCallAskedLater(events: TailInfo["events"], i: number): boolean {
+function lastCallsAskedLater(events: TailInfo["events"], i: number): boolean {
   const before = events.slice(0, i).filter((e) => e.kind !== "assistant_text");
   if (before.at(-1)?.kind !== "tool_result") return false;
   const lastCall = before.findLastIndex((e) => e.kind === "tool_use");

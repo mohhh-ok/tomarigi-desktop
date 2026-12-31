@@ -137,8 +137,12 @@ impl BlockedCalls {
                     let call = self.open.remove(i);
                     if entry.get("toolDenialKind").is_none() {
                         self.pending.retain(|p| p.key != call.key);
-                    } else if self.last_response.as_ref().is_some_and(|r| r.call_ids.contains(&id)) && entry.get("toolDenialAskedLater").and_then(|v| v.as_bool()) == Some(true) {
-                        self.last_blocked = Some(call);
+                    } else if entry.get("toolDenialAskedLater").and_then(|v| v.as_bool()) == Some(true) {
+                        // Of several blocked, the one called last, whichever result came last
+                        let place = |id: &str| self.last_response.as_ref().and_then(|r| r.call_ids.iter().position(|c| c == id));
+                        if place(&id) > self.last_blocked.as_ref().and_then(|b| place(&b.id)) {
+                            self.last_blocked = Some(call);
+                        }
                     }
                 }
             }
@@ -257,6 +261,15 @@ mod tests {
             assert_eq!(after(&[&lines[..], &[end("t")]].concat()), ["delete the build"], "{lines:?}");
             let later = [call_in("m2", "c", "ls", "list again"), ran("c"), end("t")];
             assert!(after(&[&lines[..], &later].concat()).is_empty(), "a later response made a call: {lines:?}");
+        }
+    }
+
+    #[test]
+    fn of_several_blocked_in_a_response_the_one_called_last_is_asked_about() {
+        let calls = [call_in("m1", "a", DELETE, "delete the build"), call_in("m1", "b", "rm -r cache", "delete the cache")];
+        for results in [["a", "b"], ["b", "a"]] {
+            let results = results.map(|id| blocked(id, true));
+            assert_eq!(after(&[&calls[..], &results[..], &[end("t")]].concat()), ["delete the cache"]);
         }
     }
 
