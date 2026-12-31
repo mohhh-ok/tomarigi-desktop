@@ -140,8 +140,10 @@ export interface TailEvent {
   // The Claude desktop app's session proposals in this line (docs/design/waiting-question-mark.md "The "?" for sessions waiting on you"): see
   // ProposalTrace
   proposal?: ProposalTrace;
-  // kind === "tool_result" only: auto mode blocked the call, and Claude Code asks the user about it when it is the turn's
-  // last (docs/design/waiting-question-mark.md "A call that auto mode blocked")
+  // kind === "tool_use" only: the response the call is of. Its parallel calls are an event each, with the same id
+  responseId?: string;
+  // kind === "tool_result" only: auto mode blocked the call, and Claude Code asks the user about it when it is among the
+  // turn's last (docs/design/waiting-question-mark.md "A call that auto mode blocked")
   askedLater?: true;
   // kind === "assistant_text" only: the agent's log says a message came but not what it says (ChatGPT dots). It is a
   // reply for done, not a filler, though it has no text
@@ -313,6 +315,7 @@ function eventOf(at: number | null, next: Classified): TailEvent | undefined {
     machine: next.machine,
     ...(next.ask && { ask: next.ask }),
     ...(next.proposal && { proposal: next.proposal }),
+    ...(next.responseId && { responseId: next.responseId }),
     ...(next.askedLater && { askedLater: next.askedLater }),
   };
 }
@@ -473,6 +476,7 @@ interface Classified {
   machine?: boolean;
   ask?: { question?: string };
   proposal?: ProposalTrace;
+  responseId?: string;
   askedLater?: true;
 }
 
@@ -497,6 +501,7 @@ function classify(entry: TranscriptEntry, includeSidechain: boolean, startSessio
         text: summarizeToolInput(toolUse.input),
         ...(ask && { ask }),
         ...(settled.length > 0 && { proposal: { settled } }),
+        ...(typeof entry.message?.id === "string" && { responseId: entry.message.id }),
       };
     }
     if (blocks.some((b) => b.type === "text")) {

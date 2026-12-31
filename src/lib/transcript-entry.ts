@@ -15,7 +15,8 @@ export interface TranscriptEntry {
   interruptedByShutdown?: boolean;
   timestamp?: string;
   continuedInSessionId?: unknown; // On a `continued-in` line (see TailInfo.continuedIn)
-  message?: { role?: string; content?: unknown };
+  // id: an assistant line's response. Its parallel calls are a line each, with the same id
+  message?: { id?: unknown; role?: string; content?: unknown };
   cwd?: unknown;
   entrypoint?: unknown; // Internal field on user/assistant/attachment/system lines. See the TailInfo.entrypoint comment
   operation?: unknown; // On a queue-operation line: enqueue, dequeue, …

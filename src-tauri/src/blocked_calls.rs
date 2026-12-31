@@ -23,6 +23,14 @@ struct Call {
     label: String,
 }
 
+/// A response's calls run in parallel, and each is its own line in the transcript
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Default)]
+#[serde(rename_all = "camelCase")]
+struct Response {
+    id: String,
+    call_ids: Vec<String>,
+}
+
 /// A blocked call Claude Code asks about. label is the model's description of it, as the prompt shows it
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -41,9 +49,9 @@ pub(crate) struct BlockedCalls {
     pending: Vec<BlockedCall>,
     /// The running turn's calls with no result yet
     open: Vec<Call>,
-    /// The id of the running turn's last call
-    last_id: Option<String>,
-    /// The running turn's last call, when its block is one to ask about
+    /// The running turn's last response that made calls
+    last_response: Option<Response>,
+    /// The call of that response whose block is one to ask about
     last_blocked: Option<Call>,
 }
 
@@ -110,9 +118,16 @@ impl BlockedCalls {
         let blocks = || entry.pointer("/message/content").and_then(|c| c.as_array()).into_iter().flatten();
         match entry.get("type").and_then(|t| t.as_str()) {
             Some("assistant") => {
+                let message_id = entry.pointer("/message/id").and_then(|i| i.as_str());
                 for call in blocks().filter_map(call_of) {
-                    self.last_blocked = None;
-                    self.last_id = Some(call.id.clone());
+                    let response_id = message_id.unwrap_or(&call.id);
+                    if self.last_response.as_ref().is_none_or(|r| r.id != response_id) {
+                        self.last_blocked = None;
+                        self.last_response = Some(Response { id: response_id.to_string(), call_ids: Vec::new() });
+                    }
+                    if let Some(response) = &mut self.last_response {
+                        response.call_ids.push(call.id.clone());
+                    }
                     self.open.push(call);
                 }
             }
@@ -122,7 +137,7 @@ impl BlockedCalls {
                     let call = self.open.remove(i);
                     if entry.get("toolDenialKind").is_none() {
                         self.pending.retain(|p| p.key != call.key);
-                    } else if self.last_id.as_ref() == Some(&id) && entry.get("toolDenialAskedLater").and_then(|v| v.as_bool()) == Some(true) {
+                    } else if self.last_response.as_ref().is_some_and(|r| r.call_ids.contains(&id)) && entry.get("toolDenialAskedLater").and_then(|v| v.as_bool()) == Some(true) {
                         self.last_blocked = Some(call);
                     }
                 }
@@ -170,6 +185,11 @@ mod tests {
 
     fn call(id: &str, command: &str, description: &str) -> String {
         json!({ "type": "assistant", "message": { "content": [{ "type": "tool_use", "id": id, "name": "Bash", "input": { "command": command, "description": description } }] } }).to_string()
+    }
+    fn call_in(response: &str, id: &str, command: &str, description: &str) -> String {
+        let mut line: serde_json::Value = serde_json::from_str(&call(id, command, description)).unwrap();
+        line["message"]["id"] = json!(response);
+        line.to_string()
     }
     fn ran(id: &str) -> String {
         json!({ "type": "user", "message": { "content": [{ "type": "tool_result", "tool_use_id": id, "content": "ok" }] } }).to_string()
@@ -221,8 +241,23 @@ mod tests {
     fn a_block_claude_code_does_not_ask_about_is_no_wait() {
         assert!(after(&[call("a", DELETE, "delete"), blocked("a", false), end("t")]).is_empty(), "no mark");
         assert!(after(&[call("a", DELETE, "delete"), blocked("a", true), call("b", "ls", "list"), ran("b"), end("t")]).is_empty(), "not the last call");
-        assert!(after(&[call("a", DELETE, "delete"), call("b", "ls", "list"), blocked("a", true), ran("b"), end("t")]).is_empty(), "not the last of parallel calls");
-        assert!(after(&[call("a", DELETE, "delete"), call("b", "ls", "list"), ran("b"), blocked("a", true), end("t")]).is_empty(), "nor when its result comes last");
+    }
+
+    #[test]
+    fn a_block_among_the_parallel_calls_of_the_last_response_is_a_wait() {
+        let (a, b) = (call_in("m1", "a", DELETE, "delete the build"), call_in("m1", "b", "ls", "list"));
+        let (denied, listed) = (blocked("a", true), ran("b"));
+        for lines in [
+            [&a, &b, &denied, &listed],
+            [&a, &b, &listed, &denied],
+            [&a, &denied, &b, &listed],
+            [&b, &a, &denied, &listed],
+        ] {
+            let lines: Vec<String> = lines.into_iter().cloned().collect();
+            assert_eq!(after(&[&lines[..], &[end("t")]].concat()), ["delete the build"], "{lines:?}");
+            let later = [call_in("m2", "c", "ls", "list again"), ran("c"), end("t")];
+            assert!(after(&[&lines[..], &later].concat()).is_empty(), "a later response made a call: {lines:?}");
+        }
     }
 
     #[test]

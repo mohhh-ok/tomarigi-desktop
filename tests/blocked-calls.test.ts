@@ -69,12 +69,18 @@ describe("its event, read from the transcript", () => {
   const end = (s: number) => ({ type: "system", subtype: "turn_duration", timestamp: at(s) });
   const denied = { toolDenialKind: "automode-blocked" };
   const askedLater = { ...denied, toolDenialAskedLater: true };
+  const inResponse = (id: string, line: ReturnType<typeof call>) => ({ ...line, message: { id, ...line.message } });
+  const resultOf = (callAt: number, s: number, denial: object = {}) => ({ ...result(callAt + 1, denial), timestamp: at(s) });
+  const [first, second] = [inResponse("m1", call(1)), inResponse("m1", call(2))];
   const blockedTurn = [prompt(0), call(1), result(2, askedLater), reply(3), end(4)];
 
   test.each<[string, object[], SessionEvent["type"][]]>([
     ["the closing text of the turn is a needs reply, not a done", blockedTurn, ["started", "waiting"]],
     ["a block Claude Code doesn't ask about is a done", [prompt(0), call(1), result(2, denied), reply(3), end(4)], ["started", "done"]],
     ["not the turn's last call: a done", [prompt(0), call(1), result(2, askedLater), reply(3), call(4), result(5), reply(6), end(7)], ["started", "done"]],
+    ["blocked beside a parallel call that ran: a needs reply", [prompt(0), first, second, resultOf(1, 3, askedLater), resultOf(2, 4), reply(5), end(6)], ["started", "waiting"]],
+    ["its result before the parallel call's line: a needs reply", [prompt(0), first, resultOf(1, 2, askedLater), second, resultOf(2, 4), reply(5), end(6)], ["started", "waiting"]],
+    ["parallel calls, then another response's call: a done", [prompt(0), first, second, resultOf(1, 3, askedLater), resultOf(2, 4), inResponse("m2", call(5)), result(6), reply(7), end(8)], ["started", "done"]],
     ["the text may not be the turn's last yet: nothing so far", blockedTurn.slice(0, -1), ["started"]],
     ["a later turn the user didn't start is a done", [...blockedTurn, prompt(10, "peer"), reply(11), end(12)], ["started", "waiting", "started", "done"]],
   ])("%s", async (_, lines, want) => {

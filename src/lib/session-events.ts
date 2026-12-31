@@ -108,9 +108,17 @@ function turnWaitAt(events: TailInfo["events"], i: number): ReturnType<typeof ta
   return tailWaitOf(upTo, pendingProposalsOf(upTo)?.proposals ?? []);
 }
 
-/** Whether the reply text at i follows a blocked call that Claude Code asks about: no call came after it in the turn */
+/**
+ * Whether the reply text at i follows a blocked call that Claude Code asks about: one of the turn's last response that
+ * made calls. The calls of a response run in parallel, so the block may come before another call's line or result
+ */
 function lastCallAskedLater(events: TailInfo["events"], i: number): boolean {
-  return events.slice(0, i).findLast((e) => e.kind !== "assistant_text")?.askedLater === true;
+  const before = events.slice(0, i).filter((e) => e.kind !== "assistant_text");
+  if (before.at(-1)?.kind !== "tool_result") return false;
+  const lastCall = before.findLastIndex((e) => e.kind === "tool_use");
+  const responseId = before[lastCall]?.responseId;
+  const from = responseId === undefined ? lastCall : before.findIndex((e) => e.responseId === responseId);
+  return before.slice(Math.max(from, 0)).some((e) => e.askedLater);
 }
 
 /** Adds the starts and completions seen in the parent tail to backgroundTaskCache and returns that session's ledger */
