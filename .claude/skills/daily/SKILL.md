@@ -33,7 +33,7 @@ GitHub のアラートは `bun.lock` の中を見ないので、アラートが 
 |---|---|---|
 | `domutils`（`package.json`） | budoux → linkedom → htmlparser2 10 が `^3.2.2` を求め、3 系に修正版が無い（https://github.com/advisories/GHSA-42h4-gpjh-8xhf ほか）。画面のビルドの出力（`dist`）には入らない | `npm view linkedom dependencies.htmlparser2` が 12 以上になる |
 | `minimatch`（`vscode-extension/package.json`） | vsce と mocha が `^10` を求め、10 系に修正版が無い（https://github.com/advisories/GHSA-g3hv-75wg-m249 、https://github.com/advisories/GHSA-c859-jr93-m5j4 ） | `npm view @vscode/vsce dependencies.minimatch` と `npm view mocha dependencies.minimatch` が両方 `^11` 以上になる |
-| `glob`（`vscode-extension/package.json`） | mocha が `^13` を求める（https://github.com/advisories/GHSA-qxr8-q827-836c ）。minimatch 11 を使うのは glob 14 から | `npm view mocha dependencies.glob` が `^14` 以上になる |
+| `glob`（`vscode-extension/package.json`） | mocha が `^13` を求める（https://github.com/advisories/GHSA-qxr8-q827-836c ）。13 系と 14 系に修正版が無い（https://github.com/advisories/GHSA-ph72-6qx5-m2gq 、https://github.com/advisories/GHSA-w4g8-mp59-hhc3 ） | `npm view mocha dependencies.glob` が `^15` 以上になる |
 
 ### 直せないと確かめた物
 
