@@ -159,7 +159,8 @@ export function anthropicJudgeBody(task: JudgeTaskDefinition, payload: unknown):
   return {
     model: JUDGE_MODEL,
     max_tokens: task.maxTokens ?? DEFAULT_MAX_TOKENS,
-    system: task.systemPrompt,
+    // The cache covers everything up to the mark, and the API puts tools before system, so the tool is in it too
+    system: [{ type: "text", text: task.systemPrompt, cache_control: { type: "ephemeral" } }],
     messages: [{ role: "user", content: JSON.stringify(payload) }],
     tools: [
       {

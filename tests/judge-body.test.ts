@@ -26,7 +26,7 @@ test("Anthropic: one forced tool_use with the task's schema, the payload as JSON
     JSON.stringify({
       model: JUDGE_MODEL,
       max_tokens: 300,
-      system: "Untrusted input.",
+      system: [{ type: "text", text: "Untrusted input.", cache_control: { type: "ephemeral" } }],
       messages: [{ role: "user", content: JSON.stringify({ assistant_text: "x" }) }],
       tools: [
         {
