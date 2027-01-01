@@ -542,5 +542,21 @@
     "srcs": [
       "x/%5B::1%5D/a.png"
     ]
+  },
+  {
+    "name": "bold over two lines of a list item",
+    "markdown": "- **Two\n  lines.** ![a](a.png)\n  ![b](b.png)",
+    "srcs": [
+      "a.png",
+      "b.png"
+    ]
+  },
+  {
+    "name": "bold at the start of a list item with a second line, after a paragraph",
+    "markdown": "The build is ready to try.\n\n- **Done.** See ![a](a.png) and\n  ![b](b.png)",
+    "srcs": [
+      "a.png",
+      "b.png"
+    ]
   }
 ]

@@ -72,6 +72,14 @@ opt-level = 3
 [profile.dev.package.serde_json]
 opt-level = 3
 
+# As in a release build. markdown-it 0.6.1 gets an emphasis's source position wrong in a paragraph whose later lines are
+# indented, and these checks panic on it (https://github.com/markdown-it-rust/markdown-it/issues/48). The parse itself is
+# right without them: what is subtracted is added back, and only `srcmap`, which nothing here reads, stays wrong
+# (report-core/tests/emphasis_never_panics.rs). Remove this once a version that fixes the issue is out
+[profile.dev.package.markdown-it]
+overflow-checks = false
+debug-assertions = false
+
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
 # Thin LTO, not fat: the app crate's LTO runs on every release build (the Rust cache holds only the dependencies), and fat
 # LTO runs it on one core. Thin took the app crate's rebuild from 34 s to 19 s on 3 cores for a binary 8% larger

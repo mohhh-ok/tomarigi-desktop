@@ -82,6 +82,8 @@ impl LinkFormatter for ReportLinks {
     }
 }
 
+/// Don't read a node's `srcmap`: markdown-it 0.6.1 gets it wrong around emphasis (`[profile.dev.package.markdown-it]` in
+/// src-tauri/Cargo.toml)
 pub(crate) fn parser() -> MarkdownIt {
     let mut md = MarkdownIt::new();
     markdown_it::plugins::cmark::add(&mut md);

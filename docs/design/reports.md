@@ -2038,6 +2038,8 @@ The window looks each image token's `src` up in `media.json` by equality (`repor
 
 The crate's `mdurl` dependency (0.3.1, the latest) pins `idna` below 0.4, which has RUSTSEC-2024-0421, so the workspace takes a copy of `mdurl` that only allows `idna` 1 instead (`src-tauri/vendor/README.md`, `[patch.crates-io]` in `src-tauri/Cargo.toml`). The copy goes once a published `mdurl` or `markdown-it` takes `idna` 1.
 
+The `markdown-it` crate (0.6.1, the latest) gets an emphasis's source position wrong in a paragraph whose later lines are indented, such as a list item's second line, and its overflow check and debug assertion panic on that, so a development build couldn't send such a report (https://github.com/markdown-it-rust/markdown-it/issues/48). Both checks are off for that crate in the dev profile, as they are in a release build (`[profile.dev.package.markdown-it]` in `src-tauri/Cargo.toml`). The images and the secret fields are read right without them; only a node's `srcmap` is wrong, so the command must not use it. `report-core/tests/emphasis_never_panics.rs` checks this over emphasis, lists and quotes after text of each length. The setting goes once a version that fixes the issue is out.
+
 #### Registering the skill (RB2, RB8, RB10, RB11)
 
 For each agent folder: Claude Code `<root>/skills` for each Claude Code root the app watches, read by Rust from the settings file's `watchedFolders` and the defaults (`~/.claude` and every added folder whose `projects` is watched), never from the page (RB6); Codex `~/.agents/skills`. `<folder>/tomarigi-report` is in one of these states (`skill_state`, pure, tested on a table):
